@@ -1,0 +1,488 @@
+\documentclass[10pt,a4paper,onecolumn]{article}
+\usepackage[english,provide*=*,main=vietnamese]{babel}
+\usepackage{fontspec}
+\setmainfont[
+  BoldFont={DejaVu Serif Bold},
+  ItalicFont={DejaVu Serif},
+  ItalicFeatures={FakeSlant=0.18},
+  BoldItalicFont={DejaVu Serif Bold},
+  BoldItalicFeatures={FakeSlant=0.18}
+]{DejaVu Serif}
+\setsansfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}
+\usepackage{geometry}
+\geometry{top=18mm,bottom=20mm,left=19mm,right=19mm}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,longtable,array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{caption}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\definecolor{codebg}{RGB}{246,248,250}
+\definecolor{ruleblue}{RGB}{35,73,119}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{black!20},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  upquote=true
+}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Hướng dẫn IEEE một cột: RBA-V2U tiết kiệm tài nguyên}
+\rhead{\small\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0.15em}
+\setlist{nosep,leftmargin=1.5em}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\pass}{\textbf{PASS}}
+\newcommand{\fail}{\textbf{FAIL}}
+
+\title{\bfseries Hướng dẫn thực nghiệm một cột theo phong cách IEEE\\
+Receiver-Belief-Aware Object-Level Semantic Innovations\\
+trên V2U4Real với tài nguyên giới hạn}
+\author{Tài liệu kỹ thuật tiếng Việt đi kèm mã nguồn}
+\date{Phiên bản 2.0 --- 28/07/2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\maketitle
+
+\begin{abstract}
+Tài liệu trình bày một quy trình có thể dừng và tiếp tục để kiểm tra giả thuyết:
+UAV chỉ gửi cập nhật ngữ nghĩa mức đối tượng khi cập nhật đó mang ``đổi mới''
+đáng kể so với niềm tin hiện tại của bộ bám phía xe nhận. Quy trình được thiết
+kế cho một máy trạm: chọn dữ liệu theo \emph{sequence}, chỉ giữ LiDAR Ouster,
+tái sử dụng checkpoint PointPillar late fusion chính thức, chạy detector đúng
+một lần trên mỗi tác tử và lưu cache, sau đó replay chính sách/kênh trên CPU.
+Ba mức bằng chứng smoke, pilot và full-val-test được tách rõ để tránh biến một
+thử nghiệm con thành kết luận benchmark. Nhãn thật chỉ tạo utility ngoại tuyến
+và đánh giá; không đi vào payload, association hoặc đặc trưng chính sách.
+\end{abstract}
+
+\noindent\textbf{Từ khóa---} UAV cooperative tracking, semantic communication,
+receiver belief, event-triggered update, V2U4Real, resource-aware evaluation.
+
+\section{Kết luận thiết kế và phạm vi}
+
+Nút thắt tài nguyên không nằm ở codec mức đối tượng hay Kalman tracking, mà ở
+việc giải mã dữ liệu và chạy mạng phát hiện nhiều lần. Vì vậy, đơn vị tái sử
+dụng phải là \emph{detection cache}, không phải checkpoint huấn luyện policy.
+Thiết kế trong gói mã nguồn áp dụng bốn quyết định:
+
+\begin{enumerate}
+  \item Không huấn luyện detector mới ở vòng feasibility. Dùng checkpoint
+  PointPillar late fusion từ model zoo chính thức.
+  \item Trong loader late fusion, detector có trọng số dùng chung được gọi
+  riêng cho từng tác tử. Mã xuất kết quả sau post-processing đơn tác tử nhưng
+  trước fusion hộp. Đây là \emph{per-agent, shared-weights, pre-fusion}; không
+  được mô tả là hai detector được huấn luyện độc lập.
+  \item Chạy detector một lần, lưu hộp và score dạng NPY. Các baseline no-coop,
+  all, periodic, random, innovation, uncertainty và learned đều dùng lại cache;
+  các kịch bản kênh cũng vậy.
+  \item Dữ liệu được chọn theo sequence đủ cả agent 1 và agent 2. Official
+  validation chỉ tạo train/validation nội bộ; official test chỉ dùng test.
+\end{enumerate}
+
+\begin{table}[h]
+\centering
+\caption{Mức bằng chứng và cách diễn giải}
+\begin{tabular}{p{0.13\linewidth}p{0.25\linewidth}p{0.51\linewidth}}
+\toprule
+Profile & Quy mô mặc định & Phát biểu hợp lệ\\
+\midrule
+smoke & 2 val, 0 test & Kiểm thử đường dẫn, pose và cache; không phải benchmark.\\
+pilot & 6 val, 8 test & Kết quả feasibility trên subset sequence đã khai báo.\\
+full-val-test & toàn bộ val và test & Đủ giao thức dữ liệu cho bảng cuối, nếu
+detector-export và evaluator chính thức cũng hợp lệ.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ngoài profile, mã có hai chế độ dữ liệu. \code{annotation_proxy} dùng hộp nhãn
+như quan sát để kiểm tra phần mềm; mọi kết quả của chế độ này phải ghi
+\code{publishable_main_table=false}. \code{detector_export} dùng dự đoán
+PointPillar thực. Chỉ chế độ thứ hai mới được xem xét cho bảng chính.
+
+\section{Mô hình tuần tự}
+
+Xe mặt đất (agent 1) là receiver; UAV (agent 2) là sender. Trạng thái track phía
+nhận là
+\begin{equation}
+\mathbf{x}_t=[x_t,y_t,v_{x,t},v_{y,t}]^\top,\qquad
+b_t=(\hat{\mathbf{x}}_t,\mathbf{P}_t).
+\end{equation}
+Sau prediction và cập nhật quan sát ego, một hộp UAV tạo innovation
+$\boldsymbol{\nu}_{t,j}$ và normalized innovation squared
+\begin{equation}
+d^2_{t,j}=\boldsymbol{\nu}_{t,j}^{\top}
+\mathbf{S}_{t,j}^{-1}\boldsymbol{\nu}_{t,j}.
+\end{equation}
+Vector feature online gồm độ bất định receiver, tuổi track, thời gian từ cập
+nhật external gần nhất, innovation, NIS, confidence/độ bất định sender, SNR,
+mất gói, trễ, số bit, vận tốc receiver và khoảng cách hai tác tử. Nó không chứa
+ID nhãn thật, tọa độ ground truth, utility oracle hoặc cờ beneficial.
+
+Nhãn utility chỉ được tạo trên train/validation:
+\begin{equation}
+u_{t,j}=\ell(b_t,y_{t,j})-
+\ell\!\left(\mathcal{U}(b_t,m_{t,j}),y_{t,j}\right),
+\end{equation}
+với $\mathcal{U}$ là cập nhật giả định và $y_{t,j}$ là GT chỉ dùng ngoại tuyến.
+Random Forest học $\hat{u}=f_\theta(\phi)$; sender truyền khi
+$\hat{u}\ge\tau_{\mathrm{val}}$. Payload chứa track ID cục bộ phía gửi, lớp,
+tâm 3D, kích thước, yaw, vận tốc, confidence và độ lệch chuẩn. Số bit được lấy
+từ byte array sau lượng tử hóa, không suy ra từ kích thước tensor.
+
+\section{Cấu trúc phần mềm và checkpoint}
+
+\begin{longtable}{p{0.06\linewidth}p{0.22\linewidth}p{0.41\linewidth}p{0.19\linewidth}}
+\caption{Các điểm checkpoint có thể tiếp tục}\label{tab:cp}\\
+\toprule
+CP & Chức năng & Tệp chính & Điều kiện qua\\
+\midrule
+\endfirsthead
+\toprule
+CP & Chức năng & Tệp chính & Điều kiện qua\\
+\midrule
+\endhead
+CP0 & Inventory, chọn sequence, materialize & \code{protocol_manifest.csv},
+\code{CP0_resource_plan.json}, \code{CP0_materialization.json} & Đủ cặp agent,
+đúng ngân sách, tải xong archive đã chọn.\\
+CP1 & Audit dữ liệu và chỉ mục frame & \code{checkpoint.json},
+\code{frame_index.csv}, \code{ground_truth.csv} & YAML hợp lệ, không ID trùng,
+tỷ lệ ghép timestamp đạt ngưỡng.\\
+CP2 & Detector cache & \code{agent1/*.npy}, \code{agent2/*.npy},
+\code{export_index.csv}, \code{CP2_cache_report.json} & Bốn NPY/frame hoặc
+empty-array có chủ đích; frame ở hệ agent 1.\\
+CP3 & Khóa protocol & \code{observations.parquet}, \code{ground_truth.parquet},
+\code{CP3_protocol_report.json}, \code{CP3_run_signature.json} & Không có
+sequence giao giữa train/val/test.\\
+CP4 & Candidate utility & \code{CP4_candidates.parquet} hoặc
+\code{.csv.gz} & Không leakage; bảng đọc lại được.\\
+CP5 & Utility model & \code{CP5_utility_model.joblib} & Chỉ fit train và chọn
+ngưỡng validation.\\
+CP6 & Replay policy/kênh & \code{CP6_policies/*.json},
+\code{CP6_policy_summary.csv} & Một checkpoint độc lập cho mỗi policy.\\
+CP7 & Quyết định & \code{CP7_sequence_metrics.csv},
+\code{CP7_gates.json} & So sánh cặp theo sequence; báo quality và bitrate.\\
+\bottomrule
+\end{longtable}
+
+\section{Cài đặt}
+
+\subsection{Môi trường nhẹ}
+\begin{lstlisting}[language=bash]
+cd rba_v2u_resource_v2
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-lite.txt
+python -m unittest discover -s tests -v
+python tools/run_fixture_pipeline.py --output outputs/fixture
+\end{lstlisting}
+
+Nếu \code{pyarrow} không cài được, mã tự chuyển checkpoint bảng nội bộ sang
+CSV nén. Parquet vẫn được khuyến nghị vì giảm dung lượng và thời gian đọc lặp.
+Fixture không chứa sensor thực; \pass{} fixture chỉ chứng minh tính nhất quán
+phần mềm.
+
+\subsection{Môi trường detector}
+
+Clone repository V2U4Real chính thức và cài PyTorch/CUDA/SpConv theo README của
+repository. Nên giữ môi trường detector riêng với môi trường replay CPU. Tải
+checkpoint ``Late Fusion--PointPillar'' từ model zoo chính thức. Thư mục model
+phải chứa \code{config.yaml} và checkpoint mà
+\code{train_utils.load_saved_model} nhận được.
+
+\section{CP0: chọn và materialize subset}
+
+\subsection{Lập kế hoạch từ metadata từ xa}
+\begin{lstlisting}[language=bash]
+python tools/plan_remote_subset.py \
+  --profile pilot \
+  --seed 20260728 \
+  --output work/CP0_plan
+\end{lstlisting}
+
+Có thể thêm \code{--budget-gib 40}, \code{--val-count 4} hoặc
+\code{--test-count 4}. Ngân sách chỉ nhận hoặc loại \emph{toàn sequence}; không
+cắt frame. File CP0 báo tổng dung lượng nén thực theo metadata. Không dùng số
+ước lượng cố định trong bài.
+
+\subsection{Tải tuần tự và chỉ giữ Ouster}
+\begin{lstlisting}[language=bash]
+python tools/materialize_subset.py \
+  --manifest work/CP0_plan/protocol_manifest.csv \
+  --dataset-root /data/V2U4Real \
+  --cache-root /data/v2u_hf_cache \
+  --profile ouster-only \
+  --remove-archive-after-success
+\end{lstlisting}
+
+Hai archive của cùng sequence được xử lý liền nhau. Sau giải nén thành công,
+archive cache được xóa nếu nằm dưới đúng \code{cache-root}. Camera, Ruby và M1
+không được ghi ra đĩa. Lưu ý quan trọng: Hugging Face vẫn chuyển toàn bộ archive
+nén; tối ưu này giảm dung lượng \emph{lưu sau giải nén}, không giảm số byte tải
+của archive đã chọn.
+
+Nếu tiến trình ngắt, chạy lại cùng lệnh. \code{CP0_materialization.json} bỏ qua
+archive hoàn chỉnh và tiếp tục archive còn thiếu. Tạo view chỉ gồm các sequence
+đã chọn:
+\begin{lstlisting}[language=bash]
+python tools/make_protocol_views.py \
+  --manifest work/CP0_plan/protocol_manifest.csv \
+  --dataset-root /data/V2U4Real \
+  --output-root work/views
+\end{lstlisting}
+
+\section{CP1: audit và bảng GT}
+
+Thực hiện cho \code{val}; lặp lại với \code{test} nếu manifest có test:
+\begin{lstlisting}[language=bash]
+python tools/audit_v2u4real.py \
+  --dataset-root work/views \
+  --split val \
+  --lidar ouster \
+  --output work/val/CP1_audit
+
+python tools/convert_v2u4real.py \
+  --dataset-root work/views \
+  --split val \
+  --lidar ouster \
+  --mode annotation_proxy \
+  --output work/val/CP1_canonical
+\end{lstlisting}
+
+Kiểm tra \code{CP1_audit/checkpoint.json}. Nếu pair rate thấp, không hạ ngưỡng
+để ép qua; xác minh hai archive đã tải đủ và đường dẫn có dạng
+\code{<split>/<sequence>/{1,2}/yaml/ouster}. Bảng annotation-proxy ở bước này
+chỉ cung cấp GT, frame index và smoke test; nó không thay detector output.
+
+\section{CP2: chạy detector một lần}
+
+Lệnh GPU:
+\begin{lstlisting}[language=bash]
+python official_export/export_late_fusion_agents.py \
+  --v2u4real-repo /opt/V2U4Real \
+  --model-dir /models/point_pillar_late_fusion \
+  --dataset-dir work/views/val \
+  --output work/val/CP2_detector_cache \
+  --device cuda \
+  --num-workers 2 \
+  --amp \
+  --checkpoint-every 50
+\end{lstlisting}
+
+Với GPU ít RAM, đặt \code{--num-workers 0}, bỏ \code{--amp} nếu checkpoint hoặc
+operator không tương thích FP16, và dùng \code{--limit 20} cho smoke. Batch
+luôn bằng 1; prefetch bằng 1 khi có worker. Chạy CPU bằng
+\code{--device cpu --num-workers 0}; PointPillar/SpConv chính thức thường tối ưu
+cho CUDA nên CPU chỉ là đường lui chậm.
+
+Script vô hiệu async và localization error trong lúc tạo detection. Các biến
+kênh sẽ được replay sau, nhờ đó một cache phục vụ nhiều kịch bản. Mỗi 50 frame,
+script ghi nguyên tử NPY, cập nhật \code{export_index.csv} và báo peak CUDA
+memory. Chạy lại cùng lệnh tự bỏ qua frame có đủ bốn file. Không dùng
+\code{--no-resume} trừ khi cố ý tạo lại cache.
+
+\subsection{Tại sao \code{uav-frame=agent1}?}
+
+LateFusionDataset chính thức biến đổi point cloud từng tác tử sang hệ agent 1
+trước preprocessing. Inference chính thức sau đó gọi model riêng cho mỗi
+\code{cav_content} và chỉ fusion trong post-processing. Exporter gọi
+post-processing với dictionary singleton, vì vậy hai nhánh cache đều là hộp
+trong hệ receiver. Bộ chuyển đổi phải dùng:
+\begin{lstlisting}[language=bash]
+python tools/convert_opencood_npy.py \
+  --frame-index work/val/CP1_canonical/frame_index.csv \
+  --export-index work/val/CP2_detector_cache/export_index.csv \
+  --vehicle-npy work/val/CP2_detector_cache/agent1 \
+  --uav-npy work/val/CP2_detector_cache/agent2 \
+  --uav-frame agent1 \
+  --ground-truth work/val/CP1_canonical/ground_truth.csv \
+  --output work/val/CP2_detector_tables \
+  --format auto
+\end{lstlisting}
+
+\code{export_index.csv} nối cache với frame theo
+\code{(sequence_id,timestamp)}; đây là kiểm tra chống sai thứ tự. Track ID phía
+sender được tạo bằng liên kết hình học tuần tự và reset ở ranh giới sequence.
+\code{source_object_id} được gán bằng matching GT ngoại tuyến chỉ để tạo utility
+label/evaluation, không được encode.
+
+\section{CP3: dựng protocol không leakage}
+
+Lặp CP1--CP2 cho test rồi chạy:
+\begin{lstlisting}[language=bash]
+python tools/build_protocol_tables.py \
+  --manifest work/CP0_plan/protocol_manifest.csv \
+  --val-observations \
+    work/val/CP2_detector_tables/observations.parquet \
+  --val-ground-truth \
+    work/val/CP1_canonical/ground_truth.csv \
+  --test-observations \
+    work/test/CP2_detector_tables/observations.parquet \
+  --test-ground-truth \
+    work/test/CP1_canonical/ground_truth.csv \
+  --output work/CP3_protocol
+\end{lstlisting}
+
+Nếu output tự dùng \code{observations.csv.gz}, thay đúng tên đó trong lệnh.
+Script lọc đúng sequence trong manifest, ánh xạ official-val thành train/val,
+giữ official-test là test và dừng nếu có giao. Với profile smoke không có test,
+được phép bỏ cả hai tham số test; kết quả chỉ là development, không là bảng
+benchmark.
+
+\section{CP4--CP7: replay tiết kiệm CPU}
+
+\begin{lstlisting}[language=bash]
+python tools/run_experiment.py \
+  --config configs/resource_optimized.yaml \
+  --observations work/CP3_protocol/observations.parquet \
+  --ground-truth work/CP3_protocol/ground_truth.parquet \
+  --data-mode detector_export \
+  --resume \
+  --output work/CP4_CP7
+\end{lstlisting}
+
+\code{--resume} chỉ tái sử dụng CP4/CP5/CP6 khi SHA-256 của config và nội dung
+bảng đầu vào trùng. Mỗi baseline có JSON riêng; mất điện sau baseline thứ tư
+không buộc chạy lại ba baseline đầu. Các baseline luật không gọi Random Forest;
+chỉ policy learned thực hiện inference cây. Config tối ưu đặt
+\code{n_jobs=2}, 80 cây, 500 bootstrap và
+\code{run_channel_sweep=false}.
+
+Sau khi G0--G3 ổn định trên pilot, sửa một bản config đã khóa:
+\begin{lstlisting}
+statistics:
+  bootstrap_samples: 2000
+runtime:
+  run_channel_sweep: true
+\end{lstlisting}
+Không sửa config cũ rồi dùng lại output cũ; chữ ký sẽ nhận ra thay đổi và tạo
+lại checkpoint cần thiết.
+
+\section{Baseline, kịch bản và metric}
+
+Baseline tối thiểu gồm no-coop, all, periodic-3, random-30, uncertainty,
+innovation và learned. Random dùng biến giả ngẫu nhiên xác định theo
+sequence/frame/seed. Mất gói dùng cùng \code{delivery_u} giữa các policy, tạo
+so sánh ghép cặp công bằng. Sweep cuối gồm delay
+$\{0,100,300,500,1000\}$ ms và loss $\{0,0.1,0.3\}$.
+
+CP6 báo RMSE vị trí, recall, precision, tổng bit, bit/s, send rate, delivery
+rate và quality score. Đây là metric chẩn đoán. Bài báo hoàn chỉnh cần xuất
+track sang evaluator tracking V2U4Real/AB3DMOT và báo AMOTA, AMOTP, sAMOTA,
+MOTA, MOTP, MT, ML. Đơn vị bootstrap là sequence, không phải frame liên tiếp.
+
+\begin{table}[h]
+\centering
+\caption{Gates quyết định có tiếp tục đầu tư}
+\begin{tabular}{p{0.09\linewidth}p{0.54\linewidth}p{0.27\linewidth}}
+\toprule
+Gate & Câu hỏi & Hành động khi \fail\\
+\midrule
+G0 & Payload/feature có hoàn toàn không dùng GT ID? & Dừng; sửa leakage.\\
+G1 & All-coop tốt hơn no-coop? & Kiểm tra pose, detector, association.\\
+G2 & Learned dùng ít bit hơn all-coop? & Sửa threshold/utility-cost.\\
+G3 & Learned không kém no-coop quá 0.02 quality? & Policy chưa an toàn.\\
+G4 & Utility có Spearman/AUROC đủ trên validation? & Đổi target/feature,
+không tăng mạng trước.\\
+G5 & Lợi ích chất lượng--bit giữ trên test và CI theo sequence? & Không tuyên
+bố cải thiện tổng quát.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Ngân sách tài nguyên thực dụng}
+
+Không đưa một con số RAM/GPU cố định vào paper vì phụ thuộc driver, SpConv,
+checkpoint và độ dài sequence. Thay vào đó, ghi số đo từ CP:
+
+\begin{itemize}
+  \item CP0: tổng GiB nén theo metadata, số sequence theo role;
+  \item CP2: thời gian lần chạy hiện tại, số frame cache và peak CUDA MiB;
+  \item CP3/CP4: kích thước file Parquet/CSV nén;
+  \item CP6: thời gian từng policy nếu bổ sung profiler, số candidate/frame.
+\end{itemize}
+
+Thứ tự giảm tải đề nghị là: giảm số sequence pilot; giữ Ouster-only; cache
+detector; giảm worker; tắt channel sweep; giảm bootstrap; cuối cùng mới giảm số
+cây. Không giảm bằng cách lấy frame ngẫu nhiên vì làm hỏng tính tuần tự và
+bootstrap theo sequence.
+
+\section{Kiểm tra lỗi thường gặp}
+
+\begin{description}[style=nextline]
+\item[Cache thiếu một agent.]
+Exporter ghi empty array khi frame tác tử vắng. Thiếu hẳn file nghĩa là quá
+trình bị ngắt; chạy lại với resume.
+\item[Không nối được export index.]
+So sánh dạng chuỗi timestamp trong hai CSV. Không bỏ \code{--export-index} để
+ép chạy theo số thứ tự; cần sửa nguyên nhân lệch view/dataset.
+\item[Hộp UAV lệch lớn.]
+Xác minh đang dùng official late-fusion exporter và
+\code{--uav-frame agent1}. Chỉ dùng \code{agent2} cho cache được sinh trong hệ
+UAV bởi quy trình khác.
+\item[All-coop kém no-coop.]
+Đây thường là lỗi frame/pose, detector UAV yếu hoặc association gate, không
+phải bằng chứng policy learned tốt.
+\item[AUROC cao nhưng tiết kiệm bit không ổn định.]
+Kiểm tra mất cân bằng nhãn, threshold chọn trên validation và đường cong
+quality--bit; không chỉ báo một operating point.
+\item[Resume dùng sai dữ liệu.]
+\code{CP3_run_signature.json} phải ghi \code{resume_cache_used=true}. Nếu false,
+config hoặc bảng đã thay đổi và việc tính lại là đúng.
+\end{description}
+
+\section{Cách viết kết luận khoa học}
+
+Với smoke, kết luận đúng là: ``pipeline, biến đổi tọa độ, codec và cơ chế
+checkpoint hoạt động trên fixture/subset.'' Với pilot, kết luận đúng là:
+``trên $N$ sequence đã liệt kê và checkpoint detector cụ thể, policy đạt chênh
+lệch quality--bit được báo kèm CI.'' Không viết ``state of the art'' hoặc so
+thẳng bảng benchmark. Chỉ sau full-val-test và evaluator chính thức mới kết
+luận về giao thức V2U4Real đầy đủ.
+
+\section{Quyết định tiếp theo}
+
+Chạy pilot 6 val + 8 test trước. Nếu G1, G2 và G3 qua, khóa config, bật sweep và
+chạy full-val-test. Nếu G1 thất bại, chưa nên phát triển mạng semantic phức tạp;
+hãy sửa chất lượng observation/phối chuẩn. Nếu G1 qua nhưng G4/G5 thất bại,
+nghiên cứu tiếp utility có tính chi phí $\hat{u}-\lambda B$ hoặc budgeted
+selection thay vì tăng detector.
+
+\begin{thebibliography}{9}
+\bibitem{v2u4real}
+W. Li \emph{et al.}, ``V2U4Real: A Real-world Large-scale Dataset for
+Vehicle-to-UAV Cooperative Perception,'' arXiv:2603.25275, 2026.
+\url{https://arxiv.org/abs/2603.25275}
+
+\bibitem{v2u4realcode}
+V. Li \emph{et al.}, ``V2U4Real official code and model zoo,'' 2026.
+\url{https://github.com/VjiaLi/V2U4Real}
+
+\bibitem{where2comm}
+Y. Hu \emph{et al.}, ``Where2comm: Communication-efficient collaborative
+perception via spatial confidence maps,'' NeurIPS, 2022.
+
+\bibitem{pragcomm}
+Y. Hu \emph{et al.}, ``Pragmatic Communication in Multi-Agent Collaborative
+Perception,'' arXiv:2401.12694, 2024.
+\url{https://arxiv.org/abs/2401.12694}
+
+\bibitem{ab3dmot}
+X. Weng \emph{et al.}, ``3D multi-object tracking: A baseline and new
+evaluation metrics,'' IROS, 2020.
+\end{thebibliography}
+
+\end{document}
