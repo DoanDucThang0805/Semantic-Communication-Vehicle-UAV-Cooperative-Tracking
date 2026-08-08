@@ -1,0 +1,116 @@
+{
+  "val_agent1": {
+    "fields": [
+      "x",
+      "y",
+      "z",
+      "rgb"
+    ],
+    "data_format": "binary",
+    "width": 200597,
+    "height": 1,
+    "n_points": 200597,
+    "n_finite_points": 200597,
+    "n_nan_points": 0,
+    "x_range_m": [
+      -104.72239685058594,
+      217.45433044433594
+    ],
+    "y_range_m": [
+      -66.89229583740234,
+      90.68126678466797
+    ],
+    "z_range_m": [
+      -3.8069686889648438,
+      15.409903526306152
+    ],
+    "range_m_p99": 57.302467346191406,
+    "rgb_decoded_sample": [
+      [
+        13,
+        51,
+        128
+      ],
+      [
+        13,
+        51,
+        128
+      ],
+      [
+        13,
+        51,
+        128
+      ],
+      [
+        13,
+        51,
+        128
+      ],
+      [
+        13,
+        51,
+        128
+      ]
+    ],
+    "rgb_unique_values": 1,
+    "file": "data/v2u4real_dataset/val/2025-07-17-17-07_1/1/ouster/1752743388.6.pcd",
+    "plot": "data_exploration/pcd/val_agent1.png"
+  },
+  "val_agent2": {
+    "fields": [
+      "x",
+      "y",
+      "z",
+      "rgb"
+    ],
+    "data_format": "binary",
+    "width": 81982,
+    "height": 1,
+    "n_points": 81982,
+    "n_finite_points": 81982,
+    "n_nan_points": 0,
+    "x_range_m": [
+      -46.74800109863281,
+      44.16354751586914
+    ],
+    "y_range_m": [
+      -125.63517761230469,
+      129.817626953125
+    ],
+    "z_range_m": [
+      -55.131038665771484,
+      -35.24189758300781
+    ],
+    "range_m_p99": 108.46279907226562,
+    "rgb_decoded_sample": [
+      [
+        26,
+        26,
+        26
+      ],
+      [
+        19,
+        19,
+        19
+      ],
+      [
+        16,
+        16,
+        16
+      ],
+      [
+        14,
+        14,
+        14
+      ],
+      [
+        33,
+        33,
+        33
+      ]
+    ],
+    "rgb_unique_values": 79,
+    "file": "data/v2u4real_dataset/val/2025-07-17-17-07_1/2/ouster/1752743388.6.pcd",
+    "plot": "data_exploration/pcd/val_agent2.png"
+  }
+}

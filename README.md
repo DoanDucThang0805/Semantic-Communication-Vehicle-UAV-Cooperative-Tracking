@@ -42,7 +42,7 @@ are then replayed on CPU without rerunning PointPillar.
 ```bash
 python3 -m venv .venv
 . .venv/bin/activate
-pip install -r requirements-lite.txt
+pip install -r requirements.txt
 ```
 
 The official detector environment must additionally follow the official
@@ -93,7 +93,7 @@ python tools/convert_v2u4real.py \
 ```
 
 Download the official PointPillar late-fusion model-zoo checkpoint. Export
-per-agent predictions once (use `--device cpu --workers 0` when no GPU is
+per-agent predictions once (use `--device cpu --num-workers 0` when no GPU is
 available):
 
 ```bash
@@ -102,7 +102,7 @@ python official_export/export_late_fusion_agents.py \
   --model-dir /models/point_pillar_late_fusion \
   --dataset-dir work/views/val \
   --output work/val/CP2_detector_cache \
-  --device cuda --workers 2 --amp
+  --device cuda --num-workers 2 --amp
 ```
 
 Convert the cache. `--uav-frame agent1` is intentional: official late-fusion
@@ -157,3 +157,7 @@ python tools/run_experiment.py \
 
 The Vietnamese one-column IEEE guide is
 `guide/huong_dan_toi_uu_tai_nguyen.tex`.
+
+The detailed local dataset inventory, PCD/YAML schema, coordinate conventions,
+measured distributions, and reproducible exploration commands are documented
+in `data_description.md`.

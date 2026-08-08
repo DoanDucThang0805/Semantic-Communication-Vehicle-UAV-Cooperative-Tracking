@@ -1,9 +1,22 @@
 #!/usr/bin/env python3
-"""Ad-hoc exploration of the downloaded V2U4Real raw dataset.
+"""Tạo thống kê tổng quan có thể tái lập cho dataset V2U4Real đã tải.
 
-Read-only: only reads data/v2u4real_dataset and writes tables/plots into
-data_exploration/. Reuses rba_v2u.v2u4real for parsing so this does not
-duplicate any canonical-conversion logic.
+Script chỉ đọc ``data/v2u4real_dataset`` và ghi bảng/hình vào
+``data_exploration``. Các phép đọc YAML, tìm sequence và ghép timestamp tái sử
+dụng code canonical của ``rba_v2u.v2u4real`` để tránh tạo convention thứ hai.
+
+Các artifact chính:
+
+* ``sequence_pair_rate.csv``: số frame Ouster và tỷ lệ ghép hai agent;
+* ``class_distribution.csv/.png``: phân bố class theo split và agent;
+* ``class_and_count_summary.json``: số YAML, object/frame và speed trung bình;
+* ``objects_per_frame_distribution.png``: phân bố số annotation mỗi frame;
+* ``sample_trajectory_<split>.png``: trajectory mẫu và khoảng cách hai agent;
+* ``uav_ego_coverage_per_frame.csv``: giao/hiệu object ID giữa hai agent trên val.
+
+Chạy từ repository root::
+
+    python src/thangcode/data_exploration/explore_dataset.py
 """
 from __future__ import annotations
 
@@ -18,10 +31,15 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "src"))
 
-from rba_v2u.v2u4real import audit_dataset, discover_sequences, load_yaml, yaml_map  # noqa: E402
+from rba_v2u.v2u4real import (  # noqa: E402
+    audit_dataset,
+    discover_sequences,
+    load_yaml,
+    yaml_map,
+)
 
 DATASET_ROOT = ROOT / "data" / "v2u4real_dataset"
 OUT = ROOT / "data_exploration"
@@ -30,6 +48,7 @@ LIDAR = "ouster"
 
 
 def available_splits() -> list[str]:
+    """Trả về các split train/val/test thực sự có trên đĩa."""
     return sorted(
         p.name for p in DATASET_ROOT.iterdir()
         if p.is_dir() and p.name in {"train", "val", "test"}
@@ -37,6 +56,7 @@ def available_splits() -> list[str]:
 
 
 def scale_and_pair_rate(splits: list[str]) -> pd.DataFrame:
+    """Audit số frame Ouster và ghi tỷ lệ ghép timestamp theo sequence."""
     rows = []
     for split in splits:
         table, summary = audit_dataset(DATASET_ROOT, split, LIDAR)
@@ -51,6 +71,7 @@ def scale_and_pair_rate(splits: list[str]) -> pd.DataFrame:
 
 
 def class_and_count_stats(splits: list[str]) -> None:
+    """Thống kê class, object/frame và raw speed trên mọi YAML Ouster có nhãn."""
     class_counter: Counter[tuple[str, int, str]] = Counter()
     per_frame_counts: dict[int, list[int]] = {1: [], 2: []}
     speed_samples: dict[str, list[float]] = {"1": [], "2": []}
@@ -61,10 +82,7 @@ def class_and_count_stats(splits: list[str]) -> None:
             for agent in (1, 2):
                 mapping = yaml_map(sequence, agent, LIDAR)
                 for path in mapping.values():
-                    try:
-                        content = load_yaml(path)
-                    except Exception:
-                        continue
+                    content = load_yaml(path)
                     vehicles = content.get("vehicles", {}) or {}
                     per_frame_counts[agent].append(len(vehicles))
                     for obj in vehicles.values():
@@ -84,7 +102,11 @@ def class_and_count_stats(splits: list[str]) -> None:
     class_df.to_csv(OUT / "class_distribution.csv", index=False)
 
     fig, ax = plt.subplots(figsize=(7.5, 4.5))
-    pivot = class_df.groupby(["class_name", "agent_id"])["count"].sum().unstack(fill_value=0)
+    pivot = (
+        class_df.groupby(["class_name", "agent_id"])["count"]
+        .sum()
+        .unstack(fill_value=0)
+    )
     pivot.plot(kind="bar", ax=ax)
     ax.set(xlabel="Object class", ylabel="Annotation count (all splits)",
            title="Class distribution by agent")
@@ -107,16 +129,24 @@ def class_and_count_stats(splits: list[str]) -> None:
 
     summary = {
         "n_yaml_files_scanned": n_files,
-        "scan_seconds": round(elapsed, 1),
-        "mean_objects_per_frame_agent1": float(np.mean(per_frame_counts[1])) if per_frame_counts[1] else None,
-        "mean_objects_per_frame_agent2": float(np.mean(per_frame_counts[2])) if per_frame_counts[2] else None,
-        "mean_speed_mps_agent1": float(np.mean(speed_samples["1"])) if speed_samples["1"] else None,
-        "mean_speed_mps_agent2": float(np.mean(speed_samples["2"])) if speed_samples["2"] else None,
+        "mean_objects_per_frame_agent1": (
+            float(np.mean(per_frame_counts[1])) if per_frame_counts[1] else None
+        ),
+        "mean_objects_per_frame_agent2": (
+            float(np.mean(per_frame_counts[2])) if per_frame_counts[2] else None
+        ),
+        "mean_speed_mps_agent1": (
+            float(np.mean(speed_samples["1"])) if speed_samples["1"] else None
+        ),
+        "mean_speed_mps_agent2": (
+            float(np.mean(speed_samples["2"])) if speed_samples["2"] else None
+        ),
     }
     pd.Series(summary).to_json(OUT / "class_and_count_summary.json", indent=2)
 
 
 def sample_trajectory(splits: list[str]) -> None:
+    """Vẽ trajectory của sequence đầu tiên trong mỗi split có YAML hợp lệ."""
     for split in splits:
         sequences = discover_sequences(DATASET_ROOT, split)
         if not sequences:
@@ -134,14 +164,24 @@ def sample_trajectory(splits: list[str]) -> None:
             uav_pose = load_yaml(uav_map[ts])["lidar_pose"]
             ego_xy.append(ego_pose[:2])
             uav_xy.append(uav_pose[:2])
-            dist.append(float(np.linalg.norm(np.array(ego_pose[:2]) - np.array(uav_pose[:2]))))
+            dist.append(
+                float(
+                    np.linalg.norm(
+                        np.array(ego_pose[:2]) - np.array(uav_pose[:2])
+                    )
+                )
+            )
             times.append(float(ts) - t0)
         ego_xy = np.array(ego_xy)
         uav_xy = np.array(uav_xy)
 
         fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
-        axes[0].plot(ego_xy[:, 0], ego_xy[:, 1], marker="o", ms=3, label="agent 1 (ego)")
-        axes[0].plot(uav_xy[:, 0], uav_xy[:, 1], marker="o", ms=3, label="agent 2 (uav)")
+        axes[0].plot(
+            ego_xy[:, 0], ego_xy[:, 1], marker="o", ms=3, label="agent 1 (ego)"
+        )
+        axes[0].plot(
+            uav_xy[:, 0], uav_xy[:, 1], marker="o", ms=3, label="agent 2 (uav)"
+        )
         axes[0].set(xlabel="x (m)", ylabel="y (m)",
                     title=f"Trajectory — {split}/{sequence.name}")
         axes[0].legend()
@@ -159,12 +199,53 @@ def sample_trajectory(splits: list[str]) -> None:
               f"({len(paired)} paired frames)")
 
 
+def uav_ego_coverage(split: str = "val") -> pd.DataFrame:
+    """Đo độ giao nhau annotation ID giữa ego và UAV trên từng frame.
+
+    V2U4Real dùng ID nhất quán giữa hai agent trong một sequence. Với mỗi cặp
+    YAML Ouster cùng timestamp, hàm tính:
+
+    * ``n_ego`` và ``n_uav``: số ID quan sát bởi từng agent;
+    * ``n_both``: số ID xuất hiện ở cả hai agent;
+    * ``n_uav_only``: đối tượng chỉ UAV thấy, nguồn lợi ích hợp tác tiềm năng;
+    * ``n_ego_only``: đối tượng chỉ ego thấy.
+
+    Test không có YAML/annotation nên mặc định chỉ tạo bảng cho official val.
+    """
+    rows = []
+    for sequence in discover_sequences(DATASET_ROOT, split):
+        ego_map = yaml_map(sequence, 1, LIDAR)
+        uav_map = yaml_map(sequence, 2, LIDAR)
+        paired = sorted(set(ego_map) & set(uav_map), key=float)
+        for frame_id, timestamp in enumerate(paired):
+            ego_ids = set((load_yaml(ego_map[timestamp]).get("vehicles", {}) or {}))
+            uav_ids = set((load_yaml(uav_map[timestamp]).get("vehicles", {}) or {}))
+            both = ego_ids & uav_ids
+            rows.append(
+                {
+                    "sequence_id": sequence.name,
+                    "frame_id": frame_id,
+                    "n_ego": len(ego_ids),
+                    "n_uav": len(uav_ids),
+                    "n_both": len(both),
+                    "n_uav_only": len(uav_ids - ego_ids),
+                    "n_ego_only": len(ego_ids - uav_ids),
+                }
+            )
+    table = pd.DataFrame(rows)
+    table.to_csv(OUT / "uav_ego_coverage_per_frame.csv", index=False)
+    return table
+
+
 def main() -> None:
+    """Chạy toàn bộ khám phá tổng quan và ghi artifact vào ``data_exploration``."""
     splits = available_splits()
     print("Splits found on disk:", splits)
     scale_and_pair_rate(splits)
     class_and_count_stats(splits)
     sample_trajectory(splits)
+    coverage = uav_ego_coverage("val")
+    print(f"[val] coverage rows={len(coverage)}")
     print(f"Done. Outputs in {OUT}")
 
 

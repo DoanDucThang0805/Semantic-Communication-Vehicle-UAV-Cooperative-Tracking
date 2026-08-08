@@ -1,11 +1,11 @@
 # Artifact manifest
 
-Version: 2.0 (2026-07-28)
+Version: 2.1 (2026-08-08)
 
 ## Verified locally
 
 - Python syntax compilation: pass
-- Unit tests: 6/6 pass
+- Unit tests: 10/10 pass
 - Safe streaming extraction: direct/wrapped Ouster paths pass
 - Deterministic sequence-pair planning: pass
 - Official-schema fixture: 3 sequences, 24 paired frames
@@ -16,6 +16,11 @@ Version: 2.0 (2026-07-28)
 - Fixture feasibility gates G1--G3: pass
 - Vietnamese one-column IEEE-style guide: 7 pages, XeLaTeX compiled
 - All seven PDF pages rendered and visually inspected
+- Full local data inventory: 44 sequences, 56,420 PCD, 44,788 YAML
+- Train/val Ouster timestamp pairing: 11,197/11,197 frames
+- PCD binary/ASCII parsing and packed-RGB decoding: pass
+- PCD--YAML timestamp pairing and oriented-box point check: pass
+- Reproducible data-exploration tables and plots: pass
 
 ## Verified against official V2U4Real source
 
@@ -27,11 +32,14 @@ Version: 2.0 (2026-07-28)
   cross-agent fusion.
 - Official testing requires batch size 1.
 
-## Not executed in this workspace
+## Available locally but not completed end-to-end
 
-- Download/materialization of the real V2U4Real archives
 - Inference with the official pretrained PointPillar checkpoint
 - Full official val+test tracking evaluation
+
+The full raw dataset is materialized locally, but official test contains PCD
+without YAML metadata/ground truth. See `data_description.md` for the measured
+inventory and its evaluation implications.
 
 Fixture values are software-verification evidence only. They are not scientific
 results. A pilot must be labeled `selected_sequence_subset`; a paper main table

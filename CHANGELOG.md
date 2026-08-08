@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-08-08 — Chuẩn hóa phần khám phá và mô tả dữ liệu
+
+- Tách mã khám phá vào `src/thangcode/data_exploration/` và artifact tái lập
+  vào `data_exploration/`.
+- Hợp nhất hai script đọc PCD trùng chức năng thành `inspect_pcd.py`.
+- Dùng PCD reader nội bộ thay cho `pypcd4`; bổ sung docstring tiếng Việt cho
+  schema, packed RGB, hệ tọa độ và phép ghép PCD--YAML.
+- Bổ sung hình top-down PCD + oriented bounding boxes và fallback an toàn khi
+  Open3D 0.18 chạy cùng NumPy 2.
+- Sửa root path của script thống kê tổng, bổ sung tái tạo bảng coverage
+  UAV--ego và thêm bốn unit test cho PCD/YAML.
+- Loại toàn bộ `__pycache__`/`.pyc` khỏi Git và ignore dữ liệu, checkpoint,
+  virtualenv, output thí nghiệm cục bộ.
+- Thêm `data_description.md` với inventory thực tế, schema, số liệu phân bố,
+  hạn chế official test và lệnh tái tạo.
+- Sửa README dùng `requirements.txt` và đúng tham số exporter
+  `--num-workers`; nâng yêu cầu Open3D lên 0.19 để tương thích NumPy 2.
+
 ## 2026-07-29 — Sửa 2 lỗi plumbing chặn đường chạy mặc định (không đổi công thức)
 
 Phát hiện bằng cách chạy thật lệnh "Fast local verification" trong README
