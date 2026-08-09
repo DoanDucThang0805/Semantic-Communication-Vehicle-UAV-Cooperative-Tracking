@@ -2,7 +2,9 @@
 
 * ``pcd``        -- đọc point cloud ``.pcd`` (qua thư viện chuẩn ``pypcd4``);
 * ``annotation`` -- đọc nhãn ``.yaml`` thành :class:`AnnotatedObject`;
-* ``layout``     -- biết dataset nằm ở đâu, ghép frame 2 agent theo timestamp.
+* ``layout``      -- biết dataset nằm ở đâu, ghép frame 2 agent theo timestamp;
+* ``groundtruth`` -- gộp nhãn 2 agent thành tập vật thể có thật, dùng hình học
+  thay vì ID (ID không nhất quán giữa 2 agent ở nhiều sequence).
 
 Chỉ xử lý LiDAR Ouster, đúng phạm vi thí nghiệm đã khoá của dự án.
 """
@@ -13,6 +15,12 @@ from .annotation import (
     object_centers,
     parse_objects,
     points_inside_box,
+)
+from .groundtruth import (
+    DEDUPE_GATE_M,
+    TruthObject,
+    merge_ground_truth,
+    nearest_truth,
 )
 from .layout import (
     DATASET_ROOT,
@@ -33,6 +41,10 @@ from .pcd import PointCloud, decode_rgb_float, read_pcd, summarize
 
 __all__ = [
     "DATASET_ROOT",
+    "DEDUPE_GATE_M",
+    "TruthObject",
+    "merge_ground_truth",
+    "nearest_truth",
     "EGO_AGENT",
     "OUTPUT_ROOT",
     "PROJECT_ROOT",

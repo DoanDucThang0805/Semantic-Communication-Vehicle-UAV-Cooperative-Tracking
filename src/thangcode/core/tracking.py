@@ -110,6 +110,20 @@ class Track:
         """
         return float(np.sqrt(max(np.trace(self.covariance[:2, :2]) / 2.0, 0.0)))
 
+    def is_confirmed(self, min_hits: int) -> bool:
+        """Track đã đủ tin cậy để báo ra ngoài chưa.
+
+        Một quan sát đơn lẻ có thể là nhiễu. Chỉ khi khớp được ``min_hits``
+        lần thì mới coi là vật thể có thật. Quy ước này lấy từ SORT/AB3DMOT
+        và tồn tại đúng để tránh detection nhiễu sinh ra track rác bị tính là
+        false positive.
+
+        Track chưa xác nhận vẫn nằm trong tracker và vẫn tham gia ghép cặp --
+        nếu loại chúng khỏi bước ghép thì quan sát tiếp theo của cùng vật thể
+        sẽ lại sinh thêm một track mới nữa.
+        """
+        return self.hits >= min_hits
+
 
 class KalmanTracker:
     """Bộ theo dõi đa vật thể dùng Kalman filter vận tốc không đổi.
@@ -127,6 +141,7 @@ class KalmanTracker:
         initial_velocity_std: float = 3.0,
         gate_m: float = 5.0,
         max_missed_frames: int = 8,
+        min_hits: int = 3,
     ):
         """Khởi tạo tracker.
 
@@ -139,6 +154,9 @@ class KalmanTracker:
                 Đặt cao vì từ một quan sát đơn lẻ chưa suy ra được vận tốc.
             gate_m: Ngưỡng khoảng cách để ghép quan sát với track (m).
             max_missed_frames: Mất dấu quá số frame này thì xóa track.
+            min_hits: Số lần phải khớp được quan sát thì track mới được báo ra
+                ngoài qua :meth:`belief_snapshot`. Mặc định 3 theo quy ước
+                SORT/AB3DMOT. Đặt 1 để báo mọi track ngay khi vừa sinh.
         """
         self.dt = float(dt)
         self.process_accel_std = float(process_accel_std)
@@ -146,6 +164,7 @@ class KalmanTracker:
         self.initial_velocity_std = float(initial_velocity_std)
         self.gate_m = float(gate_m)
         self.max_missed_frames = int(max_missed_frames)
+        self.min_hits = int(min_hits)
         self.tracks: list[Track] = []
         self._next_track_id = 1
 
@@ -308,13 +327,24 @@ class KalmanTracker:
         ]
         return before - len(self.tracks)
 
-    def belief_snapshot(self) -> list[dict]:
-        """Chụp lại "niềm tin" hiện tại về mọi track -- dữ liệu cho bước sau.
+    @property
+    def confirmed_tracks(self) -> list[Track]:
+        """Các track đã đủ tin cậy để báo ra ngoài (xem :meth:`Track.is_confirmed`)."""
+        return [track for track in self.tracks if track.is_confirmed(self.min_hits)]
+
+    def belief_snapshot(self, confirmed_only: bool = True) -> list[dict]:
+        """Chụp lại "niềm tin" hiện tại về các track -- dữ liệu cho bước sau.
+
+        Args:
+            confirmed_only: Mặc định chỉ báo track đã xác nhận, đúng cách một
+                hệ thống thật công bố kết quả. Đặt ``False`` để xem cả track
+                tạm thời khi cần gỡ lỗi.
 
         Returns:
             Danh sách dict mô tả từng track: vị trí, vận tốc, độ bất định và
             số frame kể từ lần cuối nhận tin từ UAV.
         """
+        tracks = self.confirmed_tracks if confirmed_only else self.tracks
         return [
             {
                 "track_id": track.track_id,
@@ -330,5 +360,5 @@ class KalmanTracker:
                 "frames_since_external": track.frames_since_external,
                 "class_name": track.class_name,
             }
-            for track in self.tracks
+            for track in tracks
         ]

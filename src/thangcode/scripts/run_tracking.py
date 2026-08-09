@@ -43,6 +43,7 @@ from thangcode.dataset import (  # noqa: E402
     FramePair,
     load_yaml,
     longest_sequence,
+    merge_ground_truth,
     object_centers,
     paired_frames,
     parse_objects,
@@ -75,9 +76,7 @@ def frame_observations(frame: FramePair) -> tuple[list[dict], list[dict], list[d
     ]
 
     uav_observations: list[dict] = []
-    truth: dict[str, np.ndarray] = {
-        obj.object_id: obj.center[:2] for obj in ego_objects
-    }
+    uav_centers = np.zeros((0, 3))
     if uav_objects:
         transform = pose_to_pose(uav_content["lidar_pose"], ego_content["lidar_pose"])
         uav_centers = transform_points(object_centers(uav_objects), transform)
@@ -88,13 +87,12 @@ def frame_observations(frame: FramePair) -> tuple[list[dict], list[dict], list[d
                     "sigma_pos": UAV_SIGMA_POS_M, "class_name": obj.class_name,
                 }
             )
-            # Ego thắng khi trùng ID vì đó là phép đo trực tiếp, không qua
-            # phép đổi hệ toạ độ.
-            truth.setdefault(obj.object_id, center[:2])
 
+    # Gộp theo hình học, KHÔNG theo object_id: ID không nhất quán giữa 2 agent
+    # ở nhiều sequence (xem thangcode.dataset.groundtruth).
     truth_rows = [
-        {"object_id": key, "x": value[0], "y": value[1]}
-        for key, value in truth.items()
+        {"object_id": obj.truth_id, "x": obj.x, "y": obj.y}
+        for obj in merge_ground_truth(ego_objects, uav_objects, uav_centers)
     ]
     return ego_observations, uav_observations, truth_rows
 

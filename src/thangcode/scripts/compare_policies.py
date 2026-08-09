@@ -58,6 +58,7 @@ from thangcode.dataset import (  # noqa: E402
     OUTPUT_ROOT,
     FramePair,
     load_yaml,
+    merge_ground_truth,
     object_centers,
     paired_frames,
     parse_objects,
@@ -87,14 +88,14 @@ def frame_inputs(frame: FramePair) -> tuple[list[dict], list[dict], list[dict], 
          "class_name": obj.class_name}
         for obj in ego_objects
     ]
-    truth = {obj.object_id: obj.center[:2] for obj in ego_objects}
-
     uav_candidates: list[dict] = []
+    uav_centers = np.zeros((0, 3))
     agent_distance_m = 0.0
     if uav_objects:
         transform = pose_to_pose(uav_content["lidar_pose"], ego_content["lidar_pose"])
         agent_distance_m = float(np.linalg.norm(transform[:2, 3]))
-        for obj, center in zip(uav_objects, transform_points(object_centers(uav_objects), transform)):
+        uav_centers = transform_points(object_centers(uav_objects), transform)
+        for obj, center in zip(uav_objects, uav_centers):
             uav_candidates.append(
                 {
                     "x": float(center[0]), "y": float(center[1]),
@@ -102,10 +103,12 @@ def frame_inputs(frame: FramePair) -> tuple[list[dict], list[dict], list[dict], 
                     "confidence": 1.0, "class_name": obj.class_name,
                 }
             )
-            truth.setdefault(obj.object_id, center[:2])
 
+    # Gộp theo hình học, KHÔNG theo object_id: ID không nhất quán giữa 2 agent
+    # ở nhiều sequence (xem thangcode.dataset.groundtruth).
     truth_rows = [
-        {"object_id": key, "x": value[0], "y": value[1]} for key, value in truth.items()
+        {"object_id": obj.truth_id, "x": obj.x, "y": obj.y}
+        for obj in merge_ground_truth(ego_objects, uav_objects, uav_centers)
     ]
     return ego_observations, uav_candidates, truth_rows, agent_distance_m
 

@@ -67,6 +67,8 @@ from thangcode.dataset import (  # noqa: E402
     OUTPUT_ROOT,
     FramePair,
     load_yaml,
+    merge_ground_truth,
+    nearest_truth,
     object_centers,
     paired_frames,
     parse_objects,
@@ -101,10 +103,8 @@ def frame_inputs(frame: FramePair) -> tuple[list[dict], list[dict], dict]:
         for obj in ego_objects
     ]
 
-    # Vị trí thật: ưu tiên phép đo của xe vì không qua phép đổi hệ tọa độ.
-    truth = {obj.object_id: obj.center[:2] for obj in ego_objects}
-
     uav_candidates: list[dict] = []
+    uav_centers = np.zeros((0, 3))
     agent_distance_m = 0.0
     if uav_objects:
         transform = pose_to_pose(uav_content["lidar_pose"], ego_content["lidar_pose"])
@@ -119,12 +119,12 @@ def frame_inputs(frame: FramePair) -> tuple[list[dict], list[dict], dict]:
                     "sigma_vel": UAV_SIGMA_VEL_M,
                     "confidence": 1.0,
                     "class_name": obj.class_name,
-                    # Chỉ để tra vị trí thật khi tính utility; KHÔNG phải đặc trưng.
-                    "_object_id": obj.object_id,
                 }
             )
-            truth.setdefault(obj.object_id, center[:2])
 
+    # Sự thật gộp theo hình học, KHÔNG theo object_id: ID không nhất quán giữa
+    # 2 agent ở nhiều sequence (xem thangcode.dataset.groundtruth).
+    truth = merge_ground_truth(ego_objects, uav_objects, uav_centers)
     return ego_observations, uav_candidates, {
         "truth": truth,
         "agent_distance_m": agent_distance_m,
@@ -170,11 +170,16 @@ def build_sequence_rows(
             track, _ = tracker.nearest_track(candidate)
             features = candidate_features(track, candidate, frame_channel, tracker)
 
-            truth_xy = truth.get(candidate["_object_id"])
-            if truth_xy is None:
+            # Tra vật thể thật gần nhất theo hình học thay vì theo ID.
+            truth_object = nearest_truth(
+                truth, np.array([candidate["x"], candidate["y"]])
+            )
+            if truth_object is None:
                 # Không tra được vị trí thật thì không tạo được nhãn đáng tin.
                 continue
-            utility = counterfactual_utility(track, candidate, truth_xy, tracker)
+            utility = counterfactual_utility(
+                track, candidate, truth_object.position, tracker
+            )
 
             rows.append(
                 {
@@ -186,6 +191,7 @@ def build_sequence_rows(
                     "utility": utility,
                     "beneficial": int(is_beneficial(utility)),
                     "has_track": int(track is not None),
+                    "truth_source": truth_object.source,
                 }
             )
 

@@ -112,5 +112,75 @@ class AnnotationTests(unittest.TestCase):
         self.assertEqual(object_centers([]).shape, (0, 3))
 
 
+
+class GroundTruthMergeTests(unittest.TestCase):
+    """Gộp nhãn 2 agent phải dùng hình học, không tin ID chéo agent."""
+
+    @staticmethod
+    def _object(object_id: str, x: float, y: float):
+        from thangcode.dataset import AnnotatedObject
+
+        return AnnotatedObject(
+            object_id=object_id,
+            class_name="Car",
+            center=np.array([x, y, 0.0]),
+            dimensions=np.array([4.0, 2.0, 2.0]),
+            yaw_rad=0.0,
+            speed_mps=None,
+        )
+
+    def test_duplicate_object_is_not_counted_twice_despite_different_ids(self):
+        """Đây là lỗi mà bản sửa nhắm tới: ID khác nhau nhưng cùng vật thể."""
+        from thangcode.dataset import merge_ground_truth
+
+        ego = [self._object("7", 10.0, 0.0)]
+        uav = [self._object("999", 10.4, 0.0)]  # cùng chỗ, ID hoàn toàn khác
+        truth = merge_ground_truth(ego, uav, np.array([[10.4, 0.0, 0.0]]))
+
+        self.assertEqual(len(truth), 1)
+        self.assertEqual(truth[0].source, "ego")
+
+    def test_uav_only_object_is_kept(self):
+        from thangcode.dataset import merge_ground_truth
+
+        ego = [self._object("7", 10.0, 0.0)]
+        uav = [self._object("7", 80.0, 40.0)]  # trùng ID nhưng khác hẳn vị trí
+        truth = merge_ground_truth(ego, uav, np.array([[80.0, 40.0, 0.0]]))
+
+        self.assertEqual(len(truth), 2)
+        self.assertEqual(sorted(o.source for o in truth), ["ego", "uav_only"])
+
+    def test_truth_ids_are_numeric_and_stable_across_frames(self):
+        """motmetrics cần ID số; ID phải giữ nguyên qua các frame để đo ID switch."""
+        from thangcode.dataset import merge_ground_truth
+
+        first = merge_ground_truth([self._object("38", 5.0, 1.0)], [], np.zeros((0, 3)))
+        second = merge_ground_truth([self._object("38", 5.2, 1.1)], [], np.zeros((0, 3)))
+
+        self.assertIsInstance(first[0].truth_id, int)
+        self.assertEqual(first[0].truth_id, second[0].truth_id)
+
+    def test_uav_ids_do_not_collide_with_ego_ids(self):
+        from thangcode.dataset import merge_ground_truth
+
+        truth = merge_ground_truth(
+            [self._object("5", 0.0, 0.0)],
+            [self._object("5", 90.0, 0.0)],
+            np.array([[90.0, 0.0, 0.0]]),
+        )
+        self.assertEqual(len({obj.truth_id for obj in truth}), 2)
+
+    def test_nearest_truth_looks_up_by_geometry(self):
+        from thangcode.dataset import merge_ground_truth, nearest_truth
+
+        truth = merge_ground_truth(
+            [self._object("1", 0.0, 0.0), self._object("2", 30.0, 0.0)],
+            [], np.zeros((0, 3)),
+        )
+        found = nearest_truth(truth, np.array([30.5, 0.2]))
+        self.assertIsNotNone(found)
+        self.assertAlmostEqual(found.x, 30.0)
+        self.assertIsNone(nearest_truth(truth, np.array([500.0, 500.0])))
+
 if __name__ == "__main__":
     unittest.main()
