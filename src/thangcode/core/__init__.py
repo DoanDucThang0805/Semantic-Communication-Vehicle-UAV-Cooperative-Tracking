@@ -8,7 +8,9 @@ Chuỗi xử lý đi theo đúng thứ tự này:
 3. ``tracking``    -- theo dõi từng vật thể qua thời gian, duy trì "niềm tin"
    của xe gồm vị trí, độ bất định và thời gian kể từ tin UAV gần nhất;
 4. ``utility``     -- đo giá trị thật của một tin (giảm được bao nhiêu mét sai
-   số) và mô tả tin đó bằng các đặc trưng xe quan sát được.
+   số) và mô tả tin đó bằng các đặc trưng xe quan sát được;
+5. ``policy``      -- quyết định có gửi tin hay không, và mô hình kênh truyền
+   quyết định tin có tới nơi hay không.
 """
 
 from .association import (
@@ -19,6 +21,20 @@ from .association import (
 )
 from .geometry import pose_to_pose, pose_to_world, transform_points
 from .tracking import NEVER_UPDATED_EXTERNALLY, KalmanTracker, Track
+from .policy import (
+    InnovationPolicy,
+    LearnedPolicy,
+    NoCooperationPolicy,
+    PeriodicPolicy,
+    Policy,
+    RandomPolicy,
+    SendAllPolicy,
+    SendContext,
+    UncertaintyPolicy,
+    deterministic_uniform,
+    is_delivered,
+    rule_based_policies,
+)
 from .utility import (
     FEATURE_COLUMNS,
     FORBIDDEN_FEATURE_COLUMNS,
@@ -33,6 +49,18 @@ from .utility import (
 
 __all__ = [
     "DEFAULT_GATE_M",
+    "InnovationPolicy",
+    "LearnedPolicy",
+    "NoCooperationPolicy",
+    "PeriodicPolicy",
+    "Policy",
+    "RandomPolicy",
+    "SendAllPolicy",
+    "SendContext",
+    "UncertaintyPolicy",
+    "deterministic_uniform",
+    "is_delivered",
+    "rule_based_policies",
     "FEATURE_COLUMNS",
     "FORBIDDEN_FEATURE_COLUMNS",
     "MISS_PENALTY_M",
