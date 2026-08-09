@@ -11,5 +11,14 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 *.egg-info/
-core
+# Core dump của Linux. Phải neo vào thư mục gốc, nếu không sẽ khớp nhầm cả
+# package src/thangcode/core/ và loại nó khỏi repo một cách âm thầm.
+/core
 core.*
+
+# Repo V2U4Real chính thức được clone về để tham khảo/chạy detector.
+# Nó có .git riêng nên không commit vào repo này.
+/V2U4Real/
+
+# Kết quả do script trong thangcode sinh ra -- tái tạo được bằng cách chạy lại.
+/data_exploration/
