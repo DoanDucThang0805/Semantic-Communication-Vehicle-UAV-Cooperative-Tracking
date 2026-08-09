@@ -276,6 +276,30 @@ class KalmanTracker:
             "n_removed": self._prune(),
         }
 
+    def nearest_track(self, detection: dict) -> tuple[Track | None, float]:
+        """Track gần nhất với một quan sát, nếu nằm trong ngưỡng ``gate_m``.
+
+        Dùng để **xem trước** mà không thay đổi gì: cần biết tin này sẽ khớp
+        vào track nào trước khi quyết định có nhận nó hay không (bước tính
+        utility trong ``thangcode.core.utility``).
+
+        Returns:
+            Cặp ``(track, khoảng_cách)``. ``track`` là ``None`` nếu chưa có
+            track nào hoặc track gần nhất vẫn xa hơn ngưỡng -- khi đó khoảng
+            cách trả về vẫn là khoảng cách tới track gần nhất (``inf`` nếu
+            chưa có track nào).
+        """
+        if not self.tracks:
+            return None, float("inf")
+        point = np.array([float(detection["x"]), float(detection["y"])])
+        distances = [
+            float(np.linalg.norm(track.position - point)) for track in self.tracks
+        ]
+        index = int(np.argmin(distances))
+        if distances[index] > self.gate_m:
+            return None, distances[index]
+        return self.tracks[index], distances[index]
+
     def _prune(self) -> int:
         """Xóa các track mất dấu quá lâu; trả về số track đã xóa."""
         before = len(self.tracks)

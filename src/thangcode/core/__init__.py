@@ -6,7 +6,9 @@ Chuỗi xử lý đi theo đúng thứ tự này:
 2. ``association`` -- xác định object nào của UAV là cùng vật thể với object
    nào của xe (và quan trọng hơn: object nào **chỉ** UAV thấy);
 3. ``tracking``    -- theo dõi từng vật thể qua thời gian, duy trì "niềm tin"
-   của xe gồm vị trí, độ bất định và thời gian kể từ tin UAV gần nhất.
+   của xe gồm vị trí, độ bất định và thời gian kể từ tin UAV gần nhất;
+4. ``utility``     -- đo giá trị thật của một tin (giảm được bao nhiêu mét sai
+   số) và mô tả tin đó bằng các đặc trưng xe quan sát được.
 """
 
 from .association import (
@@ -17,15 +19,35 @@ from .association import (
 )
 from .geometry import pose_to_pose, pose_to_world, transform_points
 from .tracking import NEVER_UPDATED_EXTERNALLY, KalmanTracker, Track
+from .utility import (
+    FEATURE_COLUMNS,
+    FORBIDDEN_FEATURE_COLUMNS,
+    MISS_PENALTY_M,
+    PACKET_BITS,
+    ChannelState,
+    assert_no_leakage,
+    candidate_features,
+    counterfactual_utility,
+    is_beneficial,
+)
 
 __all__ = [
     "DEFAULT_GATE_M",
+    "FEATURE_COLUMNS",
+    "FORBIDDEN_FEATURE_COLUMNS",
+    "MISS_PENALTY_M",
     "NEVER_UPDATED_EXTERNALLY",
+    "PACKET_BITS",
     "AssociationResult",
+    "ChannelState",
     "KalmanTracker",
     "Track",
+    "assert_no_leakage",
     "associate_objects",
+    "candidate_features",
     "center_distance_matrix",
+    "counterfactual_utility",
+    "is_beneficial",
     "pose_to_pose",
     "pose_to_world",
     "transform_points",
