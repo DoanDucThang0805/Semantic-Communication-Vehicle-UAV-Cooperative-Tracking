@@ -266,5 +266,50 @@ class BoxGeometryTests(unittest.TestCase):
         mask = mask_within_range(corners, [-15, -80, -4, 100, 80, 4])
         self.assertEqual(mask.tolist(), [True, False])
 
+
+class CloudTransformTests(unittest.TestCase):
+    """Đưa point cloud sang hệ khác trước khi vào detector.
+
+    Đây là bước bắt buộc của mục 3.1 và là chỗ dễ hỏng âm thầm nhất: nếu bỏ
+    quên, detector không nhận được điểm nào từ UAV mà vẫn chạy trơn tru.
+    """
+
+    def test_transform_preserves_intensity_channel(self):
+        from thangcode.core import pose_to_pose
+        from thangcode.detector import transform_cloud_to_ego
+
+        points = np.array([[1.0, 2.0, 3.0, 0.42], [4.0, 5.0, 6.0, 0.13]], dtype=np.float32)
+        transform = pose_to_pose([10, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0])
+        moved = transform_cloud_to_ego(points, transform)
+
+        self.assertEqual(moved.shape, points.shape)
+        np.testing.assert_allclose(moved[:, 3], points[:, 3])
+        # Dịch thuần tuý 10 m theo x.
+        np.testing.assert_allclose(moved[:, 0], points[:, 0] + 10.0, atol=1e-5)
+
+    def test_uav_cloud_only_enters_detector_range_after_transform(self):
+        """Tái hiện đúng cái bẫy: UAV bay cao nên hệ riêng của nó nằm ngoài miền.
+
+        Không transform -> 0 điểm dùng được -> detector trả rỗng mà không lỗi.
+        """
+        from thangcode.core import pose_to_pose
+        from thangcode.detector import count_points_in_range, transform_cloud_to_ego
+
+        lidar_range = [-100.8, -80.0, -4.0, 100.8, 80.0, 4.0]
+        # Điểm mặt đường nhìn từ UAV bay cao 50 m: trong hệ UAV nằm ở z ~ -50,
+        # nằm ngoài hẳn miền z ∈ [-4, 4] mà detector chấp nhận.
+        uav_points = np.array(
+            [[5.0, 1.0, -50.0, 0.3], [8.0, -2.0, -50.0, 0.4]], dtype=np.float32
+        )
+        self.assertEqual(count_points_in_range(uav_points, lidar_range), 0)
+
+        # Cảm biến UAV nằm cách gốc hệ xe 50 m; sau khi quy về hệ xe, các điểm
+        # mặt đường trở về quanh z = 0 và lọt vào miền.
+        uav_pose = [0.0, 0.0, 50.0, 0.0, 0.0, 0.0]
+        ego_pose = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        moved = transform_cloud_to_ego(uav_points, pose_to_pose(uav_pose, ego_pose))
+        self.assertEqual(count_points_in_range(moved, lidar_range), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

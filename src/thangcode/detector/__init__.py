@@ -10,7 +10,10 @@ import gì từ repo ``V2U4Real``**:
 * ``boxes``       -- hình học hộp 3D: đỉnh, lọc, NMS trên đa giác có hướng;
 * ``postprocess`` -- sinh anchor, giải mã độ lệch thành hộp, lọc theo miền;
 * ``pointpillar`` -- nối tất cả lại, nạp checkpoint chính thức và chạy suy luận
-  riêng cho từng agent với **cùng bộ trọng số**.
+  riêng cho từng agent với **cùng bộ trọng số**;
+* ``pipeline``    -- chạy trọn mục 3.1 cho một frame: đọc point cloud 2 agent,
+  **đưa point cloud UAV về hệ tọa độ xe trước khi vào detector**, rồi trả hộp
+  của từng agent (chưa hợp nhất).
 
 Khác biệt cốt lõi so với phần trước của dự án: quan sát không còn lấy từ nhãn
 (``annotation_proxy``) mà từ detector thật, đúng công thức ``Z = g_ω(X)``.
@@ -18,6 +21,13 @@ Khác biệt cốt lõi so với phần trước của dự án: quan sát khôn
 
 from .config import GT_RANGE_TEST, GT_RANGE_TRAIN_VAL, load_detector_config
 from .model import PointPillar
+from .pipeline import (
+    FrameDetections,
+    count_points_in_range,
+    detect_frame,
+    load_points_xyzi,
+    transform_cloud_to_ego,
+)
 from .pointpillar import Detections, PointPillarDetector
 from .voxelize import PillarVoxelizer, VoxelBatch
 
@@ -25,6 +35,11 @@ __all__ = [
     "GT_RANGE_TEST",
     "GT_RANGE_TRAIN_VAL",
     "Detections",
+    "FrameDetections",
+    "count_points_in_range",
+    "detect_frame",
+    "load_points_xyzi",
+    "transform_cloud_to_ego",
     "PillarVoxelizer",
     "PointPillar",
     "PointPillarDetector",
