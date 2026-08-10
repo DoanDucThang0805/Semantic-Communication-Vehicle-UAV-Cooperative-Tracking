@@ -63,7 +63,19 @@ detector/pipeline.py             transform point cloud trước khi vào detecto
 
 ---
 
-## 3. Cách dùng
+## 3. Chạy để quan sát kết quả
+
+```bash
+./run/01_chuyen_he_toa_do.sh        # cả 3 phần
+./run/01_chuyen_he_toa_do.sh 1      # 1 frame, in ma trận + sai lệch + lưu hình
+./run/01_chuyen_he_toa_do.sh 2      # đo trên toàn bộ 9 sequence val
+./run/01_chuyen_he_toa_do.sh 3      # tác động lên point cloud vào detector
+```
+
+Chạy được từ thư mục bất kỳ; script tự tìm gốc repo và virtualenv, và báo lỗi
+rõ ràng nếu thiếu dataset hay thư viện.
+
+## 4. Cách dùng trong code
 
 ```python
 from thangcode.core import pose_to_pose, transform_points
@@ -89,9 +101,9 @@ result = detect_frame(detector, frame)
 
 ---
 
-## 4. Bằng chứng đúng
+## 5. Bằng chứng đúng
 
-### 4.1 Đối chiếu với hai nguồn độc lập — khớp tuyệt đối
+### 5.1 Đối chiếu với hai nguồn độc lập — khớp tuyệt đối
 
 `tests/test_thangcode_geometry.py`
 
@@ -100,7 +112,7 @@ result = detect_frame(detector, frame)
 | `V2U4Real/opencood/utils/transformation_utils.x1_to_x2` (source gốc của tác giả) | **3,9 × 10⁻¹⁴** (nhiễu số học) |
 | `src/rba_v2u/geometry.pose_to_pose` (bản pipeline gốc trong dự án) | **0,0** |
 
-### 4.2 Tâm object — 9/9 sequence val, 2.321 cặp
+### 5.2 Tâm object — 9/9 sequence val, 2.321 cặp
 
 Cùng một vật thể được hai agent gắn nhãn độc lập; sau transform, hai vị trí
 phải trùng nhau.
@@ -120,7 +132,7 @@ phải trùng nhau.
 **Toàn cục: 0,436 m.** Sai lệch dưới nửa mét giữa hai phép đo độc lập từ hai
 góc nhìn khác nhau — nếu transform sai thì sẽ lệch hàng chục mét.
 
-### 4.3 Point cloud — 9/9 sequence val
+### 5.3 Point cloud — 9/9 sequence val
 
 Detector chỉ nhận điểm có z ∈ [-4, 4] m. UAV bay cao nên trong hệ riêng của nó
 mặt đất nằm ở z ≈ -50 m.
@@ -137,7 +149,7 @@ mặt đất nằm ở z ≈ -50 m.
 | 2025-07-18-12-37_5 | 0 | 219.684 | 96,1% |
 | 2025-07-18-12-53_4 | 0 | 138.518 | 85,0% |
 
-### 4.4 Kiểm chứng đầu-cuối bằng detector thật
+### 5.4 Kiểm chứng đầu-cuối bằng detector thật
 
 20 frame, ghép hộp **detector** của hai agent sau khi đã cùng hệ:
 
@@ -151,7 +163,7 @@ sai số dưới mét.
 
 ---
 
-## 5. Cạm bẫy đã gặp — ghi lại để không lặp lại
+## 6. Cạm bẫy đã gặp — ghi lại để không lặp lại
 
 **Bỏ quên transform point cloud thì hỏng âm thầm, không báo lỗi.**
 
@@ -169,7 +181,7 @@ tôi đặt sai dấu và fail — đã sửa và giữ lại làm mốc.
 
 ---
 
-## 6. Test khoá hành vi
+## 7. Test khoá hành vi
 
 ```bash
 python -m unittest tests.test_thangcode_geometry -v   # 4 test
@@ -183,11 +195,11 @@ python -m unittest tests.test_thangcode_detector -v   # 2 test cho transform clo
 | `test_matches_official_on_canonical_test_case` | Khớp case chuẩn (dịch 10 m) |
 | `test_transform_points_matches_transform_center_yaw_batched` | Nhiều điểm khớp một điểm |
 | `test_transform_preserves_intensity_channel` | Không làm hỏng cột cường độ |
-| `test_uav_cloud_only_enters_detector_range_after_transform` | Tái hiện đúng cạm bẫy mục 5 |
+| `test_uav_cloud_only_enters_detector_range_after_transform` | Tái hiện đúng cạm bẫy mục 6 |
 
 ---
 
-## 7. Phạm vi — cái gì KHÔNG thuộc đầu việc này
+## 8. Phạm vi — cái gì KHÔNG thuộc đầu việc này
 
 * **Hợp nhất hộp giữa 2 agent** — mục 3.1 dừng ở "trước khi hợp nhất". Việc ghép
   cặp thuộc `core/association.py`, là đầu việc riêng.
