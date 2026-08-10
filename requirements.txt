@@ -14,3 +14,12 @@ open3d
 pypcd4
 torch
 torchvision
+
+# Phụ thuộc của repo V2U4Real chính thức (opencood), cần khi chạy detector thật.
+# Lưu ý: spconv KHÔNG có wheel cho ARM/aarch64 nên bước voxel hoá được cài lại
+# bằng NumPy trong thangcode.detector.voxelize.
+timm
+einops
+shapely
+opencv-python-headless
+cython
