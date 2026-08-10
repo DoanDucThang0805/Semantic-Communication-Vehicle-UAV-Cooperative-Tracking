@@ -1,6 +1,10 @@
 # Đầu việc 1 — Chuyển hệ toạ độ UAV về xe
 
-**Trạng thái: HOÀN THÀNH, ĐÃ KHOÁ** (commit `a0e4b3c`, 2026-08-11)
+**Trạng thái: HOÀN THÀNH, ĐÃ KHOÁ**
+
+Code khoá tại commit `a0e4b3c`; tài liệu và script chạy bổ sung ở `1d84687`,
+`ad48042`. Từ đây trở đi không sửa logic chuyển hệ toạ độ mà không cập nhật
+lại tài liệu này và chạy lại toàn bộ bằng chứng ở mục 5.
 
 Tương ứng mục 3.1 bản thảo (`guide/rba_update_manuscript (1).pdf`), phần
 *"The official LateFusionDataset transforms each agent's point cloud into the
@@ -149,7 +153,20 @@ mặt đất nằm ở z ≈ -50 m.
 | 2025-07-18-12-37_5 | 0 | 219.684 | 96,1% |
 | 2025-07-18-12-53_4 | 0 | 138.518 | 85,0% |
 
-### 5.4 Kiểm chứng đầu-cuối bằng detector thật
+### 5.4 Tâm object — 15/25 sequence train, 2.783 cặp
+
+Kiểm chứng độc lập trên tập chưa từng dùng khi phát triển.
+
+| | val | train |
+|---|---|---|
+| Số cặp | 2.321 | 2.783 |
+| Lệch trung bình | 0,436 m | 0,544 m |
+| Sequence tốt nhất | 0,290 m | 0,226 m |
+| Sequence tệ nhất | 0,675 m | 1,301 m |
+
+Cùng bậc độ lớn trên cả hai tập.
+
+### 5.5 Kiểm chứng đầu-cuối bằng detector thật
 
 20 frame, ghép hộp **detector** của hai agent sau khi đã cùng hệ:
 
@@ -160,6 +177,31 @@ khoảng cách cặp đã ghép: TB 0,76 m
 
 Hai agent chạy detector độc lập trên dữ liệu của mình, ra hộp trùng nhau trong
 sai số dưới mét.
+
+### 5.6 Sai số còn lại đến từ đâu
+
+Sai số không bằng 0, nên cần nói rõ nó là gì và **không phải** là gì.
+
+Code transform đã chứng minh **khớp từng bit** với hai bản tham chiếu độc lập
+(mục 5.1). Khi phép tính đã trùng khớp tuyệt đối với chuẩn, phần sai lệch còn
+lại chỉ có thể đến từ **đầu vào** (giá trị `lidar_pose` do dataset ghi) hoặc
+**mốc so sánh** (chất lượng nhãn của hai agent) — không phải từ code.
+
+Chẩn đoán trên sequence tệ nhất `2025-07-17-17-42_5` (train, TB 1,301 m):
+
+```
+thiên lệch hệ thống : 0,963 m
+độ tản mác          : 1,663 m   -> tản mác chiếm ưu thế
+```
+
+So với một sequence tốt (`2025-07-17-17-42_3`): thiên lệch 0,161 m, tản mác
+0,280 m. Sai số tản mác chiếm ưu thế nghĩa là phần lớn đến từ ghép nhầm cặp và
+nhiễu nhãn, chứ không phải một phép xoay/dịch sai hướng cố định.
+
+Phần thiên lệch ~1 m còn lại nhiều khả năng là sai số đo pose (trôi GPS/IMU)
+trong sequence đó. Đây là **thuộc tính của dataset**: pipeline chính thức dùng
+cùng `lidar_pose` nên cũng chịu đúng sai số này. Bản thảo cũng chủ động tắt
+`loc_err` khi tạo detection, tức không mô hình hoá sai số định vị.
 
 ---
 
@@ -204,6 +246,7 @@ python -m unittest tests.test_thangcode_detector -v   # 2 test cho transform clo
 * **Hợp nhất hộp giữa 2 agent** — mục 3.1 dừng ở "trước khi hợp nhất". Việc ghép
   cặp thuộc `core/association.py`, là đầu việc riêng.
 * **Hiệu chỉnh sai số pose** — dùng thẳng `lidar_pose` trong nhãn, không ước
-  lượng lại. Bản thảo cũng tắt `loc_err` khi tạo detection.
+  lượng lại. Bản thảo cũng tắt `loc_err` khi tạo detection. Xem mục 5.6 về
+  phần sai số do nguyên nhân này.
 * **Đồng bộ thời gian** — hai agent ghép theo timestamp trùng khớp tuyệt đối
   (`dataset/layout.py`), không nội suy.
