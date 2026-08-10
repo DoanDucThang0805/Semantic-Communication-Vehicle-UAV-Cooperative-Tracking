@@ -144,8 +144,16 @@ def main() -> None:
         return
 
     print(f"Checkpoint: {args.model_dir}")
-    detector = PointPillarDetector(model_dir=args.model_dir, device=args.device)
-    print(f"Thiết bị: {detector.device} | GT_RANGE: {detector.gt_range}")
+    # Phải truyền mode theo split. Bỏ trống thì mặc định "test" -> dải hẹp
+    # [-15, 100] theo trục x, cắt mất phần phía sau xe. Với val/train, quy ước
+    # chính thức là dải đầy đủ [-100.8, 100.8].
+    #
+    # Với một CACHE thì càng phải cẩn thận: dải rộng luôn lọc hẹp lại được sau,
+    # nhưng đã cắt rồi thì muốn lấy lại phải chạy detector 23 phút lần nữa.
+    detector = PointPillarDetector(
+        model_dir=args.model_dir, device=args.device, mode=args.split
+    )
+    print(f"Thiết bị: {detector.device} | GT_RANGE ({args.split}): {detector.gt_range}")
     print(f"Trọng số: {detector.checkpoint_path.name} (nạp strict=True, không train lại)\n")
 
     started = time.perf_counter()
