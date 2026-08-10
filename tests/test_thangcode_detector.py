@@ -153,5 +153,118 @@ class GroupingTests(unittest.TestCase):
             voxelizer(np.zeros((10, 2), dtype=np.float32))
 
 
+
+class ModelAndConfigTests(unittest.TestCase):
+    """Kiến trúc và cấu hình phải khớp checkpoint chính thức."""
+
+    CHECKPOINT_DIR = ROOT / "pointpillar/late_fusion-20260806T075520Z-1-001/late_fusion"
+
+    def _has_checkpoint(self) -> bool:
+        return self.CHECKPOINT_DIR.is_dir() and any(self.CHECKPOINT_DIR.glob("*.pth"))
+
+    def test_config_derives_grid_and_anchor_parameters(self):
+        """YAML chỉ ghi tham số gốc; grid_size và W/H phải tự suy ra."""
+        if not self._has_checkpoint():
+            self.skipTest("Chưa có checkpoint PointPillar trong pointpillar/")
+        from thangcode.detector.config import load_detector_config, resolve_config_path
+
+        params = load_detector_config(resolve_config_path(self.CHECKPOINT_DIR))
+        np.testing.assert_array_equal(
+            params["model"]["args"]["point_pillar_scatter"]["grid_size"], [504, 400, 1]
+        )
+        anchor_args = params["postprocess"]["anchor_args"]
+        self.assertEqual(anchor_args["W"], 504)
+        self.assertEqual(anchor_args["H"], 400)
+        self.assertEqual(params["postprocess"]["GT_RANGE"], [-15, -80, -4, 100, 80, 4])
+
+    def test_architecture_loads_official_weights_strictly(self):
+        """strict=True: lệch một tham số là hỏng, không im lặng chạy sai."""
+        if not self._has_checkpoint():
+            self.skipTest("Chưa có checkpoint PointPillar trong pointpillar/")
+        from thangcode.detector import PointPillarDetector
+
+        detector = PointPillarDetector(model_dir=self.CHECKPOINT_DIR, device="cpu")
+        self.assertTrue(detector.checkpoint_path.name.endswith(".pth"))
+        self.assertEqual(detector.order, "hwl")
+
+    def test_rejects_non_late_fusion_checkpoint(self):
+        """Mục 3.1 yêu cầu đúng late-fusion; checkpoint khác phải bị từ chối."""
+        import tempfile
+
+        import yaml as yaml_module
+
+        from thangcode.detector.config import load_detector_config
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "config.yaml"
+            path.write_text(
+                yaml_module.safe_dump({"fusion": {"core_method": "EarlyFusionDataset"}}),
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                load_detector_config(path)
+
+
+class BoxGeometryTests(unittest.TestCase):
+    """Hình học hộp: đỉnh, lọc và NMS."""
+
+    def test_axis_aligned_box_corners(self):
+        """Hộp không xoay: kích thước bao phải đúng bằng tham số khai báo."""
+        import torch
+
+        from thangcode.detector.boxes import boxes_to_corners_3d
+
+        # order='hwl' -> [x, y, z, h, w, l, yaw]
+        box = torch.tensor([[0.0, 0.0, 0.0, 1.5, 2.0, 4.0, 0.0]])
+        corners = boxes_to_corners_3d(box, order="hwl")
+
+        self.assertEqual(tuple(corners.shape), (1, 8, 3))
+        extent = corners[0].max(dim=0).values - corners[0].min(dim=0).values
+        np.testing.assert_allclose(extent.numpy(), [4.0, 2.0, 1.5], atol=1e-5)
+        np.testing.assert_allclose(corners[0].mean(dim=0).numpy(), [0, 0, 0], atol=1e-5)
+
+    def test_rotated_box_keeps_its_footprint_area(self):
+        import torch
+
+        from thangcode.detector.boxes import boxes_to_corners_3d
+
+        box = torch.tensor([[0.0, 0.0, 0.0, 1.5, 2.0, 4.0, np.pi / 2]])
+        corners = boxes_to_corners_3d(box, order="hwl")
+        extent = corners[0].max(dim=0).values - corners[0].min(dim=0).values
+        # Xoay 90 độ thì chiều dài và rộng đổi chỗ.
+        np.testing.assert_allclose(extent.numpy(), [2.0, 4.0, 1.5], atol=1e-5)
+
+    def test_nms_removes_duplicate_and_keeps_distinct(self):
+        import torch
+
+        from thangcode.detector.boxes import boxes_to_corners_3d, nms_rotated
+
+        boxes = torch.tensor(
+            [
+                [0.0, 0.0, 0.0, 1.5, 2.0, 4.0, 0.0],   # điểm cao nhất
+                [0.1, 0.05, 0.0, 1.5, 2.0, 4.0, 0.0],  # gần trùng -> phải bị loại
+                [40.0, 0.0, 0.0, 1.5, 2.0, 4.0, 0.0],  # xa hẳn -> phải giữ
+            ]
+        )
+        corners = boxes_to_corners_3d(boxes, order="hwl")
+        scores = torch.tensor([0.9, 0.8, 0.7])
+        keep = nms_rotated(corners, scores, threshold=0.15)
+        self.assertEqual(sorted(keep.tolist()), [0, 2])
+
+    def test_range_mask_filters_boxes_outside_evaluation_area(self):
+        import torch
+
+        from thangcode.detector.boxes import boxes_to_corners_3d, mask_within_range
+
+        boxes = torch.tensor(
+            [
+                [10.0, 0.0, -1.0, 1.5, 2.0, 4.0, 0.0],    # trong miền
+                [-50.0, 0.0, -1.0, 1.5, 2.0, 4.0, 0.0],   # ngoài theo x
+            ]
+        )
+        corners = boxes_to_corners_3d(boxes, order="hwl")
+        mask = mask_within_range(corners, [-15, -80, -4, 100, 80, 4])
+        self.assertEqual(mask.tolist(), [True, False])
+
 if __name__ == "__main__":
     unittest.main()
