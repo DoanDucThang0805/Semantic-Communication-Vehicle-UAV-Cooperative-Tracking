@@ -11,6 +11,8 @@ import gì từ repo ``V2U4Real``**:
 * ``postprocess`` -- sinh anchor, giải mã độ lệch thành hộp, lọc theo miền;
 * ``pointpillar`` -- nối tất cả lại, nạp checkpoint chính thức và chạy suy luận
   riêng cho từng agent với **cùng bộ trọng số**;
+* ``cache``       -- đọc lại kết quả detector đã lưu ra đĩa, để các bước sau
+  không phải chạy lại mạng;
 * ``pipeline``    -- chạy trọn mục 3.1 cho một frame: đọc point cloud 2 agent,
   **đưa point cloud UAV về hệ tọa độ xe trước khi vào detector**, rồi trả hộp
   của từng agent (chưa hợp nhất).
@@ -19,6 +21,7 @@ Khác biệt cốt lõi so với phần trước của dự án: quan sát khôn
 (``annotation_proxy``) mà từ detector thật, đúng công thức ``Z = g_ω(X)``.
 """
 
+from .cache import CachedFrame, DetectionCache
 from .config import GT_RANGE_TEST, GT_RANGE_TRAIN_VAL, load_detector_config
 from .model import PointPillar
 from .pipeline import (
@@ -34,6 +37,8 @@ from .voxelize import PillarVoxelizer, VoxelBatch
 __all__ = [
     "GT_RANGE_TEST",
     "GT_RANGE_TRAIN_VAL",
+    "CachedFrame",
+    "DetectionCache",
     "Detections",
     "FrameDetections",
     "count_points_in_range",
