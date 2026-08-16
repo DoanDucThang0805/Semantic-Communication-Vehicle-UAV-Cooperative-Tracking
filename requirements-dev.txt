@@ -1,0 +1,6 @@
+# Công cụ chỉ dùng khi phát triển, không cần khi chạy thí nghiệm thật.
+# Bộ chuẩn code của main_code (work_breakdown.md, mục "Chuẩn code khi triển
+# khai", điểm 7 và 9) yêu cầu ba công cụ này.
+pytest>=8.0
+black>=24.0
+ruff>=0.5

@@ -1,5 +1,9 @@
 .claude/
-data/
+# Bộ dữ liệu V2U4Real tải về. Phải neo vào thư mục gốc: viết "data/" trần sẽ
+# khớp MỌI thư mục tên data ở mọi độ sâu, nuốt luôn cả package
+# src/main_code/data/ và tests/main_code/data/ một cách âm thầm.
+# (Cùng loại bẫy đã được ghi chú cho /core ở bên dưới.)
+/data/
 venv/
 .venv/
 pointpillar/
