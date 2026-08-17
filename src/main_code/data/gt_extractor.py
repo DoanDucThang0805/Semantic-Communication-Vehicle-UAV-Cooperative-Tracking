@@ -288,7 +288,9 @@ def build_ground_truth(
                 "role": role,
                 "n_frame_co_xe": so_frame,
                 "n_ground_truth": len(bang),
-                "n_object_id": int(bang["object_id"].nunique()) if not bang.empty else 0,
+                "n_object_id": (
+                    int(bang["object_id"].nunique()) if not bang.empty else 0
+                ),
             }
         )
         logger.info(

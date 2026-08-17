@@ -1,0 +1,17 @@
+﻿dac_trung,importance
+innovation_norm,0.7934947468324558
+candidate_confidence,0.055006123423252055
+sender_receiver_distance,0.04292866045468815
+candidate_sigma_vel,0.033274037563811136
+receiver_speed,0.032828851109718525
+candidate_sigma_pos,0.023673223036236868
+nis,0.01665654198860015
+velocity_std,0.0008346989221818225
+position_std,0.0007852533753911699
+receiver_cov_trace,0.0004451545919806793
+time_since_external_update,4.465887562129622e-05
+track_age,2.8049826062438347e-05
+snr_db,0.0
+p_loss,0.0
+delay_ratio,0.0
+message_bits_ratio,0.0

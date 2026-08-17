@@ -20,9 +20,9 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
-from main_code.core import paths  # noqa: E402
-from main_code.core.constants import GT_RANGE_TEST, GT_RANGE_TRAIN_VAL  # noqa: E402
-from main_code.data.frame_preprocessor import (  # noqa: E402
+from main_code.core import paths
+from main_code.core.constants import GT_RANGE_TEST, GT_RANGE_TRAIN_VAL
+from main_code.data.frame_preprocessor import (
     FramePreprocessor,
     _seed_xac_dinh,
 )
@@ -31,10 +31,14 @@ from main_code.data.frame_preprocessor import (  # noqa: E402
 def test_seed_xac_dinh_tai_lap_va_phan_biet_frame() -> None:
     """Seed xáo trộn phải tái lập được, và khác nhau giữa các frame/agent."""
     a = _seed_xac_dinh("seq_1", "1752740310.8", 1)
-    assert a == _seed_xac_dinh("seq_1", "1752740310.8", 1), "Cùng đầu vào phải cùng seed"
+    assert a == _seed_xac_dinh(
+        "seq_1", "1752740310.8", 1
+    ), "Cùng đầu vào phải cùng seed"
     assert a != _seed_xac_dinh("seq_1", "1752740310.8", 2), "Khác agent phải khác seed"
     assert a != _seed_xac_dinh("seq_1", "1752740310.9", 1), "Khác frame phải khác seed"
-    assert a != _seed_xac_dinh("seq_2", "1752740310.8", 1), "Khác sequence phải khác seed"
+    assert a != _seed_xac_dinh(
+        "seq_2", "1752740310.8", 1
+    ), "Khác sequence phải khác seed"
     assert a >= 0
 
 
@@ -102,12 +106,8 @@ def test_agent1_giu_nguyen_toa_do() -> None:
     ket_qua = pre.chuyen_ve_he_agent1(diem.copy(), pose, pose, "seq", "1.0", 1)
 
     assert ket_qua.shape[0] == 3
-    np.testing.assert_allclose(
-        np.sort(ket_qua[:, 0]), np.sort(diem[:, 0]), atol=1e-4
-    )
-    np.testing.assert_allclose(
-        np.sort(ket_qua[:, 1]), np.sort(diem[:, 1]), atol=1e-4
-    )
+    np.testing.assert_allclose(np.sort(ket_qua[:, 0]), np.sort(diem[:, 0]), atol=1e-4)
+    np.testing.assert_allclose(np.sort(ket_qua[:, 1]), np.sort(diem[:, 1]), atol=1e-4)
 
 
 def test_loc_bo_diem_ngoai_mien() -> None:
@@ -180,7 +180,9 @@ def test_toan_tuyen_tren_frame_that_khop_ground_truth() -> None:
 
     poses = {}
     for agent_id in (1, 2):
-        duong_dan = paths.sequence_yaml_dir(sequence_dir, agent_id) / f"{timestamp}.yaml"
+        duong_dan = (
+            paths.sequence_yaml_dir(sequence_dir, agent_id) / f"{timestamp}.yaml"
+        )
         poses[agent_id] = yaml.safe_load(duong_dan.read_text())
 
     # Phải dùng ground truth ĐÃ GỘP cả hai agent (WI-1.3), không chỉ YAML của

@@ -21,12 +21,12 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
-from main_code.core import paths  # noqa: E402
-from main_code.data.checkpoint_loader import (  # noqa: E402
+from main_code.core import paths
+from main_code.data.checkpoint_loader import (
     load_detector_hypes,
     load_pretrained_detector,
 )
-from main_code.data.opencood_bootstrap import bootstrap_opencood  # noqa: E402
+from main_code.data.opencood_bootstrap import bootstrap_opencood
 
 
 def _bo_qua_neu_thieu_checkpoint() -> Path:
@@ -80,7 +80,6 @@ def test_load_detector_nap_dung_trong_so_da_huan_luyen() -> None:
     """
     _bo_qua_neu_thieu_checkpoint()
     import torch
-
     from opencood.tools import train_utils
 
     detector = load_pretrained_detector(device="cpu")

@@ -24,7 +24,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
-from main_code.data.voxelizer import PillarVoxelizer, VoxelizedFrame  # noqa: E402
+from main_code.data.voxelizer import PillarVoxelizer, VoxelizedFrame
 
 
 def _bo_voxel_hoa_nho(
@@ -283,7 +283,9 @@ def _voxel_hoa_ngay_tho(
     grid = np.round((cr[3:6] - cr[0:3]) / vs).astype(np.int64)
 
     o_da_gap: dict[tuple[int, int, int], int] = {}
-    voxels = np.zeros((max_num_voxels, max_points_per_voxel, num_point_features), np.float32)
+    voxels = np.zeros(
+        (max_num_voxels, max_points_per_voxel, num_point_features), np.float32
+    )
     coords = np.zeros((max_num_voxels, 3), np.int32)
     num_points = np.zeros((max_num_voxels,), np.int32)
     so_o = 0
@@ -291,7 +293,9 @@ def _voxel_hoa_ngay_tho(
     for diem in points[:, :num_point_features]:
         if not np.all((diem[:3] >= cr[0:3]) & (diem[:3] < cr[3:6])):
             continue
-        chi_so = np.clip(np.floor((diem[:3] - cr[0:3]) / vs).astype(np.int64), 0, grid - 1)
+        chi_so = np.clip(
+            np.floor((diem[:3] - cr[0:3]) / vs).astype(np.int64), 0, grid - 1
+        )
         khoa = (int(chi_so[2]), int(chi_so[1]), int(chi_so[0]))  # zyx
         vi_tri = o_da_gap.get(khoa, -1)
         if vi_tri == -1:
@@ -333,9 +337,9 @@ def test_vectorised_khop_ban_ngay_tho_tren_du_lieu_ngau_nhien() -> None:
         points, [1.0, 1.0, 8.0], [0.0, 0.0, 0.0, 4.0, 4.0, 8.0], 32, 10
     )
 
-    assert int((ket_qua.voxel_num_points >= 32).sum()) > 0, (
-        "Kịch bản test phải có ô bão hoà thì mới kiểm được nhánh cắt điểm"
-    )
+    assert (
+        int((ket_qua.voxel_num_points >= 32).sum()) > 0
+    ), "Kịch bản test phải có ô bão hoà thì mới kiểm được nhánh cắt điểm"
     np.testing.assert_array_equal(ket_qua.voxel_coords, coords)
     np.testing.assert_array_equal(ket_qua.voxel_num_points, num_points)
     np.testing.assert_array_equal(ket_qua.voxel_features, voxels)

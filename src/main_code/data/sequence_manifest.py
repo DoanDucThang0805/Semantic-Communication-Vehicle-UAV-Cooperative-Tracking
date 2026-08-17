@@ -184,7 +184,9 @@ def _kiem_tra_yaml(duong_dan: Path) -> tuple[bool, int]:
     try:
         with duong_dan.open("r", encoding="utf-8") as luong:
             noi_dung = yaml.load(luong, Loader=_YamlLoader)
-    except Exception:
+    except (yaml.YAMLError, OSError, UnicodeDecodeError):
+        # File hỏng/không đọc được đều tính là YAML không hợp lệ — đúng mục
+        # đích của bước audit. Không bắt rộng hơn để lỗi lập trình vẫn nổi lên.
         return False, 0
 
     if not isinstance(noi_dung, dict):

@@ -252,9 +252,7 @@ class FramePreprocessor:
             "processed_lidar": {
                 "voxel_features": torch.from_numpy(voxel.voxel_features).to(device),
                 "voxel_coords": torch.from_numpy(coords).to(device),
-                "voxel_num_points": torch.from_numpy(voxel.voxel_num_points).to(
-                    device
-                ),
+                "voxel_num_points": torch.from_numpy(voxel.voxel_num_points).to(device),
             }
         }
         with torch.no_grad():

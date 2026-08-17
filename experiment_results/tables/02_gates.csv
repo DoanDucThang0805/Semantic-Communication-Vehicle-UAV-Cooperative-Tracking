@@ -1,0 +1,7 @@
+﻿ten,trang_thai,mo_ta,so_lieu,hanh_dong_neu_fail
+G0,PASS,"Không trường ground truth nào vào đặc trưng, ghép nối online hay payload","Đã kiểm tự động ở WI-6.2 trên bảng candidate thật, và bằng test quét từng dòng import trong features/ và policy/",Truy lại đường rò rỉ trước khi tin bất kỳ kết quả nào khác
+G1,PASS,Hợp tác toàn phần cải thiện Q so với chỉ dùng bên nhận,Q(all) − Q(no_coop) = +0.0367,"Bản thảo mục 5.6: quay lại chất lượng detector, căn chỉnh frame, pose hoặc ghép nối — KHÔNG chỉnh chính sách"
+G2,PASS,RBA-Update gửi ít bit hơn hợp tác toàn phần,77584 so với 524368 bit (14.8%),Xem lại ngưỡng tau hoặc phân bố dự đoán
+G3,PASS,RBA-Update không kém no_coop quá 0.02 về Q,Q(learned) − Q(no_coop) = +0.0342,Chính sách đang bỏ sót tin có ích — xem lại tau
+G4,PASS,Spearman >= 0.2 và AUROC >= 0.62 (bản thảo mục 5.6),"tổng thể: Spearman 0.4502, AUROC 0.6589 · nhóm CÓ track: Spearman 0.3436, AUROC 0.6573","Bản thảo mục 5.6: BÁC BỎ cách biểu diễn utility hiện tại, KHÔNG chuyển sang mô hình lớn hơn mà không chẩn đoán"
+G5,PASS,Khoảng tin cậy ghép cặp theo sequence xác nhận đánh đổi chất lượng-bit vẫn giữ,"Q(learned) − Q(all) = -0.0027 [-0.0064, -0.0002] · Q(learned) − Q(no_coop) = +0.0340 [+0.0108, +0.0607] · n = 9 sequence","Chưa đủ bằng chứng — cần thêm sequence, không được kết luận"

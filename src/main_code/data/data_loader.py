@@ -106,7 +106,9 @@ class DetectionCache:
             FileNotFoundError: nếu chưa có thư mục cache (phải chạy WI-1.1
                 trước) hoặc chưa có `sequence_manifest.csv` (WI-1.0).
         """
-        self.cache_dir = cache_dir if cache_dir is not None else WORK_DIR / CACHE_DIRNAME
+        self.cache_dir = (
+            cache_dir if cache_dir is not None else WORK_DIR / CACHE_DIRNAME
+        )
         if not self.cache_dir.is_dir():
             raise FileNotFoundError(
                 f"Chưa có cache detector tại {self.cache_dir}. "
@@ -126,9 +128,7 @@ class DetectionCache:
             Danh sách cặp `(sequence_id, role)`, sắp xếp theo tên sequence
             để thứ tự duyệt tái lập được giữa các lần chạy.
         """
-        hop_le = self.manifest[
-            self.manifest["hop_le"] & self.manifest["role"].notna()
-        ]
+        hop_le = self.manifest[self.manifest["hop_le"] & self.manifest["role"].notna()]
         if role is not None:
             hop_le = hop_le[hop_le["role"] == role]
         return sorted(

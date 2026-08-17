@@ -19,8 +19,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
-from main_code.core import paths  # noqa: E402
-from main_code.data.detector_export import (  # noqa: E402
+from main_code.core import paths
+from main_code.data.detector_export import (
     CACHE_DIRNAME,
     DETECTION_COLUMNS,
     SUMMARY_FILENAME,
@@ -28,7 +28,7 @@ from main_code.data.detector_export import (  # noqa: E402
     _ghi_nguyen_tu,
     _hop_thanh_bang,
 )
-from main_code.data.sequence_manifest import liet_ke_frame_dung_duoc  # noqa: E402
+from main_code.data.sequence_manifest import liet_ke_frame_dung_duoc
 
 
 def _hop_vuong(tam_x: float, tam_y: float, dai: float, rong: float, cao: float):
@@ -160,9 +160,7 @@ def test_cache_day_du_va_hop_ly_neu_da_chay_export() -> None:
     from main_code.data.sequence_manifest import load_sequence_manifest
 
     manifest = load_sequence_manifest()
-    so_sequence_can_co = int(
-        (manifest["hop_le"] & (manifest["role"] != "")).sum()
-    )
+    so_sequence_can_co = int((manifest["hop_le"] & (manifest["role"] != "")).sum())
     tom_tat = pd.read_csv(duong_dan_summary)
     if len(tom_tat) < so_sequence_can_co:
         pytest.skip(
@@ -170,10 +168,14 @@ def test_cache_day_du_va_hop_ly_neu_da_chay_export() -> None:
         )
 
     assert len(list(thu_muc.glob("*.parquet"))) == so_sequence_can_co
-    assert (tom_tat["n_detections_agent1"] > 0).all(), "Có sequence agent 1 không phát hiện gì"
-    assert (tom_tat["n_detections_agent2"] > 0).all(), "Có sequence agent 2 không phát hiện gì"
+    assert (
+        tom_tat["n_detections_agent1"] > 0
+    ).all(), "Có sequence agent 1 không phát hiện gì"
+    assert (
+        tom_tat["n_detections_agent2"] > 0
+    ).all(), "Có sequence agent 2 không phát hiện gì"
 
-    mau = pd.read_parquet(sorted(thu_muc.glob("*.parquet"))[0])
+    mau = pd.read_parquet(min(thu_muc.glob("*.parquet")))
     assert list(mau.columns) == DETECTION_COLUMNS
     assert set(mau["agent_id"].unique()) == {1, 2}
     # Kích thước xe hơi hợp lý — bắt lỗi ánh xạ nhầm cột dài/rộng/cao.

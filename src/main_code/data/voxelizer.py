@@ -149,9 +149,7 @@ class PillarVoxelizer:
         self.grid_size = np.round(kich_thuoc_mien / self.voxel_size).astype(np.int64)
 
     @classmethod
-    def from_hypes(
-        cls, hypes: dict[str, Any], train: bool = False
-    ) -> "PillarVoxelizer":
+    def from_hypes(cls, hypes: dict[str, Any], train: bool = False) -> PillarVoxelizer:
         """Dựng bộ voxel hoá từ config của checkpoint chính thức.
 
         Đọc đúng mục `preprocess` mà `SpVoxelPreprocessor.__init__` dùng, nên

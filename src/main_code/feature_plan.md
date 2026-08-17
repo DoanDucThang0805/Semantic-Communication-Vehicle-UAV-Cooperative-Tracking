@@ -83,7 +83,7 @@ Tài liệu này mô tả bảng **CP4 candidates dùng để fit RF và chọn 
 Theo bản thảo mục 3.2:
 
 - Trạng thái: `x_{t,i} = [x, y, v_x, v_y]^T`, belief `b_{t,i} = N(x̂_{t,i}, P_{t,i})` (eq. 2).
-- Dự đoán constant-velocity: `x_{t|t-1} = F x_{t-1|t-1} + w_t`, `Δt = 0.1 s`, hiệp phương sai quá trình theo mô hình **white-acceleration** (eq. 3). ⚠️ Bản thảo **không nêu số cụ thể** cho phương sai gia tốc — cần chọn làm tham số cấu hình, ghi rõ là giả định kỹ thuật khi code, không suy diễn thành "theo bản thảo".
+- Dự đoán constant-velocity: `x_{t|t-1} = F x_{t-1|t-1} + w_t`, `Δt = 0.1 s`, hiệp phương sai quá trình theo mô hình **white-acceleration** (eq. 3). Bản thảo **không nêu số cụ thể** cho phương sai gia tốc — ✅ **ĐÃ KHOÁ (WI-2.1)** là `PROCESS_NOISE_ACCEL_STD = 1,5 m/s²`, **đo từ ground truth** (phân vị 68 của gia tốc sau khi làm trơn 5 frame), là LỰA CHỌN KỸ THUẬT chứ không phải "theo bản thảo".
 - Đo lường `z = [x, y, v_x, v_y]^T`, hiệp phương sai đo chéo (diagonal) từ độ bất định sender: `σ_p = max{0.25, 2.5(1-c)}`, `σ_v = max{0.5, σ_p}`, với `c` là confidence detector.
 - Gán track: quan sát của vehicle (agent 1) dùng Hungarian theo khoảng cách Euclid tâm; UAV candidate được xét **tuần tự**, gán vào track gần nhất trong gate **5 m**.
 - Track bị xóa sau **8 frame** liên tiếp không được cập nhật.
@@ -100,10 +100,12 @@ Ký hiệu "🔒 Khóa" = bản thảo nêu công thức rõ ràng. "⚠️ Cầ
 | # | Feature | Trạng thái | Công thức / cách lấy | Ghi chú |
 |---|---|---|---|---|
 | 1 | `tr(P)` | 🔒 | `tr(P) = Σ_k P_kk` trên ma trận hiệp phương sai 4×4 của track receiver đã associate | Độ bất định tổng thể của track |
-| 2 | `position_std` | ⚠️ Cần chọn | Bản thảo chỉ ghi "position standard deviation"; công thức gộp `σx, σy` (từ khối `P[0:2,0:2]`) thành 1 scalar chưa khóa | Đề xuất mặc định khi code: `sqrt((P_xx + P_yy)/2)`; phải ghi rõ đây là lựa chọn, không phải trích bản thảo |
-| 3 | `velocity_std` | ⚠️ Cần chọn | Tương tự feature 2 nhưng trên khối `P[2:4,2:4]` (`σvx, σvy`) | Đề xuất mặc định: `sqrt((P_vxvx + P_vyvy)/2)` |
-| 4 | `track_age` | ⚠️ Cần chọn đơn vị | Số frame (hoặc giây = frame × 0.1s) kể từ khi track được sinh | Phải cố định đơn vị khi code và dùng nhất quán toàn hệ thống |
-| 5 | `time_since_external_update` | ⚠️ Cần chọn đơn vị | Số frame/giây kể từ lần track này **thực sự nhận một UAV update** gần nhất (không tính update bằng quan sát vehicle) | Track mới sinh hoặc chưa từng nhận UAV update cần giá trị mặc định — cần định nghĩa rõ (ví dụ: bằng track_age) |
+| 2 | `position_std` | ✅ **ĐÃ KHOÁ (WI-3.2)** — LỰA CHỌN KỸ THUẬT | `sqrt((P_xx + P_yy)/2)` trên khối `P[0:2,0:2]` | Chọn vì giữ đúng thứ nguyên mét và **cùng thang đo với feature 9**, điều kiện cần để feature 8 cộng được hai phương sai vào cùng mẫu số. `sqrt(P_xx+P_yy)` lớn hơn hệ số √2 nên phá vỡ điều đó; `max(σx, σy)` vứt bỏ trục còn lại. Trùng bản tham chiếu `rba_v2u/tracker.py:117` |
+| 3 | `velocity_std` | ✅ **ĐÃ KHOÁ (WI-3.3)** — LỰA CHỌN KỸ THUẬT | `sqrt((P_vxvx + P_vyvy)/2)` trên khối `P[2:4,2:4]` | Cùng hàm gộp với feature 2 |
+| 4 | `track_age` | ✅ **ĐÃ KHOÁ (WI-3.4)** — đơn vị **frame** | `track.age`, số frame kể từ khi track được sinh | Chọn frame vì mọi bộ đếm trong `Track` đều là số nguyên frame; quy đổi ra giây chỉ thêm một chỗ có thể nhầm. **Không có track: trả về 0,0** (LỰA CHỌN KỸ THUẬT) — tương đương một track sắp được sinh ra, trùng `rba_v2u/tracker.py:111` |
+| 5 | `time_since_external_update` | ✅ **ĐÃ KHOÁ** (WI-2.1/2.5) — đơn vị **frame** | Số frame kể từ lần track này **thực sự nhận một UAV update** gần nhất (không tính update bằng quan sát vehicle) | Track chưa từng nhận UAV update: đếm từ mốc canh `NEVER_RECEIVED_EXTERNAL_UPDATE = 10 000`, tức giá trị = `10 000 + track_age`. Xem ghi chú dưới bảng. |
+
+> **Ghi chú về mốc canh của feature 5 (LỰA CHỌN KỸ THUẬT, bản thảo im lặng).** Bản kế hoạch đầu nêu ví dụ "gán bằng `track_age`". **Đã KHÔNG chọn cách đó.** Lý do: gán bằng `track_age` làm một track *chưa bao giờ* hợp tác trở nên **không phân biệt được** với một track đã nhận tin UAV ngay lúc sinh ra rồi thôi — trong khi đây đúng là hai tình huống mà giá trị của một tin nhắn mới khác nhau nhiều nhất. Mốc canh 10 000 tách hẳn hai nhóm thành hai vùng rời nhau; Random Forest chia theo ngưỡng nên xử lý được ngay, không cần chuẩn hoá. Đã cài ở `constants.NEVER_RECEIVED_EXTERNAL_UPDATE` và có test chốt trong `test_lifecycle.py`.
 | 6 | `receiver_speed` | ✅ Đã có nguồn trực tiếp | **Phát hiện khi làm WI-1.0:** file YAML annotation có sẵn khóa **`ego_speed`** (scalar, ví dụ `20.126985`) — chính là tốc độ của agent đang xét. Dùng thẳng `ego_speed` của agent 1, không cần tự tính từ vector vận tốc | Còn 1 điểm cần xác nhận khi code WI-3.6: **đơn vị** (m/s hay km/h) — giá trị ~20 hợp lý cho cả hai. Kiểm tra bằng cách đối chiếu với độ dịch chuyển `lidar_pose` giữa 2 frame liên tiếp (Δt = 0.1 s) |
 
 ### Nhóm B — Innovation (2 feature)
@@ -116,7 +118,8 @@ Ký hiệu "🔒 Khóa" = bản thảo nêu công thức rõ ràng. "⚠️ Cầ
 **Edge case chung cho nhóm A+B** (bản thảo mục 4.1): *"If no valid track exists, the implementation assigns the initial receiver uncertainty and a bounded large innovation."* → khi UAV candidate không có track hợp lệ trong gate:
 - Các feature nhóm A dùng giá trị hiệp phương sai khởi tạo `P0` (uncertainty ban đầu khi spawn track) thay vì hiệp phương sai của track thật.
 - `innovation_norm` và `nis` dùng một giá trị lớn nhưng **bị chặn trên** (bounded), không phải vô cực.
-- Bản thảo không cho số cụ thể cho `P0` hay giá trị chặn trên — đây là tham số cần khai báo tường minh khi code (⚠️ Cần chọn).
+- ✅ **ĐÃ KHOÁ (WI-2.1 và WI-3.7/3.8):** `P0 = diag(2,0², 2,0², 15,0², 15,0²)`; `INNOVATION_NORM_BOUND = 50,0 m`; `NIS_BOUND = 615,38` (**dẫn xuất** từ hai hằng số trên, không phải tham số tự do). Danh sách `_CHUA_KHOA` trong `constants.py` nay **rỗng**.
+- **Cách áp chặn cho feature 7 là KẸP (clip), không thay bằng hằng số.** Đã đo: ca này luôn là "có track nhưng ngoài gate" (chưa lần nào danh sách track rỗng), khoảng cách trung vị 17,89 m, max 67,28 m. Kẹp thoả cả hai chữ "bounded large" của bản thảo mà vẫn giữ được thông tin "lệch bao nhiêu" cho 97,7% nhóm đó.
 
 ### Nhóm C — Sender (4 feature)
 
@@ -125,7 +128,7 @@ Ký hiệu "🔒 Khóa" = bản thảo nêu công thức rõ ràng. "⚠️ Cầ
 | 9 | `candidate_sigma_pos` (sender position uncertainty) | 🔒 | `σ_p = max{0.25, 2.5(1 − c)}`, `c` = confidence score của candidate | |
 | 10 | `candidate_sigma_vel` (sender velocity uncertainty) | 🔒 | `σ_v = max{0.5, σ_p}` | Phụ thuộc trực tiếp feature 9 |
 | 11 | `candidate_confidence` | 🔒 | Dùng thẳng confidence score `c` do detector/exporter cung cấp | Không tính lại, lấy nguyên từ cache |
-| 12 | `sender_receiver_distance` (agent distance) | ⚠️ Cần chọn biểu thức tọa độ chi tiết | Khoảng cách hình học giữa pose 2 agent; bản thảo xác nhận lấy từ pose nhưng không khóa biểu thức | Đề xuất: chuẩn Euclid phần tịnh tiến (translation) của ma trận biến đổi giữa `lidar_pose` hai agent, giống cách `agent_distance_m` đã dùng để build bảng quan sát |
+| 12 | `sender_receiver_distance` (agent distance) | ✅ **ĐÃ KHOÁ (WI-3.12)** — LỰA CHỌN KỸ THUẬT | Chuẩn Euclid **3 chiều** giữa phần tịnh tiến `[x,y,z]` của `lidar_pose` hai agent | **Giữ trục z là bắt buộc**: UAV bay cao ~40 m nên độ cao là thành phần chi phối (một frame mẫu: lệch ngang 15,8 m nhưng lệch cao 44,3 m). Bỏ z sẽ biến "UAV ở xa hay gần" thành "UAV lệch ngang bao nhiêu". Bản thảo mục 6.1 có liệt kê một unit test tên *"pose-derived vehicle-UAV distance"*, xác nhận nguồn là pose |
 
 ### Nhóm D — Channel (4 feature)
 
@@ -133,8 +136,8 @@ Ký hiệu "🔒 Khóa" = bản thảo nêu công thức rõ ràng. "⚠️ Cầ
 |---|---|---|---|---|
 | 13 | `snr_db` | 🔒 (là metadata) | Lấy trực tiếp từ kịch bản channel đang replay | Bản thảo: *"SNR is an input feature... does not model bit errors"* — không sinh lỗi bit thật |
 | 14 | `p_loss` | 🔒 (là metadata) | Lấy trực tiếp từ kịch bản channel; **không** phải xác suất delivery thực tế (delivery còn phụ thuộc biến ngẫu nhiên đều `U_{q,t,j}`, eq. 4) | |
-| 15 | `delay_ratio` (normalized delay) | ⚠️ Cần chọn công thức chuẩn hóa | Bản thảo nêu "normalized delay" (Bảng 2) nhưng không khóa công thức; deadline hiện tại `d_max = 120 ms` (eq. 4) | Đề xuất hợp lý nhất theo ngữ cảnh: `delay_ratio = delay_ms / d_max`; phải ghi rõ đây là lựa chọn suy ra từ ngữ cảnh, không phải trích nguyên văn |
-| 16 | `message_bits_ratio` (bits) | 🔒 giá trị nền, ⚠️ cách chuẩn hóa | Payload cố định **208 bit = 26 byte** (mục 4.3, Bảng 3, 203 field bits pad lên 208) | Với codec fixed-length duy nhất, feature này **gần như hằng số** giữa mọi candidate — cần ghi nhận rõ để không hiểu nhầm là bug khi thấy phương sai ~0 |
+| 15 | `delay_ratio` (normalized delay) | ✅ **ĐÃ KHOÁ (WI-3.15)** — LỰA CHỌN KỸ THUẬT | `delay_ms / d_max`, `d_max = 120 ms` (eq. 4) | `d_max` là thang chuẩn hoá **duy nhất bản thảo cung cấp** cho đại lượng này, và mốc 1,0 khi đó trùng đúng ranh giới trượt hạn của eq. 4. **Cố ý KHÔNG kẹp ở 1** — ba mức sweep 300/500/1000 ms cho 2,5 · 4,167 · 8,333, và chính phần vượt ngưỡng mới là thông tin |
+| 16 | `message_bits_ratio` (bits) | ✅ **ĐÃ KHOÁ (WI-3.16)** — LỰA CHỌN KỸ THUẬT | `payload_bits / 208`, tức chuẩn hoá theo **chính codec chuẩn** của Bảng 3 | Bằng đúng **1,0** trong toàn bộ thí nghiệm chính (đã xác nhận trên 16.712 dòng thật, phương sai 0); chỉ đổi trong **ablation codec** ở mục 5.4 (*"compares quantized and floating-point object states"*) — đó là chỗ duy nhất bản thảo cho phép kích thước gói thay đổi, nên feature có nghĩa đúng ở chỗ cần. **Không** theo `rba_v2u` (`/1200.0`: số không xuất hiện trong bản thảo, không giải thích được). RF chia theo ngưỡng nên bất biến với phép co giãn — kết quả không đổi, chỉ khác ở chỗ giải thích được |
 
 **Lưu ý quan trọng đã xác nhận ở lượt hỏi trước:** với cấu hình mặc định (SNR=10dB, p_loss=0.0, delay=20ms cố định — mục 5.4 bản thảo), 3/4 feature Channel gần như không có phương sai trong dữ liệu huấn luyện mặc định; chỉ khi bật `channel sweep` mới có biến thiên thật cho `p_loss`/`delay_ratio`.
 
@@ -163,7 +166,22 @@ u_{t,j} = ℓ⁻_{t,j} − ℓ⁺_{t,j}                       (eq. 7)
 
 ### 6.3. Khớp GT ngoại tuyến (offline matching)
 
-Bản thảo nêu: *"a sender candidate is matched to ground truth for supervision"* nhưng **không khóa thuật toán khớp cụ thể** (ngưỡng khoảng cách, one-to-one hay nearest-neighbor). ⚠️ Cần chọn: đề xuất dùng cùng logic gate hình học đã dùng cho matching chẩn đoán (`5 m`, mục 5.5 bản thảo: *"Internal diagnostics match receiver tracks and ground truth within 5 m"*) làm điểm khởi đầu hợp lý, nhưng phải ghi rõ đây là suy luận theo ngữ cảnh, không phải trích dẫn trực tiếp cho bước matching offline này.
+Bản thảo nêu: *"a sender candidate is matched to ground truth for supervision"* nhưng **không khóa thuật toán khớp cụ thể** (ngưỡng khoảng cách, one-to-one hay nearest-neighbor).
+
+✅ **ĐÃ KHOÁ (WI-4.1) — LỰA CHỌN KỸ THUẬT, không phải trích bản thảo:**
+
+- **Thuật toán: nearest-in-gate**, KHÔNG dùng gán một-một (Hungarian). Lý do giống hệt WI-2.4: mỗi candidate là một quyết định truyền tin **độc lập**, nên câu hỏi cần trả lời là *"candidate này nói về vật thể thật nào"*, chứ không phải *"phân chia vật thể thật cho các candidate sao cho tối ưu toàn cục"*. Hai candidate cùng trỏ về một object GT là **hành vi đúng** — đó là khi detector sinh hai hộp trùng cho cùng một xe.
+- **Ngưỡng: 5 m** (`OFFLINE_GT_MATCH_GATE_METERS`), gợi ý ban đầu từ mục 5.5 bản thảo.
+
+**Số đo biện minh** (16.712 candidate, 34 sequence) — phân bố khoảng cách tới GT gần nhất **lưỡng cực rõ rệt**:
+
+| | p50 | p90 | p95 | p99 |
+|---|---|---|---|---|
+| Khoảng cách tới GT gần nhất | 0,42 m | 1,29 m | **11,91 m** | 38,78 m |
+
+Tỉ lệ khớp theo gate: 1 m → 87,30% · 2 m → 91,57% · 3 m → 91,91% · **5 m → 92,19%** · 8 m → 93,69% · 10 m → 94,40%. Giữa 2 m và 8 m đường cong gần như **nằm ngang** (chỉ +2,1 điểm phần trăm trên quãng 6 m), tức có một "thung lũng" giữa hai cụm và 5 m rơi đúng giữa. **Kết luận không nhạy với con số cụ thể** — đó mới là căn cứ mạnh nhất, không phải bản thân con số 5. Nhóm không khớp được có khoảng cách GT trung vị **19,52 m**, tức gate không cắt ngang một vùng dày.
+
+**Không khớp theo `object_id` như bản tham chiếu `src/rba_v2u`** (`experiment.py:82` tra khoá `(sequence, frame, source_object_id)`). Bảng cache của ta cố ý không có cột đó. Đây là lệch theo hướng **mạnh hơn**: khớp theo ID giả định detector biết sẵn mình đang nhìn object nào — thông tin không tồn tại khi triển khai thật — và còn tạo một đường để `object_id` rò ngược vào luồng online.
 
 ### 6.4. Ràng buộc bắt buộc khi tính nhãn
 
@@ -208,13 +226,13 @@ với mỗi sequence q thuộc {utility_train, utility_calibration} (2 tập con
 
 Đây là danh sách những chỗ bản thảo **không** cho số/công thức cụ thể — phải quyết định tường minh (và ghi lại lý do) trước khi code `main_code`, tuyệt đối không code ngầm rồi coi như "theo bản thảo":
 
-1. Phương sai nhiễu gia tốc (`Q`) trong mô hình white-acceleration của Kalman prediction.
-2. Cách gộp `σx, σy` → `position_std` (feature 2) và `σvx, σvy` → `velocity_std` (feature 3).
-3. Đơn vị `track_age` / `time_since_external_update` (frame hay giây) — phải nhất quán toàn hệ thống.
-4. Giá trị "initial receiver uncertainty" `P0` và giá trị chặn trên (bound) cho innovation khi không có track hợp lệ (mục 4.1).
-5. Công thức cụ thể `sender_receiver_distance` (norm phần tịnh tiến của transform giữa 2 pose — cần xác nhận).
-6. Công thức chuẩn hóa `delay_ratio` (`delay_ms / d_max` là đề xuất, chưa phải trích dẫn).
-7. Thuật toán + ngưỡng khớp GT ngoại tuyến (offline matching) cho bước tạo nhãn.
+1. ✅ **ĐÃ KHOÁ (WI-2.1)** — Phương sai nhiễu gia tốc (`Q`) trong mô hình white-acceleration: `PROCESS_NOISE_ACCEL_STD = 1,5 m/s²`, **đo từ ground truth của chính bộ dữ liệu** (phân vị 68 của gia tốc sau khi làm trơn cửa sổ 5 frame), không phải số phỏng đoán.
+2. ✅ **ĐÃ KHOÁ (WI-3.2/3.3)** — `sqrt((σ_a² + σ_b²)/2)` cho cả hai. Lý do đầy đủ ở bảng mục 5 nhóm A.
+3. ✅ **ĐÃ KHOÁ (WI-2.1/2.5)** — Đơn vị `track_age` / `time_since_external_update` là **frame** (Δt = 0,1 s), nhất quán toàn hệ thống. Mốc canh cho track chưa từng hợp tác: xem ghi chú dưới bảng mục 5.
+4. Giá trị "initial receiver uncertainty" `P0` ✅ **ĐÃ KHOÁ (WI-2.1)** = `diag(2,0² , 2,0² , 15,0² , 15,0²)`; **đã kiểm chứng ở WI-2.6** bằng phép thử NEES đối chiếu ground truth: độ bất định khai báo 0,442 m so với sai số bám thật 0,377 m (lệch 17%, lệch về phía thận trọng). ✅ **ĐÃ KHOÁ NỐT (WI-3.7/3.8):** `INNOVATION_NORM_BOUND = 50,0 m` (chọn từ phân bố khoảng cách thật: trên p90 của nhóm ngoài gate) và `NIS_BOUND = 615,38` (**dẫn xuất**: `bound²/(σ_P0² + σ_p,min²)`, có test quét toàn miền chứng minh là chặn toàn cục). Quy mô: **19,2% UAV candidate** không có track nào trong gate 5 m.
+5. ✅ **ĐÃ KHOÁ (WI-3.12)** — chuẩn Euclid **3 chiều** giữa `[x,y,z]` của hai `lidar_pose`. Giữ trục z là bắt buộc (UAV bay cao ~40 m).
+6. ✅ **ĐÃ KHOÁ (WI-3.15)** — `delay_ms / d_max`, không kẹp ở 1. Kèm theo **feature 16** cũng đã khoá (WI-3.16): chuẩn hoá theo chính codec 208 bit của Bảng 3, nên bằng 1,0 ở thí nghiệm chính và chỉ đổi trong ablation codec. **Không** theo `rba_v2u` (`/1200.0` — số không có trong bản thảo, không giải thích được).
+7. ✅ **ĐÃ KHOÁ (WI-4.1)** — nearest-in-gate, ngưỡng 5 m, khớp theo **hình học** (không theo `object_id`). Đã kiểm chứng ngưỡng bằng phân bố lưỡng cực; xem mục 6.3.
 8. Đơn vị `ℓ⁻`, `ℓ⁺` — dùng chuẩn Euclid (mét), theo đúng ký hiệu `‖·‖₂` trong bản thảo, **không** dùng bình phương dù tài liệu diễn giải phụ có viết vậy.
 9. ✅ Đã khóa: chia 25 sequence `train` thành `utility_train` (17) / `utility_calibration` (8), tỉ lệ ≈2:1 theo mục 5.1 bản thảo (mục 2.2). Còn lại: chọn **cụ thể sequence nào** vào phần nào — dùng seed `20260728` để xác định, tái lập được.
 

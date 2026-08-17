@@ -12,6 +12,7 @@ Vai trò:
 from __future__ import annotations
 
 import sys
+from dataclasses import FrozenInstanceError
 from pathlib import Path
 
 import pandas as pd
@@ -19,12 +20,12 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
-from main_code.data.data_loader import (  # noqa: E402
+from main_code.data.data_loader import (
     DetectionCache,
     FrameObservations,
     load_observations,
 )
-from main_code.data.detector_export import DETECTION_COLUMNS  # noqa: E402
+from main_code.data.detector_export import DETECTION_COLUMNS
 
 
 def _cache_that() -> DetectionCache:
@@ -100,9 +101,7 @@ def test_tong_so_hop_khi_duyet_bang_tong_trong_cache() -> None:
     cache = _cache_that()
     sequence_id, _ = cache.danh_sach_sequence()[0]
 
-    dem = sum(
-        len(f.vehicle) + len(f.uav) for f in cache.iter_frames(sequence_id)
-    )
+    dem = sum(len(f.vehicle) + len(f.uav) for f in cache.iter_frames(sequence_id))
     assert dem == len(cache.load_sequence(sequence_id))
 
 
@@ -156,10 +155,9 @@ def test_kiem_tra_toan_ven_dat_tren_cache_that() -> None:
     ket_qua = cache.kiem_tra_toan_ven()
     khong_dat = ket_qua[~ket_qua["nguyen_ven"]]
 
-    assert khong_dat.empty, (
-        "Có sequence không nguyên vẹn:\n"
-        + khong_dat[["sequence_id", "ghi_chu"]].to_string(index=False)
-    )
+    assert khong_dat.empty, "Có sequence không nguyên vẹn:\n" + khong_dat[
+        ["sequence_id", "ghi_chu"]
+    ].to_string(index=False)
 
 
 def test_load_observations_gop_dung_va_loc_dung_vai_tro() -> None:
@@ -183,5 +181,5 @@ def test_frame_observations_bat_bien() -> None:
         vehicle=pd.DataFrame(),
         uav=pd.DataFrame(),
     )
-    with pytest.raises(Exception):
+    with pytest.raises(FrozenInstanceError):
         frame.frame_id = 5  # type: ignore[misc]

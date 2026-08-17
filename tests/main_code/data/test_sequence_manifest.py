@@ -19,12 +19,12 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
-from main_code.core import paths  # noqa: E402
-from main_code.core.constants import (  # noqa: E402
+from main_code.core import paths
+from main_code.core.constants import (
     UTILITY_CALIBRATION_SEQUENCE_COUNT,
     UTILITY_TRAIN_SEQUENCE_COUNT,
 )
-from main_code.data.sequence_manifest import (  # noqa: E402
+from main_code.data.sequence_manifest import (
     audit_sequence,
     build_sequence_manifest,
     chia_vai_tro_train,
@@ -55,7 +55,9 @@ def _tao_sequence_gia(
         Đường dẫn thư mục sequence vừa tạo.
     """
     sequence_dir = thu_muc_split / ten
-    yaml_agent2 = timestamps if timestamps_yaml_agent2 is None else timestamps_yaml_agent2
+    yaml_agent2 = (
+        timestamps if timestamps_yaml_agent2 is None else timestamps_yaml_agent2
+    )
 
     for agent_id in (paths.RECEIVER_AGENT_ID, paths.SENDER_AGENT_ID):
         thu_muc_pcd = paths.sequence_lidar_dir(sequence_dir, agent_id)
@@ -85,7 +87,9 @@ def _tao_sequence_gia(
 
 def test_audit_sequence_hoan_chinh_dat_pair_rate_1(tmp_path: Path) -> None:
     """Sequence đủ point cloud + YAML cả 2 agent phải hợp lệ, pair_rate = 1."""
-    sequence_dir = _tao_sequence_gia(tmp_path / "train", "seq_ok", ["1.0", "1.1", "1.2"])
+    sequence_dir = _tao_sequence_gia(
+        tmp_path / "train", "seq_ok", ["1.0", "1.1", "1.2"]
+    )
     audit = audit_sequence(sequence_dir)
 
     assert audit.hop_le is True
@@ -169,7 +173,9 @@ def test_chia_vai_tro_xac_dinh_theo_seed() -> None:
 def test_chia_vai_tro_khong_phu_thuoc_thu_tu_dau_vao() -> None:
     """Đảo thứ tự danh sách đầu vào không được đổi kết quả (đã sort bên trong)."""
     danh_sach = [f"seq_{i:02d}" for i in range(25)]
-    assert chia_vai_tro_train(danh_sach) == chia_vai_tro_train(list(reversed(danh_sach)))
+    assert chia_vai_tro_train(danh_sach) == chia_vai_tro_train(
+        list(reversed(danh_sach))
+    )
 
 
 def test_chia_vai_tro_bao_loi_khi_qua_it_sequence() -> None:

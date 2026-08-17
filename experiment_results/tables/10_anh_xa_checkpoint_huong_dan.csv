@@ -1,0 +1,9 @@
+﻿moc,noi_dung,artefact_thuc_te
+CP0,"Inventory, chọn sequence, materialize","work/sequence_manifest.csv — 34 sequence, pair rate 1,0000"
+CP1,Audit dữ liệu và chỉ mục frame,"work/sequence_manifest.csv + work/ground_truth/ — 11.197 frame, 40.033 hộp GT"
+CP2,Detector cache,"work/detector_cache/ + work/detector_export.log — 40.176 hộp, 122 phút GPU"
+CP3,Khoá protocol,"work/run_signature.json — chữ ký 26 hằng số + manifest, chặn rò rỉ split"
+CP4,Candidate utility,work/candidate_dataset.parquet — 16.712 hàng × 24 cột
+CP5,Utility model,"work/utility_model.joblib + utility_model_report.json — tau = 0,088277"
+CP6,Replay policy/kênh,"work/policy_tracks.parquet, policy_comms.parquet, channel_sweep.parquet"
+CP7,Quyết định,"work/tracking_metrics.parquet, mot_metrics.parquet, gates_report.json"

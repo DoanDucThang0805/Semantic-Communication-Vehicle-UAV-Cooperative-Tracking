@@ -18,9 +18,9 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
-from main_code.core import paths  # noqa: E402
-from main_code.core.constants import GT_RANGE_TEST  # noqa: E402
-from main_code.data.gt_extractor import (  # noqa: E402
+from main_code.core import paths
+from main_code.core.constants import GT_RANGE_TEST
+from main_code.data.gt_extractor import (
     GT_COLUMNS,
     GroundTruthExtractor,
     load_ground_truth,
@@ -126,7 +126,7 @@ def test_gt_range_mac_dinh_trung_voi_detector_export() -> None:
 def test_kich_thuoc_hop_hop_ly_va_dung_thu_tu_cot() -> None:
     """Kích thước phải cỡ ô tô — bắt lỗi ánh xạ nhầm cột dài/rộng/cao."""
     bo_trich = _bo_trich()
-    sequence_dir, timestamp = _sequence_mau()
+    sequence_dir, _ = _sequence_mau()
 
     bang = bo_trich.trich_sequence(sequence_dir, "val_eval", max_frames=20)
 

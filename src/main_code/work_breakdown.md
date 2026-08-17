@@ -14,19 +14,35 @@ Mã đầu việc: `WI-<nhóm>.<số>`. Thứ tự nhóm = thứ tự phụ thu�
 |---|---|---|
 | Nhóm 0 — Hạ tầng | 3/3 | ✅0.1 ✅0.2 ✅0.3 |
 | Nhóm 1 — Detector export & GT extractor | **4/4 ✅** (+1.1a, 1.1b) | ✅1.0 ✅1.1 (✅1.1a ✅1.1b) ✅1.2 ✅1.3 |
-| Nhóm 2 — Receiver tracker | 0/6 | ⬜2.1 ⬜2.2 ⬜2.3 ⬜2.4 ⬜2.5 ⬜2.6 |
-| Nhóm 3 — 16 feature (mỗi feature 1 đầu việc) | 0/17 | ⬜3.1 ⬜3.2 ⬜3.3 ⬜3.4 ⬜3.5 ⬜3.6 ⬜3.7 ⬜3.8 ⬜3.9 ⬜3.10 ⬜3.11 ⬜3.12 ⬜3.13 ⬜3.14 ⬜3.15 ⬜3.16 ⬜3.17 |
-| Nhóm 4 — Nhãn utility (counterfactual) | 0/6 | ⬜4.1 ⬜4.2 ⬜4.3 ⬜4.4 ⬜4.5 ⬜4.6 |
-| Nhóm 5 — Channel scenario | 0/1 | ⬜5.1 |
-| Nhóm 6 — Candidate dataset (orchestration) | 0/3 | ⬜6.0 ⬜6.1 ⬜6.2 |
-| Nhóm 7 — Random Forest | 0/4 | ⬜7.1 ⬜7.2 ⬜7.3 ⬜7.4 |
-| Nhóm 8 — Policy & baseline replay (sau khi model đã đóng băng) | 0/3 | ⬜8.1 ⬜8.2 ⬜8.3 |
-| Nhóm 9 — Đánh giá tracking (cần ground truth) | 0/4 | ⬜9.1 ⬜9.2 ⬜9.3 ⬜9.4 |
-| Nhóm 10 — Thống kê & gates quyết định | 0/3 | ⬜10.1 ⬜10.2 ⬜10.3 |
-| Nhóm 11 — Báo cáo kết quả cuối | 0/3 | ⬜11.1 ⬜11.2 ⬜11.3 |
-| **TỔNG** | **7/57** (+ việc con 1.1a, 1.1b) | |
+| Nhóm 2 — Receiver tracker | **6/6 ✅** | ✅2.1 ✅2.2 ✅2.3 ✅2.4 ✅2.5 ✅2.6 |
+| Nhóm 3 — 16 feature (mỗi feature 1 đầu việc) | **17/17 ✅** | ✅3.1 ✅3.2 ✅3.3 ✅3.4 ✅3.5 ✅3.6 ✅3.7 ✅3.8 ✅3.9 ✅3.10 ✅3.11 ✅3.12 ✅3.13 ✅3.14 ✅3.15 ✅3.16 ✅3.17 |
+| Nhóm 4 — Nhãn utility (counterfactual) | **6/6 ✅** | ✅4.1 ✅4.2 ✅4.3 ✅4.4 ✅4.5 ✅4.6 |
+| Nhóm 5 — Channel scenario | **1/1 ✅** | ✅5.1 (làm sớm vì WI-3.13..3.16 phụ thuộc) |
+| Nhóm 6 — Candidate dataset (orchestration) | **3/3 ✅** | ✅6.0 ✅6.1 ✅6.2 |
+| Nhóm 7 — Random Forest | **4/4 ✅** | ✅7.1 ✅7.2 ✅7.3 ✅7.4 |
+| Nhóm 8 — Policy & baseline replay (sau khi model đã đóng băng) | **3/3 ✅** | ✅8.1 ✅8.2 ✅8.3 |
+| Nhóm 9 — Đánh giá tracking (cần ground truth) | **4/4 ✅** | ✅9.1 ✅9.2 ✅9.3 ✅9.4 |
+| Nhóm 10 — Thống kê & gates quyết định | **3/3 ✅** | ✅10.1 ✅10.2 ✅10.3 |
+| Nhóm 11 — Báo cáo kết quả cuối | **3/3 ✅** (+11.4) | ✅11.1 ✅11.2 ✅11.3 ✅11.4 |
+| **TỔNG** | **57/57 ✅** (+ việc con 1.1a, 1.1b, 1.4, 11.4) | |
 
-**Đang ở:** vừa xong `WI-1.3` — **Nhóm 1 hoàn tất**. Đã có đủ nguyên liệu: 40.176 hộp detector + 40.033 hộp ground truth. **Kế tiếp theo đúng thứ tự:** Nhóm 2 — `WI-2.1` (bộ bám phía nhận). ⚠️ Trước khi code cần khóa số cho `Q` (nhiễu quá trình) và `P0` (hiệp phương sai khởi tạo) — xem `feature_plan.md` mục 8.
+**Đang ở:** **HOÀN THÀNH 57/57.** Toàn bộ pipeline đã chạy từ đầu tới cuối trên dữ liệu thật, kể cả AMOTA/sAMOTA/AMOTP (WI-9.3 — cài đặt riêng theo quy ước AB3DMOT, **không phải** evaluator chính thức; công thức ghi tường minh để kiểm chứng).
+
+**Bằng chứng cho phản biện:** `experiment_results/` — 10 bảng CSV (mở bằng Excel), 4 hình PNG, báo cáo và README chỉ đường. Kèm `tables/10_anh_xa_checkpoint_huong_dan.csv` ánh xạ mốc CP0–CP7 của `guide/huong_dan_toi_uu_tai_nguyen.pdf` sang artefact thực tế, vì dự án cố ý tự viết pipeline theo bản thảo thay vì chạy `tools/*.py`. Tái lập bằng `venv/bin/python -m main_code.reporting.experiment_results`.
+
+**Kết quả có lợi phát hiện ở phút cuối:** dưới `AMOTA`, `learned` **đứng đầu** (0,2092) trên cả `no_coop` (0,2064) lẫn `all` (0,1942) — gửi có chọn lọc tốt hơn cả không gửi lẫn gửi tất. `all` **tệ nhất ở cả ba** chỉ số có phạt false positive.
+
+Báo cáo cuối: **`work/final_report.md`**. Toàn bộ `tests/main_code`: **471 test pass**, ruff/black sạch.
+
+**Sáu gate G0-G5 đều PASS.** Nhưng **ba kết quả không ủng hộ luận điểm trung tâm** của bản thảo, đo bằng ba đường độc lập và nhất quán — chi tiết ở mục 5.2 của báo cáo cuối và ở đầu Nhóm 7, 9, 11.
+
+**Bổ sung ngoài kế hoạch ở nhóm này:** `WI-1.4` — `data/agent_state.py`, đọc `ego_speed` và `lidar_pose` từ YAML. Kế hoạch gốc giả định mọi thứ Nhóm 3 cần đều nằm trong detector cache, nhưng feature 6 và 12 lấy từ YAML annotation. Đây là thiếu sót của kế hoạch chứ không phải yêu cầu mới.
+
+
+**BA phát hiện phải mang theo tới Nhóm 7 và 10-11 khi diễn giải kết quả:**
+1. Feature 9 và 10 **trùng nhau 100%** → chỉ có 15 đặc trưng độc lập (chi tiết ở đầu mục Nhóm 3).
+2. Chỉ **11/16 cột có phương sai** trong bảng huấn luyện (4 cột kênh là hằng số theo đúng bản thảo).
+3. **Phân bố nhãn lưỡng cực**: 15,5% candidate không có track receiver mang `u` trung vị 9,59 m và 100% dương, so với 0,03 m ở 84,5% còn lại → **bắt buộc báo cáo tách hai nhóm con**, con số gộp sẽ gây hiểu nhầm (chi tiết ở đầu mục Nhóm 4).
 
 ---
 ## Chuẩn code khi triển khai (áp dụng cho MỌI work item bên dưới)
@@ -184,6 +200,31 @@ Dùng `black` (format) và `ruff` (lint) trước khi coi 1 WI là hoàn thành 
   3. Nội dung mục đó: ghi **kết quả thật** (số test pass, số liệu chạy được trên dữ liệu thật) và **mọi điểm lệch so với kế hoạch ban đầu kèm lý do**.
 - **Việc phát sinh ngoài kế hoạch** (module không được liệt kê trước) phải được bổ sung thành một mục WI mới với ghi chú "việc phát sinh", thay vì code âm thầm rồi để sổ sách lệch code.
 - **Phát hiện mới trong lúc làm** (dữ liệu có sẵn trường hữu ích, thư viện không cài được, công thức mâu thuẫn…) phải cập nhật ngược lại `feature_plan.md`/`work_breakdown.md` ở đúng mục liên quan, để lần sau không phải điều tra lại.
+
+### 11. Phân vân chỗ nào thì PHẢI tra bản tham chiếu `src/rba_v2u` — BẮT BUỘC
+
+Mỗi khi gặp một quyết định không rõ ràng — bản thảo im lặng, có nhiều cách làm, hoặc không chắc mình hiểu đúng — **phải mở `src/rba_v2u` xem bên đó giải thế nào TRƯỚC KHI tự quyết**. Đó là bản đã chạy được trọn pipeline nên nhiều chỗ đã va phải vấn đề thực tế mà ta chưa lường tới.
+
+**Bản đồ tra cứu nhanh:**
+
+| Đang làm | Xem file |
+|---|---|
+| Nhóm 2 (bộ bám, association, Kalman update) | `rba_v2u/tracker.py` |
+| Nhóm 3 (16 feature) | `rba_v2u/tracker.py` — hàm `feature_for` |
+| Nhóm 4 (nhãn utility) | `rba_v2u/experiment.py` |
+| Nhóm 5 (kênh) + Nhóm 8 (chính sách) | `rba_v2u/experiment.py` |
+| Gói tin 208-bit | `rba_v2u/codec.py` |
+| Nhóm 10 (bootstrap, gates) | `rba_v2u/statistics.py`, `experiment.py` |
+| Hình học, chuyển hệ toạ độ | `rba_v2u/geometry.py`, `v2u4real.py` |
+
+**Nhưng tra để ĐỐI CHIẾU, không phải để chép.** Hai bài học từ lần rà soát WI-2.2:
+
+1. **Bên đó có chỗ làm tốt hơn ta** — `frames_since_external_update` khởi tạo bằng mốc "chưa bao giờ", và `P0 = max(P0, R)`. Đã học và áp dụng.
+2. **Bên đó cũng có chỗ ta làm tốt hơn** — sai phân trung tâm của họ dùng vị trí ở frame **tương lai** (không nhân quả); lùi 3 frame vừa nhân quả vừa chính xác hơn. **Phải đo mới biết**, không mặc định bên nào đúng.
+
+Và một cảnh báo về chính mình: khi rà soát, tôi từng **suýt kết luận sai** rằng bên đó tính vận tốc bằng ID ground truth (rò rỉ G0). Kiểm lại thì đường detector thật có ghi rõ *"never GT ID"* — chỉ đường `annotation_proxy` (chế độ kiểm thử phần mềm) mới dùng GT ID. **Phải đọc hết ngữ cảnh trước khi kết luận bên nào sai.**
+
+Khi có khác biệt, ghi vào mục WI tương ứng: đã học được gì, giữ cách nào, và **vì sao** (kèm số đo nếu quyết định dựa trên đo đạc).
 
 ## Bảng tổng hợp phụ thuộc giữa các nhóm
 
@@ -532,7 +573,7 @@ Phân bố rất lệch giữa các sequence — 9/34 sequence không có frame 
 
 ## Nhóm 2 — Receiver tracker
 
-### ⬜ WI-2.1: Cấu trúc trạng thái track + predict constant-velocity
+### ✅ WI-2.1: Cấu trúc trạng thái track + predict constant-velocity — ĐÃ HOÀN THÀNH
 
 - **Mục tiêu:** class/hàm biểu diễn 1 track: `x̂` (4,), `P` (4×4), `id`, `age`, `frames_since_external_update`.
 - **Cách làm:**
@@ -542,7 +583,48 @@ Phân bố rất lệch giữa các sequence — 9/34 sequence không có frame 
 - **Output:** hàm predict thuần (không side-effect ngoài ý muốn), có unit test với input/output số cụ thể.
 - **Phụ thuộc:** WI-0.2.
 
-### ⬜ WI-2.2: Đo lường & hiệp phương sai đo (R)
+**Kết quả thực hiện:**
+
+- **Đã hiện thực:** `tracking/receiver_tracker.py` — dataclass `Track` (bất biến) + `ma_tran_chuyen_trang_thai` (F) + `ma_tran_nhieu_qua_trinh` (Q) + `hiep_phuong_sai_khoi_tao` (P0) + `du_doan`/`du_doan_tat_ca` (+ `tests/main_code/tracking/test_receiver_tracker.py`, **16 test pass**).
+
+**🔑 Đã KHÓA 3 tham số bằng cách ĐO TỪ CHÍNH DỮ LIỆU, không phỏng đoán:**
+
+Bản thảo nêu mô hình white-acceleration (eq. 3) nhưng không cho số. Thay vì chọn theo cảm tính, đo trên 40.033 hộp ground truth (141 object) vừa trích ở WI-1.3:
+
+| Đại lượng | Trung vị | 68% (≈1σ) | 90% | 99,9% |
+|---|---|---|---|---|
+| Tốc độ | 4,2 m/s (15 km/h) | — | 11,2 m/s | **33 m/s (119 km/h)** |
+| Gia tốc (sau làm trơn) | 0,93 m/s² | **1,50 m/s²** | 3,64 m/s² | — |
+
+⚠️ **Bước làm trơn là bắt buộc:** sai phân trực tiếp trên vị trí có nhiễu cho gia tốc trung vị **12,9 m/s²** — vô lý với xe thật (1–3 m/s²), tức gần như toàn nhiễu. Lấy sai phân hai lần khuếch đại nhiễu vị trí lên ~100 lần ở `dt = 0,1 s`. Sau khi làm trơn bằng cửa sổ 5 frame (0,5 s), con số về đúng dải hợp lý. Tốc độ tối đa đo thô cũng cho 2410 km/h (lỗi chú thích), sau làm trơn còn 119 km/h.
+
+Kết quả khóa: `PROCESS_NOISE_ACCEL_STD = 1.5` (phân vị 68% của gia tốc), `INITIAL_POSITION_STD = 2.0` (giữa dải bất định detector 0,25–2,5 m mà bản thảo khai báo), `INITIAL_VELOCITY_STD = 15.0` (±2σ phủ trọn dải tốc độ quan sát được).
+
+**Chi tiết thiết kế:**
+- **Q giữ số hạng chéo** `dt³/2` (tương quan vị trí–vận tốc). Dùng Q chéo cho tiện sẽ khiến bộ lọc đánh giá sai độ bất định; có test riêng khẳng định `Q[0,2] > 0`.
+- **P0 vận tốc lớn hơn vị trí 56 lần** (15² vs 2²) — cố ý: lúc sinh track từ một lần phát hiện duy nhất, ta biết vị trí khá rõ nhưng **chưa biết gì về vận tốc**.
+- **`frames_since_external_update` KHÔNG reset khi xe tự cập nhật** — chỉ reset khi nhận tin từ UAV. Đây là điểm mấu chốt của feature 5 (đo độ "cũ" của thông tin hợp tác), rất dễ cài nhầm.
+- **Mọi hàm là hàm thuần**, trả về `Track` mới. Có test khẳng định `du_doan` không sửa track đầu vào — điều kiện để cập nhật giả định ở WI-4.3 không làm hỏng tracker thật.
+- Còn 2 tham số chưa khóa (`INNOVATION_NORM_BOUND`, `NIS_BOUND`) sẽ chốt ở Nhóm 3; `NIS_BOUND` dự kiến **suy ra** từ hai hằng số khác thay vì thành tham số tự do.
+
+### ✅ WI-2.2: Đo lường & hiệp phương sai đo (R) — ĐÃ HOÀN THÀNH
+
+> ### 🔴 CẢNH BÁO CHO NHÓM 3 — phát hiện khi rà soát đóng Nhóm 2
+>
+> `Measurement` có **hai** đại lượng độ lệch chuẩn vận tốc, và chúng **khác nhau ở 9,44% số dòng**. Lấy nhầm sẽ hỏng dữ liệu huấn luyện mà không có test nào ở tầng trên phát hiện được.
+>
+> | Thuộc tính | Giá trị khi `velocity_known` | Giá trị khi **CHƯA** biết vận tốc | Dùng ở đâu |
+> |---|---|---|---|
+> | `sigma_vel` | `max{0,5; σ_p}` | **15,0 m/s** (đã nới rộng) | **CHỈ** cho `R` của bộ lọc Kalman |
+> | `sigma_vel_ban_thao` | `max{0,5; σ_p}` | `max{0,5; σ_p}` | **Feature 10** và trường 8 bit của gói tin (Bảng 3) |
+>
+> **Vì sao có hai giá trị:** việc nới `σ_v` lên 15 m/s là **đúng cho bộ lọc** — lần đầu thấy một vật thể, ta chưa lấy được sai phân nên vận tốc trong `z` chỉ là số 0 tạm; khai báo sai số 0,5 m/s quanh số 0 đó sẽ khiến bộ lọc **tin chắc rằng xe đang đứng yên**. Nhưng nó **sai cho đặc trưng**, vì bản thảo mục 3.2 khoá cứng `σ_v = max{0,5; σ_p}` và đó chính là đại lượng bên gửi đóng gói rồi truyền đi — bên nhận không hề quan sát được con số 15 kia.
+>
+> **Quy mô đã đo trên toàn bộ dữ liệu thật:** 1.578/16.712 UAV candidate (**9,44%**) chưa biết vận tốc. Nếu dùng nhầm `sigma_vel`, feature 10 sẽ mang giá trị **15,0** thay vì trung vị 1,35 — trung bình cột nhảy từ 1,40 lên 2,64, chặn trên từ 2,0 lên 15,0. Random Forest chia theo ngưỡng nên sẽ lập tức học được một **biến ẩn** ("vật thể vừa mới xuất hiện") mà bản thảo không đưa vào bộ 16 đặc trưng. Đó là rò rỉ thông tin ngoài đặc tả, không phải rò rỉ ground truth (G0 vẫn nguyên vẹn), nhưng vẫn làm kết quả không còn tái lập được từ bản thảo.
+>
+> Đã chốt bằng 3 test trong `test_measurement.py` (`test_sigma_vel_ban_thao_*`, `test_sigma_pos_luon_dung_cong_thuc_ban_thao`). Cả docstring của `sigma_vel` cũng đã ghi cảnh báo tại chỗ.
+>
+> `sigma_pos` **không** có vấn đề này: nhánh chưa biết vận tốc không đụng tới thành phần vị trí, nên feature 9 dùng thẳng `sigma_pos` là an toàn.
 
 - **Mục tiêu:** từ 1 candidate detection (x, y, vx, vy, confidence) tạo `z` và `R`.
 - **Cách làm:**
@@ -552,27 +634,164 @@ Phân bố rất lệch giữa các sequence — 9/34 sequence không có frame 
 - **Output:** hàm `build_measurement(candidate) -> (z, R)`.
 - **Phụ thuộc:** WI-1.2.
 
-### ⬜ WI-2.3: Association vehicle (Hungarian)
+**Kết quả thực hiện:**
+
+- **Đã hiện thực:** `tracking/measurement.py` — `do_bat_dinh_sender` (công thức khóa của bản thảo) + dataclass `Measurement` + `tao_do_luong` + `GeometricVelocityTracker` (+ **17 test pass**).
+
+**Vấn đề cốt lõi: detector KHÔNG xuất vận tốc**, nhưng bộ bám cần `z = [x, y, vx, vy]`. Bản thảo mục 8 chỉ đường: *"sender velocities are finite differences of sender-local geometric tracks"* — nên phải tự theo vết hình học cục bộ rồi lấy sai phân.
+
+**Ngưỡng ghép nối 3,0 m — đo từ dữ liệu, và có căng thẳng thật sự:**
+
+| | Giá trị |
+|---|---|
+| Xe dịch chuyển mỗi frame | 99%: **2,82 m** · 99,9%: 4,36 m |
+| Khoảng cách giữa 2 xe khác nhau | 1%: **2,29 m** |
+
+Hai dải **chồng lấn** nên không có ngưỡng hoàn hảo. Chọn 3,0 m, thiên về *thà bỏ sót còn hơn ghép nhầm*: bỏ sót chỉ làm vận tốc ở trạng thái "chưa biết" (có nhánh xử lý riêng), còn ghép nhầm tạo vận tốc rác **mà lại gán độ tin cậy cao**. Cùng lý do đó, dùng **láng giềng gần nhất TƯƠNG HỖ** (hai hộp phải là gần nhất của nhau) thay vì ghép tham lam.
+
+**Điểm bản thảo bỏ ngỏ, đã lấp:** công thức `sigma_v = max{0,5; sigma_p}` ngầm giả định vận tốc LUÔN có. Nhưng lần đầu một xe xuất hiện thì chưa có gì để lấy sai phân. Khi đó đặt `v = 0` nhưng **nới `sigma_v` lên 15 m/s** — khai báo trung thực "chưa biết", thay vì tuyên bố sai số 0,5 m/s quanh một số bịa. Nếu không làm vậy, bộ lọc sẽ tin chắc rằng xe đang **đứng yên**.
+
+**🔴 Kiểm chứng trên detection thật — phát hiện công thức bản thảo LẠC QUAN khoảng 2 lần:**
+
+| Agent | Ước lượng được vận tốc | Sai số vs GT (trung vị) | 90% |
+|---|---|---|---|
+| Xe | 84,2% | **1,87 m/s** | 4,09 m/s |
+| UAV | 91,2% | **1,74 m/s** | 4,61 m/s |
+
+Công thức bản thảo khai báo `sigma_v` chỉ **0,5–2,5 m/s**, trong khi sai số thật là **1,7–1,9 m/s (trung vị)** và tới **4,1–4,6 m/s** ở phân vị 90%. Nguyên nhân dễ hiểu: sai phân một frame trên vị trí có sai số ~0,4 m ở `dt = 0,1 s` tất yếu khuếch đại thành vài m/s.
+
+**Vẫn giữ nguyên công thức `sigma_v` của bản thảo** (nó được khóa tường minh, và chính bản thảo mục 8 đã tự nhận "these uncertainty values are not calibrated"). Ghi lại số đo để khi phân tích kết quả còn biết `R` đang lạc quan cỡ nào.
+
+---
+
+**🔄 RÀ SOÁT ĐỐI CHIẾU VỚI BẢN THAM CHIẾU `src/rba_v2u` — nâng cấp 3 điểm**
+
+Sau khi hoàn thành, đã đọc `src/rba_v2u/tracker.py` để đối chiếu. **Xác nhận công thức `Q` giống hệt nhau** (bên đó viết `σ_a²·(g gᵀ)` với `g = [dt²/2, dt]`, nhân ra đúng bằng dạng tường minh của ta) — một xác nhận độc lập rằng cả hai dùng đúng mô hình chuẩn. Ba điểm đã sửa:
+
+**1. Học từ bản tham chiếu — `frames_since_external_update` khởi tạo bằng mốc "chưa bao giờ".** Trước đó ta khởi tạo bằng 0, khiến track 200 frame **chưa từng** nhận tin UAV cho **cùng giá trị** với track nhận tin cách đây 200 frame — feature 5 mất trắng thông tin. Nay khởi tạo bằng `NEVER_RECEIVED_EXTERNAL_UPDATE = 10_000`, và `khoi_tao_track` có tham số `tu_external` để phân biệt track sinh từ quan sát xe hay từ tin UAV.
+
+**2. Học từ bản tham chiếu — `P0 = max(P0, R)` theo đường chéo.** Detection điểm tin cậy thấp có `σ_p = 2,5 m` lớn hơn `P0` mặc định 2,0 m; khi đó phải theo detection, không được tự tin hơn chính nguồn dữ liệu sinh ra track.
+
+**3. Tốt hơn CẢ HAI bản — sai phân lùi 3 frame.** Đo sai số vận tốc so với ground truth trên detection thật:
+
+| Cách tính | Sai số trung vị | 90% | Nhân quả? |
+|---|---|---|---|
+| Lùi 1 frame (bản đầu của ta) | 1,60 m/s | 4,27 | ✅ |
+| **Lùi 3 frame (đang dùng)** | **0,66 m/s** | 1,79 | ✅ |
+| Lùi 5 frame | 0,51 m/s | 1,34 | ✅ |
+| Trung tâm (`np.gradient`, bản tham chiếu) | 0,91 m/s | 2,47 | ❌ dùng frame tương lai |
+
+Sai phân **trung tâm** của bản tham chiếu mượt hơn lùi-1-frame, nhưng phải đọc vị trí ở frame **tương lai** — một UAV đang bay không thể biết trước, nên dùng nó là lạc quan hoá kết quả. **Lùi 3 frame vừa nhân quả vừa chính xác hơn cả trung tâm**, nên là phương án tốt nhất trong ba cách. Lùi 5 frame chính xác hơn chút nhưng độ trễ 0,5 s và mất 22% mẫu ghép được.
+
+Thiết kế dùng **tối đa lịch sử sẵn có**: vật thể mới thấy 1 lần vẫn có vận tốc (khoảng ngắn, nhiễu hơn), sống lâu thì khoảng tự nới tới 3 frame — nhờ vậy không mất độ phủ.
+
+**Kết quả sau nâng cấp, đo lại trên dữ liệu thật:**
+
+| Agent | Ước lượng được | Sai số trung vị | 90% |
+|---|---|---|---|
+| Xe | 84,2% | **0,72 m/s** (trước 1,87) | 2,02 |
+| UAV | 91,2% | **0,78 m/s** (trước 1,74) | 2,45 |
+
+Sai số giảm **~2,4 lần** mà độ phủ giữ nguyên. Đáng chú ý: sai số 0,72–0,78 m/s giờ đã **nằm trong dải `σ_v` mà bản thảo khai báo** (0,5–2,5 m/s), tức `R` không còn lạc quan như trước nữa.
+
+### ✅ WI-2.3: Association vehicle (Hungarian) — ĐÃ HOÀN THÀNH
 
 - **Mục tiêu:** gán quan sát agent 1 (vehicle) vào track receiver đang có.
 - **Cách làm:**
   1. Ma trận chi phí = khoảng cách Euclid tâm giữa mỗi track (đã predict) và mỗi quan sát vehicle.
   2. Giải Hungarian (`scipy.optimize.linear_sum_assignment`).
   3. Track không có gán → giữ nguyên (chỉ predict); quan sát không có track → sinh track mới (age=0, `P0` khởi tạo — cùng giá trị đã khóa ở WI-2.1).
-- **Output:** hàm `associate_and_update_vehicle(tracks, vehicle_obs) -> tracks`.
+- **Output:** hàm ghép nối thuần (xem điểm lệch bên dưới).
 - **Phụ thuộc:** WI-2.1, WI-2.2.
 
-### ⬜ WI-2.4: Association UAV candidate (nearest-in-gate 5m)
+**Kết quả thực hiện:**
+
+- **Đã hiện thực:** `tracking/association.py` — `ma_tran_chi_phi` + `ghep_hungarian` + dataclass `KetQuaGhepNoi` (+ **14 test pass**).
+
+**⚠️ ĐIỂM LỆCH KẾ HOẠCH (có chủ đích):** kế hoạch gốc ghi output là `associate_and_update_vehicle(...) -> tracks`, tức **gộp** ghép nối với cập nhật Kalman — giống cách bản tham chiếu `src/rba_v2u` làm (viết thẳng `K = P @ inv(P + R)` trong vòng lặp ghép). **Đã tách rời**: WI-2.3 chỉ trả lời "quan sát nào thuộc track nào", phép cập nhật để WI-2.6.
+
+Lý do: bản thảo mục 4.2 yêu cầu cập nhật giả định (counterfactual) phải dùng **đúng phép cập nhật** như cập nhật thật. Nếu công thức Kalman nằm lẫn trong vòng lặp ghép nối thì nhánh giả định (WI-4.3) buộc phải chép lại — hai bản chép rất dễ trôi lệch theo thời gian, mà sai lệch đó lại làm hỏng **chính nhãn huấn luyện**. Tách rời cũng khiến kế hoạch không còn mâu thuẫn thứ tự (WI-2.3 không còn phụ thuộc ngược vào WI-2.6).
+
+**Thiết kế theo bản tham chiếu (đã đối chiếu, quy tắc 11):**
+- **Hungarian trên toàn ma trận rồi mới áp ngưỡng**, không phải đặt chi phí vô cực trước — làm ngược lại thì `scipy` không xử lý được khi không tồn tại phép gán hợp lệ nào.
+- Chi phí là **khoảng cách Euclid tâm**, không đưa vận tốc vào (bản thảo mục 3.2 ghi rõ "Euclidean center distance"; vận tốc khác đơn vị và độ tin cậy thấp hơn nhiều — xem WI-2.2). Có test riêng khẳng định vận tốc không ảnh hưởng chi phí.
+
+**Bất biến quan trọng có test bảo vệ:** mỗi track và mỗi quan sát xuất hiện **đúng một lần** (trong cặp ghép hoặc nhóm không ghép). Vỡ bất biến này nghĩa là có track bị cập nhật hai lần hoặc quan sát bị bỏ quên — hỏng bộ bám mà không có dấu hiệu gì để phát hiện. Test chạy 50 kịch bản ngẫu nhiên để chốt.
+
+**Kiểm chứng trên dữ liệu thật (6 sequence, 1.620 frame, 5.404 quan sát của xe):**
+
+| Chỉ số | Giá trị |
+|---|---|
+| Ghép được với track có sẵn | 4.463 (**82,6%**) |
+| Sinh track mới | 941 (17,4%) |
+| Khoảng cách cặp ghép | trung vị **1,21 m** · 90% 4,16 m · max **5,00 m** (đúng bằng ngưỡng) |
+
+Con số "track bị bỏ lỡ" cao trong phép thử này là **do pipeline chưa đủ**: chưa có WI-2.6 nên track không được cập nhật vị trí, cứ dự đoán trôi đi rồi mất khả năng ghép. Sẽ giảm mạnh sau khi có bước cập nhật.
+
+> **Đã kiểm chứng lại sau WI-2.6** (cùng 6 sequence, nay có bước cập nhật): số track sinh ra giảm từ **865 xuống 372** — tức hơn một nửa số track cũ chỉ là **mảnh vỡ** của cùng một vật thể bị mất dấu rồi sinh lại. Dự đoán ở trên là đúng.
+
+**🔴 SỬA MỘT KHẲNG ĐỊNH SAI CỦA CHÍNH TÔI (phát hiện khi rà soát lại):**
+
+Bản đầu tôi dùng hằng số `UAV_ASSOCIATION_GATE_METERS` cho ghép nối **xe**, và viết trong test rằng ngưỡng 5 m là *"như bản thảo mục 3.2 khoá"*. **Khẳng định đó SAI.** Đọc lại nguyên văn bản thảo mục 3.2:
+
+> "...processes the vehicle observations through Hungarian association using Euclidean center distance. Unmatched observations spawn tracks. **UAV candidates** are evaluated sequentially and associated to the nearest receiver track **within a 5-m gate**."
+
+Con số 5 m được khoá **chỉ cho ghép nối UAV**. Với ghép nối xe bằng Hungarian, bản thảo **không nêu ngưỡng nào**.
+
+**Đã sửa:** tách thành hằng số riêng `VEHICLE_ASSOCIATION_GATE_METERS`, ghi rõ trong docstring và constants.py rằng đây là **LỰA CHỌN KỸ THUẬT**, không phải số bản thảo khoá. Vẫn giữ giá trị 5,0 vì (a) không có ngưỡng thì Hungarian sẽ gán bừa một track cách 200 m chỉ vì làm tổng chi phí nhỏ nhất, (b) theo tiền lệ bản tham chiếu `src/rba_v2u` vốn dùng chung `association_threshold_m = 5.0` cho cả hai loại.
+
+Thêm test `test_hai_nguong_ghep_noi_la_hai_hang_so_TACH_BIET` để chốt: hai ngưỡng phải tách biệt dù hiện cùng giá trị — sau này ai muốn chỉnh ngưỡng của xe (bản thảo không ràng buộc) phải sửa được mà không đụng tới ngưỡng UAV (bản thảo khoá cứng).
+
+**Bài học:** khi ghi "theo bản thảo mục X" thì phải **mở lại đúng câu đó** để kiểm, không viết theo trí nhớ. Đây là lần thứ hai tôi mắc lỗi kiểu này (lần trước: kết luận sai về detection lệch 7,7 m do ground truth chưa đầy đủ).
+
+### ✅ WI-2.4: Association UAV candidate (nearest-in-gate 5m) — ĐÃ HOÀN THÀNH
 
 - **Mục tiêu:** với mỗi UAV candidate, tìm track gần nhất trong bán kính 5m (tuần tự, không Hungarian — đúng bản thảo mục 3.2).
 - **Cách làm:**
   1. Với từng candidate (theo thứ tự xuất hiện trong frame), tính khoảng cách tới mọi track hiện có (đã update bằng vehicle ở WI-2.3).
   2. Nếu khoảng cách nhỏ nhất ≤ 5m → gán `i(j)`; ngược lại → `i(j) = None` (xử lý theo edge case (a) mục 6.1 `feature_plan.md`).
   3. **Không** update track thật ở bước này (association chỉ để biết `i(j)`, update thật chỉ xảy ra khi policy quyết định gửi — ngoài phạm vi việc tạo dataset).
-- **Output:** hàm `associate_uav_candidate(tracks, candidate) -> track_id | None`.
+- **Output:** hàm `ghep_uav_candidate(tracks, position) -> KetQuaGhepUAV`.
 - **Phụ thuộc:** WI-2.3.
 
-### ⬜ WI-2.5: Vòng đời track (spawn / tuổi / xóa)
+**Kết quả thực hiện:**
+
+- **Đã hiện thực:** `tracking/uav_association.py` — `ghep_uav_candidate` + `ghep_nhieu_uav_candidate` + dataclass `KetQuaGhepUAV` (+ **12 test pass**).
+
+**Vì sao tuần tự chứ không Hungarian như quan sát xe** — hai bài toán khác bản chất:
+- *Quan sát của xe*: xe chắc chắn nhận hết mọi quan sát của chính nó → cần gán tối ưu toàn cục, loại trừ lẫn nhau.
+- *UAV candidate*: mỗi cái là **một quyết định truyền tin độc lập**; tại lúc tính đặc trưng ta **chưa biết** cái nào sẽ được gửi, nên không thể gán loại trừ. Hệ quả: hai candidate hoàn toàn có thể cùng trỏ về một track — **hành vi đúng, không phải lỗi**. Đo trên dữ liệu thật: xảy ra 101 lần / 4.399 candidate. Có test chốt hành vi này.
+
+**Hai điểm cải tiến so với bản tham chiếu (đã đối chiếu theo quy tắc 11):**
+
+1. **Không dùng `inf` khi danh sách track rỗng.** Bản tham chiếu trả `float("inf")` rồi phải chặn lại ở tầng feature (`innovation if np.isfinite(innovation) else 50.0`). Ở đây dùng `khoang_cach = None` — chặn ngay từ kiểu dữ liệu, không có đường nào để `inf`/`NaN` lọt vào vector đặc trưng.
+
+2. **Luôn trả khoảng cách kể cả khi ngoài gate.** Bản tham chiếu xử lý **không nhất quán**: không có track nào → chặn ở 50,0; có track nhưng ngoài gate → dùng khoảng cách thật, **không chặn** (đo được tới 69 m trên dữ liệu thật). Bản thảo mục 4.1 nói "a bounded large innovation" cho **mọi** trường hợp không có track hợp lệ. Module này trả khoảng cách thật để **WI-3.7 chặn nhất quán cho cả hai trường hợp** — đúng một chỗ chặn, đúng một quy tắc.
+
+**Kiểm chứng trên dữ liệu thật (6 sequence, 4.399 UAV candidate):**
+
+| Tình huống | Số lượng | Khoảng cách |
+|---|---|---|
+| Ghép được track `i(j)` | 3.487 (**79,3%**) | trung vị **0,81 m** · 90% 3,96 m |
+| Có track nhưng ngoài gate | 912 (20,7%) | trung vị 15,9 m · **max 69 m** |
+| Không có track nào | 0 (0,0%) | — |
+
+Cột cuối cho thấy vì sao phải chặn ở WI-3.7: nếu để nguyên 69 m làm giá trị `innovation_norm`, feature này sẽ có đuôi phân bố rất dài, lấn át tín hiệu thật ở dải 0–5 m.
+
+**Ghi chú cho WI-3.7:** bản tham chiếu dùng **50,0 m** làm giá trị chặn `innovation_norm` và **1e6** cho `nis`. Đây là hai mốc tham khảo khi khoá `INNOVATION_NORM_BOUND` (hiện vẫn nằm trong danh sách chưa khoá của `constants.py`).
+
+**⚠️ GHI CHÚ QUAN TRỌNG CHO WI-8.3 (phát hiện khi rà soát lại):** bản thảo mục 4.4 quy định một bước ghép nối **RIÊNG** ở thời điểm giao tin — *"When D_{t,j} = 1, the receiver decodes the object state, **reassociates it geometrically**, and applies a Kalman update."*
+
+Tức trong bài có **hai lần ghép nối UAV khác nhau**:
+
+| Lúc nào | Dùng để làm gì | Thuộc |
+|---|---|---|
+| Trước khi quyết định gửi | Tính đặc trưng `i(j)` cho Random Forest | **WI-2.4** (module này) |
+| Sau khi tin được giao | Chọn track để cập nhật thật | **WI-8.3** |
+
+Hai kết quả **có thể khác nhau** và đó là chủ ý: giữa hai thời điểm, trạng thái tracker đã đổi (candidate khác được giao trước đó trong cùng frame, hoặc gói tin bị trễ nên tới ở frame sau). Dùng lại `i(j)` cũ lúc giao tin là bỏ qua đúng những thay đổi mà bản thảo muốn mô hình hoá. Đã ghi cảnh báo này vào docstring của `uav_association.py`.
+
+### ✅ WI-2.5: Vòng đời track (spawn / tuổi / xóa) — ĐÃ HOÀN THÀNH
 
 - **Mục tiêu:** tăng `age` mỗi frame, tăng `frames_since_external_update` trừ khi track vừa nhận UAV update thật, xóa track sau 8 frame miss liên tiếp.
 - **Cách làm:**
@@ -580,15 +799,118 @@ Phân bố rất lệch giữa các sequence — 9/34 sequence không có frame 
   2. `age += 1` mỗi frame tồn tại.
   3. `frames_since_external_update += 1` mỗi frame; reset về 0 chỉ khi có **UAV update thật** (không phải update bằng vehicle) — theo đúng phân biệt ở feature 5, mục 5 nhóm A `feature_plan.md`.
   4. Xóa track khi `missed_frames > 8`.
-- **Output:** hàm `age_and_prune(tracks) -> tracks`.
+- **Output:** `danh_dau_da_cap_nhat`, `loai_track_qua_han`, `BoCapPhatIdTrack`.
 - **Phụ thuộc:** WI-2.1.
 
-### ⬜ WI-2.6: Kalman update (dùng chung cho track thật và counterfactual)
+**Kết quả thực hiện:**
+
+- **Đã hiện thực:** `tracking/lifecycle.py` (+ **21 test pass**).
+
+**🔑 ĐIỂM MẤU CHỐT CỦA CẢ BÀI — phân biệt hai kiểu cập nhật:**
+
+| Nguồn cập nhật | `missed_frames` | `frames_since_external_update` |
+|---|---|---|
+| Quan sát của **xe** | về 0 | **GIỮ NGUYÊN** |
+| Tin từ **UAV** | về 0 | về 0 |
+
+Cột phải chính là lý do feature 5 tồn tại: nó đo độ "cũ" của **thông tin hợp tác**, không phải độ cũ của thông tin nói chung. Một track được xe nhìn thấy liên tục nhưng chưa bao giờ nhận tin UAV vẫn phải có giá trị lớn ở cột này — đó đúng là tình huống một tin nhắn UAV mang lại thông tin mới nhất.
+
+Cài nhầm thành "cập nhật nào cũng đặt lại cả hai" sẽ khiến feature 5 luôn xấp xỉ 0 với mọi track mà xe đang nhìn thấy — **xoá sạch tín hiệu** mà RBA-Update cần học, và **không có phép kiểm nào ở bước sau phát hiện ra**. Đã có 2 test riêng chốt hành vi này.
+
+**Chỗ bản thảo mơ hồ, đã chọn theo bản tham chiếu:** "Tracks are removed **after** eight missed frames" — mơ hồ ở đúng một frame (xoá khi `missed == 8` hay `== 9`?). Chọn cách đọc "sống sót qua 8 lần trượt, xoá ở lần thứ 9", tức giữ khi `missed <= 8` — trùng bản tham chiếu `src/rba_v2u` để hai bản cho cùng số track ở mọi frame.
+
+**Kiểm chứng trên dữ liệu thật (6 sequence):**
+
+| Chỉ số | Giá trị |
+|---|---|
+| Track sinh ra | 865 |
+| Track bị xoá | 814 |
+| Tuổi khi chết | trung vị **12 frame (1,2 s)** · max 229 frame |
+| Track còn sống cuối sequence | 51 — **100% chưa bao giờ nhận tin UAV** |
+
+Con số 100% cuối bảng là **đúng như kỳ vọng**: chưa có WI-8.3 nên chưa có tin nào được giao. Đây cũng là phép kiểm gián tiếp cho thấy `frames_since_external_update` đang giữ đúng mốc "chưa bao giờ" chứ không bị đặt lại nhầm bởi các cập nhật từ xe.
+
+Tuổi khi chết trung vị chỉ 12 frame là do **chưa có WI-2.6**: track không được sửa vị trí nên trôi dần rồi mất khả năng ghép. Sẽ tăng lên đáng kể sau khi có bước cập nhật.
+
+> **Đã đo lại sau WI-2.6** (cùng 6 sequence, nay có bước cập nhật). Kết quả **đúng một nửa** so với dự đoán trên, xin ghi trung thực:
+>
+> | Chỉ số | Trước (chưa cập nhật) | Sau (có cập nhật) |
+> |---|---|---|
+> | Track sinh ra | 865 | **372** |
+> | Tuổi khi chết — trung vị | 12 frame | **9 frame** |
+> | Tuổi khi chết — trung bình | — | **24,9 frame** |
+> | Tuổi khi chết — max | 229 frame | **336 frame** |
+>
+> Trung vị **giảm** chứ không tăng, và đó không phải hồi quy. Giải thích: trước kia mỗi vật thể thật bị vỡ thành nhiều track trung bình dài (chiếm số đông nên kéo trung vị lên). Nay vật thể thật được giữ trong **một** track rất dài (max 336 frame = 33 s), nên phần còn lại của quần thể chủ yếu là track sinh từ phát hiện nhiễu — vốn dĩ sống ngắn. Vì vậy trung vị tụt xuống trong khi trung bình và max đều tăng mạnh. Chỉ số phản ánh đúng chất lượng bám ở đây là **số track sinh ra giảm 2,3 lần**, không phải trung vị tuổi thọ.
+
+### ✅ WI-2.6: Kalman update (dùng chung cho track thật và counterfactual) — ĐÃ HOÀN THÀNH
 
 - **Mục tiêu:** 1 hàm `kalman_update(track, z, R) -> track_mới`, thuần (không sửa track đầu vào), để tái sử dụng cho cả cập nhật vehicle thật (WI-2.3) và cập nhật giả định (WI-4.3).
 - **Cách làm:** công thức Kalman chuẩn (Kalman gain `K = P Hᵀ (H P Hᵀ + R)⁻¹`, `x̂ = x̂ + K(z - Hx̂)`, `P = (I - KH)P`), `H` = ma trận quan sát 4×4 đơn vị (vì `z` cùng không gian trạng thái `[x,y,vx,vy]`).
 - **Output:** hàm thuần, có unit test kiểm tra tính bất biến (không sửa track đầu vào — quan trọng cho WI-4.3).
 - **Phụ thuộc:** WI-2.1, WI-2.2.
+- **File:** `src/main_code/tracking/kalman_update.py` · test `tests/main_code/tracking/test_kalman_update.py` (**17 test pass**; toàn bộ `tests/main_code` **203 test pass**).
+
+**API đã triển khai:**
+
+| Hàm | Vai trò |
+|---|---|
+| `cap_nhat_kalman(track, measurement, tu_external=False)` | Phép cập nhật **duy nhất** của toàn dự án |
+| `do_moi_quan_sat(track, measurement)` | Innovation `ν = z − x̂` (bản thảo eq. 5) |
+| `nis_day_du(track, measurement)` | NIS 4 chiều — **chỉ để CHẨN ĐOÁN**, ⚠️ KHÔNG phải feature 8 |
+
+**Hai điểm cố ý làm khác bản tham chiếu `src/rba_v2u`** (đã tham khảo trước khi viết, theo quy tắc 11). Bản tham chiếu viết `K = P @ np.linalg.inv(P + R)` rồi `P = (I − K) P`. Cả hai đều đúng đại số; sửa vì lý do **số học**, vì `P` chạy qua hàng trăm frame và trực tiếp sinh ra 3 trong 16 đặc trưng (feature 1, 2, 3):
+
+1. **`np.linalg.solve` thay cho `inv`** — giải hệ `S Kᵀ = Pᵀ` ổn định hơn và rẻ hơn nghịch đảo tường minh.
+2. **Dạng Joseph `P' = (I−K)P(I−K)ᵀ + K R Kᵀ`** thay cho `(I−K)P`. Dạng Joseph là **tổng hai dạng toàn phương** nên luôn đối xứng và nửa xác định dương bất kể sai số làm tròn; dạng rút gọn thì không có bảo đảm đó. Đã đo trên dữ liệu thật: **lệch đối xứng lớn nhất = 0,000e+00**, **trị riêng nhỏ nhất toàn cục = 4,70e−02 > 0** trên 21.518 lần cập nhật.
+
+**Cố ý gộp bộ đếm vào phép cập nhật:** hàm gọi luôn `lifecycle.danh_dau_da_cap_nhat` bên trong, để không thể xảy ra lỗi "cập nhật xong mà `missed_frames` vẫn tưởng đang mất dấu". Tham số `tu_external` quyết định có đặt lại `frames_since_external_update` hay không (xem bảng ở WI-2.5).
+
+#### 🔬 Kiểm chứng P0/Q/R trên dữ liệu thật — món nợ từ WI-2.1
+
+Ở WI-2.1 khi khoá `P0` tôi đã ghi là *"sẽ kiểm chứng bằng phép thử NIS khi có bước cập nhật"*. Nay trả nợ. Chạy trọn vòng bám (dự đoán → Hungarian → cập nhật → sinh/xoá) bằng quan sát của **xe** trên **toàn bộ 34 sequence**, 21.518 lần cập nhật.
+
+**(a) NIS — bộ lọc có tự mâu thuẫn không?**
+
+| Chỉ số | Đo được | Lý tưởng (χ², 4 dof) |
+|---|---|---|
+| NIS trung bình | **0,794** | 4,0 |
+| NIS trung vị | 0,134 | 3,36 |
+| Tỉ lệ NIS > 9,49 | 1,08% | 5% |
+
+NIS **nhỏ hơn nhiều** so với lý tưởng ⇒ bộ lọc **quá thận trọng**, không hề quá tự tin. Tách theo thành phần để tìm nguyên nhân:
+
+| | Innovation thực tế (trung vị) | Độ lệch **khai báo** (trung vị) | Tỉ lệ |
+|---|---|---|---|
+| Vị trí | **0,155 m** | `σ_p` = 1,565 m (từ R) | ~10× |
+| Vận tốc | 0,534 m/s | `σ_v` = 1,566 m/s (từ R) | ~3× |
+
+**Nguyên nhân nằm ở `R`, không nằm ở phép cập nhật.** `R` dựng từ công thức bản thảo mục 3.2 `σ_p = max{0,25 ; 2,5(1−c)}`. Điểm tin cậy của detector trên bộ này có trung vị chỉ **0,374**, nên công thức trả về `σ_p ≈ 1,57 m` — trong khi detector thực tế ổn định tới **0,155 m** giữa hai frame liên tiếp. Đây **không phải lỗi**: bản thảo mục 8 (hạn chế thứ tư) nói thẳng đây là **proxy**, không phải hiệp phương sai đã hiệu chuẩn. Công thức này bản thảo khoá, **không được sửa**.
+
+**(b) NEES — bộ lọc có ĐÚNG không?** (phép kiểm quyết định, đối chiếu ground truth WI-1.3; ground truth chỉ dùng offline để đo, không đi vào luồng online — không vi phạm G0)
+
+| Chỉ số | Đo được | Lý tưởng (χ², 2 dof) |
+|---|---|---|
+| Sai số bám thật so với GT | trung vị **0,377 m** | — |
+| Độ bất định khai báo từ `P` | trung vị **0,442 m** | — |
+| **Tỉ lệ khai báo / thật** | **1,17×** | 1,0 |
+| NEES trung bình | 1,088 | 2,0 |
+| Tỉ lệ NEES > 5,99 | **2,14%** | 5% |
+
+**Kết luận: `P0` và `Q` được hiệu chuẩn tốt.** `P` khai báo độ bất định 0,442 m trong khi sai số thật là 0,377 m — sai lệch chỉ **17%**, và lệch về **phía an toàn** (thận trọng hơn thực tế). Không có vùng nào bộ lọc quá tự tin: tỉ lệ vượt ngưỡng 95% chỉ là 2,14%, thấp hơn mức 5% cho phép. Đây chính là điều quan trọng nhất, vì `P` sinh trực tiếp ra feature 1 (`tr(P)`), feature 2 (`position_std`) và feature 3 (`velocity_std`).
+
+**(c) Các chỉ số vận hành khác (34 sequence):**
+
+| Chỉ số | Giá trị |
+|---|---|
+| Số track/frame trung bình | 3,89 |
+| Tuổi track — trung vị / trung bình / max | 9 / 22,3 / **777 frame (78 s)** |
+| **Tỉ lệ UAV candidate ghép được track trong gate 5 m** | 13.503/16.712 = **80,80%** |
+| Innovation vị trí — trung vị / p95 / max | 0,155 / 1,594 / 5,000 m |
+
+Con số 80,80% ở trên là **chốt** (trước đây 79,3% chỉ là cận dưới vì chưa có bước cập nhật). Nghĩa là **19,2% UAV candidate không có track receiver nào trong gate** — đúng nhóm mà bản thảo mục 4.1 quy định phải gán "a bounded large innovation", và là lý do WI-3.7/WI-3.8 buộc phải khoá hai hằng số `INNOVATION_NORM_BOUND` và `NIS_BOUND` (hiện vẫn `NotImplementedError`).
+
+**Điều gì vẫn CHƯA được kiểm chứng ở đây:** phép cập nhật mới chỉ chạy với quan sát của **xe**. Nhánh `tu_external=True` (tin từ UAV) đã có unit test nhưng chưa có dữ liệu thật đi qua — phải đợi WI-8.3. Nhánh cập nhật **giả định** (WI-4.3) cũng vậy.
 
 ---
 
@@ -596,55 +918,136 @@ Phân bố rất lệch giữa các sequence — 9/34 sequence không có frame 
 
 Input chung cho cả nhóm: track receiver `i(j)` (hoặc `None`), candidate `j`, kịch bản kênh hiện tại. Công thức xem đúng bảng tương ứng trong `feature_plan.md` mục 5 — ở đây chỉ ghi bước triển khai.
 
-### ⬜ WI-3.1: Feature 1 — `tr(P)`
-- Lấy `P` của track `i(j)` (hoặc `P0` nếu `i(j) is None`, theo edge case mục 6.1). Tính `trace(P)`.
+---
 
-### ⬜ WI-3.2: Feature 2 — `position_std`
+### 📊 KIỂM CHỨNG TOÀN NHÓM 3 TRÊN DỮ LIỆU THẬT
+
+Chạy trọn `build_features` cho **16.712 UAV candidate** (toàn bộ 34 sequence, kịch bản kênh mặc định). **0 giá trị NaN/inf.**
+
+| # | Feature | min | trung vị | max | std |
+|---|---|---|---|---|---|
+| 1 | `receiver_cov_trace` | 0,39 | 0,77 | 746,44 | 192,33 |
+| 2 | `position_std` | 0,28 | 0,44 | 12,17 | 1,00 |
+| 3 | `velocity_std` | 0,34 | 0,44 | 15,01 | 6,01 |
+| 4 | `track_age` | 0 | 44 | 777 | 129,24 |
+| 5 | `time_since_external_update` | 10 000 | 10 044 | 10 777 | 129,24 |
+| 6 | `receiver_speed` | 0,001 | 5,22 | 11,10 | 1,21 |
+| 7 | `innovation_norm` | 0,009 | 0,58 | **50,00** | 9,00 |
+| 8 | `nis` | 0,00004 | 0,18 | 420,76 | 45,39 |
+| 9 | `candidate_sigma_pos` | 0,70 | 1,35 | 2,00 | 0,31 |
+| 10 | `candidate_sigma_vel` | 0,70 | 1,35 | 2,00 | 0,31 |
+| 11 | `candidate_confidence` | 0,20 | 0,46 | 0,72 | 0,12 |
+| 12 | `sender_receiver_distance` | 35,17 | 50,46 | 101,11 | 6,40 |
+| 13 | `snr_db` | 10,0 | 10,0 | 10,0 | **0** |
+| 14 | `p_loss` | 0,0 | 0,0 | 0,0 | **0** |
+| 15 | `delay_ratio` | 0,1667 | 0,1667 | 0,1667 | **0** |
+| 16 | `message_bits_ratio` | 1,0 | 1,0 | 1,0 | **0** |
+
+#### 🔴 PHÁT HIỆN 1: feature 9 và feature 10 TRÙNG NHAU 100%
+
+`candidate_sigma_pos` và `candidate_sigma_vel` **giống hệt nhau ở cả 16.712/16.712 dòng**, tương quan Pearson = 1,000000.
+
+Đây là **hệ quả tất yếu** của công thức bản thảo cộng với dải điểm tin cậy của detector, không phải lỗi cài đặt:
+
+- Bản thảo mục 3.2: `σ_v = max{0,5 ; σ_p}`.
+- Điểm tin cậy lớn nhất mà detector sinh ra trên bộ này là **0,7181**, nên `σ_p = 2,5·(1−c) ≥ 0,7048`.
+- `0,7048 > 0,5` ⇒ sàn 0,5 **không bao giờ có hiệu lực** ⇒ `σ_v ≡ σ_p`.
+
+Sàn 0,5 chỉ kích hoạt khi `c > 0,8`, mà detector này chưa từng đạt tới. Hệ quả phải nhớ khi đọc kết quả ở Nhóm 10-11:
+
+- **Số đặc trưng thực chất là 15, không phải 16.**
+- Random Forest sẽ chia **ngẫu nhiên** giữa hai cột trùng nhau, làm `feature_importance` của mỗi cột bị **chia đôi** một cách giả tạo. Không được diễn giải "feature 9 kém quan trọng" mà không nhắc tới điều này.
+- Ablation "(iii) channel features" ở mục 5.4 bản thảo không bị ảnh hưởng, nhưng nếu sau này làm ablation nhóm Sender thì phải bỏ **cả hai** cột cùng lúc mới có ý nghĩa.
+
+**Không sửa công thức** — bản thảo khoá `σ_v = max{0,5; σ_p}`. Ghi nhận và báo cáo trung thực là cách xử lý đúng.
+
+#### 🟡 PHÁT HIỆN 2: chỉ 11/16 cột có phương sai trong bảng huấn luyện
+
+- 4 cột nhóm D có phương sai **đúng bằng 0** — bản thảo mục 5.4 khoá cấu hình huấn luyện là **một điểm duy nhất** (20 ms, p_loss 0, SNR 10 dB), sweep thì *"disabled during pilot development"*. Đã ghi rõ ở docstring `features/channel.py` để sau này thấy `feature_importance ≈ 0` thì biết là đúng thiết kế.
+- 1 cột trùng lặp (feature 10).
+- ⇒ **11 cột thực sự mang thông tin.**
+
+#### ✅ Hai giá trị chặn hoạt động đúng như thiết kế
+
+| Chặn | Số dòng bị kẹp | Nhận xét |
+|---|---|---|
+| `INNOVATION_NORM_BOUND` = 50,0 | **73 (0,44%)** | Khớp đúng dự đoán khi khoá hằng số (2,3% của nhóm ngoài gate) |
+| `NIS_BOUND` = 615,38 | **0** | Giá trị lớn nhất thực tế là 420,76 — chặn này là **bảo đảm toán học**, không phải phép cắt đang hoạt động. Đúng như mong muốn |
+
+#### ✅ Kiểm tra tỉnh táo khớp với trạng thái hệ thống
+
+`time_since_external_update` có **min = 10 000**, tức **chưa một track nào từng nhận tin UAV**. Đúng như kỳ vọng: WI-8.3 chưa làm nên chưa có gói tin nào được giao. Đây là phép kiểm gián tiếp cho thấy mốc canh và bộ đếm đang hoạt động đúng.
+
+### ✅ WI-3.1: Feature 1 — `tr(P)` — ĐÃ HOÀN THÀNH
+- Lấy `P` của track `i(j)` (hoặc `P0` nếu `i(j) is None`, theo edge case mục 6.1). Tính `trace(P)`.
+- **File:** `src/main_code/features/receiver_belief.py` · test `tests/main_code/features/test_receiver_belief.py` (**10 test pass**).
+- API: `feature_1_receiver_cov_trace(track | None) -> float`, kèm hàm dùng chung `hiep_phuong_sai_hien_hanh(track | None)` để cả feature 1-2-3 xử lý ca biên **giống hệt nhau** (ba nơi tự xử lý riêng là ba cơ hội trôi lệch).
+- Hàm dùng chung trả về **bản sao** của `P`, không phải tham chiếu — chặn khả năng một phép tính đặc trưng vô tình ghi đè niềm tin của tracker thật.
+
+**🔀 ĐIỂM LỆCH CÓ CHỦ ĐÍCH so với `src/rba_v2u` (đã tra bản tham chiếu trước khi viết, theo quy tắc 11):**
+
+Ở nhánh không có track, `rba_v2u/tracker.py:108` gán `cov_trace = 2.0 * initial_position_std**2` — chỉ lấy **phần vị trí** của `P0`. Với `P0` của ta con số đó là **8,0**, còn vết đầy đủ là **458,0**. Ta lấy vết đầy đủ, vì ba lý do:
+
+1. Cách của bản tham chiếu **tự mâu thuẫn với chính định nghĩa feature 1**: ở nhánh *có* track, cùng cột đó lấy `np.trace(track.P)` đầy đủ 4×4. Một cột dữ liệu không thể mang hai định nghĩa tuỳ theo dòng.
+2. Bản thảo mục 4.1 nói gán *"the initial receiver uncertainty"* — tức `P0`, không nói lấy một khối con của `P0`.
+3. Khi không có track, ta **không biết gì** về vận tốc vật thể. Bỏ thành phần vận tốc của `P0` chính là vứt đúng phần bất định lớn nhất và thật nhất.
+
+**Đã đo trên đúng quần thể sẽ vào tập huấn luyện** (16.712 UAV candidate, 34 sequence):
+
+| Nhóm | Tỉ lệ | `tr(P)` |
+|---|---|---|
+| Có track ghép được | 80,80% | trung vị **0,75** · p99 **498,6** · max 746,4 |
+| Không có track | 19,20% | **458,0** (hằng số) |
+
+**2,21% track thật có `tr(P)` vượt 458**, nên hai nhóm **chồng lấn** — feature không suy biến thành biến nhị phân trá hình. Còn giá trị 8,0 của bản tham chiếu rơi vào **giữa** phân bố track thật, tức tín hiệu "bên nhận chưa có track nào ở đây" bị hoà lẫn và mất hẳn. Đã chốt bằng test `test_feature_1_khong_co_track_dung_VET_DAY_DU_cua_P0`.
+
+### ✅ WI-3.2: Feature 2 — `position_std`
 - Lấy khối `P[0:2,0:2]`. Áp công thức đã chọn ở mục 8-điểm-2 `feature_plan.md` (`sqrt((P_xx+P_yy)/2)`). Ghi chú rõ đây là lựa chọn kỹ thuật trong docstring.
 
-### ⬜ WI-3.3: Feature 3 — `velocity_std`
+### ✅ WI-3.3: Feature 3 — `velocity_std`
 - Tương tự WI-3.2 nhưng trên `P[2:4,2:4]`.
 
-### ⬜ WI-3.4: Feature 4 — `track_age`
+### ✅ WI-3.4: Feature 4 — `track_age`
 - Đọc trực tiếp `track.age` (đơn vị đã chọn ở mục 8-điểm-3, ví dụ frame). Nếu `i(j) is None`: giá trị mặc định cần định nghĩa (ví dụ 0, ghi rõ lý do).
 
-### ⬜ WI-3.5: Feature 5 — `time_since_external_update`
+### ✅ WI-3.5: Feature 5 — `time_since_external_update`
 - Đọc `track.frames_since_external_update` (WI-2.5). Track mới/không từng nhận UAV update: dùng quy ước đã chọn ở mục 8-điểm-3 `feature_plan.md` (ví dụ = `track_age`).
 
-### ⬜ WI-3.6: Feature 6 — `receiver_speed`
+### ✅ WI-3.6: Feature 6 — `receiver_speed`
 - Lấy `(vx, vy)` của **agent 1 (xe)** tại frame hiện tại (không phải của track UAV) — nguồn: pose/velocity ước lượng của receiver, không phải từ track đang associate. `sqrt(vx²+vy²)`.
 
-### ⬜ WI-3.7: Feature 7 — `innovation_norm`
+### ✅ WI-3.7: Feature 7 — `innovation_norm`
 - Tính `ν = z - x̂⁻` (WI-2.1 output + candidate measurement WI-2.2), lấy `[νx, νy]`, tính `‖·‖₂`. Nếu `i(j) is None`: dùng giá trị chặn trên đã chọn ở mục 8-điểm-4.
 
-### ⬜ WI-3.8: Feature 8 — `nis`
+### ✅ WI-3.8: Feature 8 — `nis`
 - `‖Δp‖² / (σ_receiver_pos² + σ_candidate_pos²)` — tái sử dụng `Δp` từ WI-3.7, `σ_receiver_pos²` từ WI-3.2 (bình phương lại), `σ_candidate_pos²` từ WI-3.9.
 
-### ⬜ WI-3.9: Feature 9 — `candidate_sigma_pos`
-- `max(0.25, 2.5*(1-c))` — tái sử dụng trực tiếp output WI-2.2.
+### ✅ WI-3.9: Feature 9 — `candidate_sigma_pos`
+- `max(0.25, 2.5*(1-c))` — dùng `Measurement.sigma_pos` (WI-2.2). An toàn: thuộc tính này **không bao giờ** bị nới rộng.
 
-### ⬜ WI-3.10: Feature 10 — `candidate_sigma_vel`
+### ✅ WI-3.10: Feature 10 — `candidate_sigma_vel`
 - `max(0.5, candidate_sigma_pos)` — phụ thuộc WI-3.9.
+- 🔴 **BẮT BUỘC dùng `Measurement.sigma_vel_ban_thao`, TUYỆT ĐỐI KHÔNG dùng `Measurement.sigma_vel`.** Xem cảnh báo dưới đây.
 
-### ⬜ WI-3.11: Feature 11 — `candidate_confidence`
+### ✅ WI-3.11: Feature 11 — `candidate_confidence`
 - Đọc thẳng `confidence` từ cache detector (WI-1.2), không tính lại.
 
-### ⬜ WI-3.12: Feature 12 — `sender_receiver_distance`
+### ✅ WI-3.12: Feature 12 — `sender_receiver_distance`
 - Tính từ transform pose 2 agent (đã có sẵn khi build cache ở WI-1.1, hoặc tính lại từ YAML `lidar_pose`) — chuẩn Euclid phần tịnh tiến, theo lựa chọn ở mục 8-điểm-5.
 
-### ⬜ WI-3.13: Feature 13 — `snr_db`
+### ✅ WI-3.13: Feature 13 — `snr_db`
 - Đọc trực tiếp từ đối tượng kịch bản kênh (Nhóm 5, WI-5.1) đang active cho frame/run hiện tại.
 
-### ⬜ WI-3.14: Feature 14 — `p_loss`
+### ✅ WI-3.14: Feature 14 — `p_loss`
 - Tương tự WI-3.13, đọc từ kịch bản kênh.
 
-### ⬜ WI-3.15: Feature 15 — `delay_ratio`
+### ✅ WI-3.15: Feature 15 — `delay_ratio`
 - `delay_ms / d_max` (`d_max = 120ms`, theo lựa chọn mục 8-điểm-6), `delay_ms` đọc từ kịch bản kênh.
 
-### ⬜ WI-3.16: Feature 16 — `message_bits_ratio`
+### ✅ WI-3.16: Feature 16 — `message_bits_ratio`
 - Đọc số bit cố định từ cấu hình codec (208 bit / 26 byte), chuẩn hóa theo lựa chọn đã ghi ở mục 5 nhóm D `feature_plan.md`. Lưu ý: gần như hằng số — viết test xác nhận giá trị đúng, không phải test "có phương sai".
 
-### ⬜ WI-3.17: `features/feature_builder.py` — gộp 16 feature + xử lý edge case chung
+### ✅ WI-3.17: `features/feature_builder.py` — gộp 16 feature + xử lý edge case chung
 - **Mục tiêu:** 1 hàm `build_features(track_or_none, candidate, channel) -> np.ndarray[16]` gọi tuần tự WI-3.1→3.16, đúng thứ tự cột đã định nghĩa ở `core/schema.py` (WI-0.2).
 - **Cách làm:** implement nhánh `if track is None` dùng chung 1 lần (không lặp lại trong từng feature riêng) để áp `P0`/innovation bị chặn cho toàn bộ nhóm A+B liên quan (WI-3.1, 3.2, 3.3, 3.7, 3.8) — tránh 5 chỗ code rời rạc cùng xử lý 1 edge case.
 - **Output:** vector 16 phần tử theo đúng thứ tự cột `core/schema.py`.
@@ -654,19 +1057,50 @@ Input chung cho cả nhóm: track receiver `i(j)` (hoặc `None`), candidate `j`
 
 ## Nhóm 4 — Nhãn utility (counterfactual)
 
-### ⬜ WI-4.1: `offline_match()` — khớp candidate với GT
+**File:** `labels/gt_matching.py` (WI-4.1) và `labels/utility_label.py` (WI-4.2..4.6) · test `tests/main_code/labels/test_utility_label.py` (**23 test pass**).
+
+---
+
+### 🔴 PHÁT HIỆN LỚN NHẤT CỦA NHÓM 4 — phân bố nhãn lưỡng cực, phải mang tới Nhóm 7 và 10
+
+Đã sinh nhãn thật cho **14.191 candidate** thuộc `utility_train` + `utility_calibration`. Khớp được GT: **92,53%**. Có track receiver: **79,46%**.
+
+| Nhóm con | Số dòng | `u` trung vị | `u` trung bình | Tỉ lệ `u > 0` |
+|---|---|---|---|---|
+| **CÓ** track receiver | 11.098 (84,5%) | **0,026 m** | 0,095 m | 66,1% |
+| **KHÔNG** có track | 2.033 (15,5%) | **9,589 m** | 9,461 m | **100,0%** |
+
+Nhãn của nhóm không có track lớn hơn nhóm còn lại **khoảng 360 lần** ở trung vị, và **100% dương** — hai quần thể gần như **tách rời hoàn toàn**.
+
+**Đây không phải lỗi.** Nó là hệ quả trực tiếp của chính quy định bản thảo: `ell^-` = miss penalty **10 m** khi không có track (mục 4.2), còn `ell^+` = khoảng cách từ hộp candidate tới GT (thường < 0,5 m vì detector khá chính xác), nên `u ≈ 10 − 0,4 ≈ 9,6` gần như luôn luôn.
+
+**Nhưng nó có hệ quả nghiêm trọng cho cách đọc kết quả, phải xử lý ở Nhóm 7 và 10:**
+
+Điều kiện "không có track receiver" **đọc thẳng ra được** từ 4 trong 16 đặc trưng — feature 1 = 458,0 · feature 4 = 0 · feature 5 = 10 000 · feature 7 lớn. Nên Random Forest sẽ học rất tốt một quy tắc gần như tầm thường: *"bên nhận chưa có track ở đây thì gửi"*. Hệ quả:
+
+1. **Spearman ở gate G4 sẽ đẹp vì lý do sai.** Tương quan tổng thể bị 15,5% nhóm tách rời này kéo lên, không phản ánh năng lực xếp hạng trong nhóm khó (84,5% còn lại, nơi `u` chỉ dao động quanh 0,03 m).
+2. **BẮT BUỘC báo cáo tách hai nhóm con** ở Nhóm 10-11: Spearman/AUROC riêng cho nhóm CÓ track và nhóm KHÔNG có track. Chỉ báo con số gộp là trình bày gây hiểu nhầm.
+3. Nhóm CÓ track mới là nơi luận điểm bài báo được kiểm chứng thật — đó chính là chỗ "receiver belief" phải phân biệt được *"reliable but redundant"* với *"moderately reliable but corrective"* (bản thảo mục 7.1).
+
+Thống kê tổng thể để đối chiếu: `u` trung bình **1,429** nhưng trung vị chỉ **0,034** (lệch 42 lần) · min −1,759 · max 9,994 · 66,05% dương · 7,47% bằng 0 (đúng bằng tỉ lệ không khớp GT) · 26,48% âm · beneficial (`u > 0,02`) **56,45%**.
+
+**Không sửa gì** — cả miss penalty 10 m lẫn quy tắc sinh track đều theo bản thảo. Việc cần làm là báo cáo trung thực và tách nhóm khi đánh giá.
+
+---
+
+### ✅ WI-4.1: `offline_match()` — khớp candidate với GT
 
 - **Mục tiêu:** với 1 candidate, tìm object GT tương ứng (nếu có) từ bảng GT (WI-1.3).
 - **Cách làm:** dùng gate khoảng cách hình học (đề xuất 5m, theo mục 6.3 `feature_plan.md` — ghi rõ là suy luận theo ngữ cảnh) giữa vị trí candidate và từng object GT cùng frame; chọn khoảng cách nhỏ nhất trong gate. Không có object nào trong gate → trả `None`.
 - **Output:** `gt_position | None`.
 - **Phụ thuộc:** WI-1.2, WI-1.3.
 
-### ⬜ WI-4.2: Tính `ℓ⁻` (loss trước update)
+### ✅ WI-4.2: Tính `ℓ⁻` (loss trước update)
 
 - **Cách làm:** nếu `i(j)` tồn tại (từ WI-2.4): `ℓ⁻ = ‖p̂⁻_{i(j)} - p_gt‖₂`. Nếu không: `ℓ⁻ = 10.0` (miss penalty, mục 4.2 bản thảo) — **khác** với edge case dùng cho feature (WI-3.7), không nhầm lẫn (đã ghi rõ ở mục 6.1 `feature_plan.md`).
 - **Phụ thuộc:** WI-2.4, WI-4.1.
 
-### ⬜ WI-4.3: Counterfactual Kalman update (bản sao tracker)
+### ✅ WI-4.3: Counterfactual Kalman update (bản sao tracker)
 
 - **Cách làm:**
   1. `tracker_copy = deepcopy(tracker_thật)` — chỉ copy phần cần thiết (track `i(j)` hoặc toàn bộ dict track, tùy cấu trúc dữ liệu).
@@ -674,12 +1108,12 @@ Input chung cho cả nhóm: track receiver `i(j)` (hoặc `None`), candidate `j`
   3. Assert: `tracker_thật` không đổi sau bước này (unit test bắt buộc — đúng ràng buộc mục 6.4 `feature_plan.md`).
 - **Phụ thuộc:** WI-2.6.
 
-### ⬜ WI-4.4: Tính `ℓ⁺` (loss sau update)
+### ✅ WI-4.4: Tính `ℓ⁺` (loss sau update)
 
 - **Cách làm:** `ℓ⁺ = ‖p̂⁺_{i(j)} - p_gt‖₂` lấy từ `tracker_copy` ở WI-4.3.
 - **Phụ thuộc:** WI-4.3.
 
-### ⬜ WI-4.5: Tính `u` + xử lý 3 edge case
+### ✅ WI-4.5: Tính `u` + xử lý 3 edge case
 
 - **Cách làm:**
   1. Nếu `offline_match` (WI-4.1) trả `None` → `u = 0`, **bỏ qua** WI-4.2–4.4 (không tính `ℓ⁻/ℓ⁺` vô nghĩa).
@@ -687,7 +1121,7 @@ Input chung cho cả nhóm: track receiver `i(j)` (hoặc `None`), candidate `j`
   3. Ghi thêm cột phụ `beneficial = 1 if u > 0.02 else 0` (chỉ để chẩn đoán AUROC sau này, không dùng làm target RF).
 - **Phụ thuộc:** WI-4.1, WI-4.2, WI-4.4.
 
-### ⬜ WI-4.6: `labels/utility_label.py` — gộp toàn bộ WI-4.1→4.5
+### ✅ WI-4.6: `labels/utility_label.py` — gộp toàn bộ WI-4.1→4.5
 
 - **Mục tiêu:** 1 hàm `compute_utility(tracker, candidate, gt_table) -> (loss_before, loss_after, utility)`.
 - **Ràng buộc bắt buộc khi code:** hàm này **chỉ được gọi** trong `dataset/candidate_dataset.py` khi `split in {"utility_train", "utility_calibration"}` (Nhóm 6) — tự thân hàm không cần biết về split, nhưng nơi gọi phải giới hạn.
@@ -697,7 +1131,7 @@ Input chung cho cả nhóm: track receiver `i(j)` (hoặc `None`), candidate `j`
 
 ## Nhóm 5 — Channel scenario
 
-### ⬜ WI-5.1: `channel/channel_scenario.py`
+### ✅ WI-5.1: `channel/channel_scenario.py`
 
 - **Mục tiêu:** cung cấp `(snr_db, p_loss, delay_ms)` cho 1 frame, theo kịch bản đang active (mặc định hoặc 1 điểm trong sweep).
 - **Cách làm:**
@@ -710,7 +1144,33 @@ Input chung cho cả nhóm: track receiver `i(j)` (hoặc `None`), candidate `j`
 
 ## Nhóm 6 — Candidate dataset (orchestration)
 
-### ⬜ WI-6.0: Khóa protocol trước khi build (kiểm tra leakage + resume signature)
+**File:** `dataset/run_signature.py` (WI-6.0) · `dataset/candidate_dataset.py` (WI-6.1) · `dataset/g0_audit.py` (WI-6.2) · `data/agent_state.py` (WI-1.4, bổ sung) · test `tests/main_code/dataset/` (**64 test pass**).
+
+### ✅ Kết quả chạy thật
+
+Bảng candidate: **16.712 hàng × 24 cột** (4 metadata + 16 đặc trưng + 4 nhãn) tại `work/candidate_dataset.parquet`, dựng trong ~40 giây.
+
+| Vai trò | Số hàng | Có nhãn | `u` trung vị |
+|---|---|---|---|
+| `utility_train` | 9.234 | 9.234 | 0,0364 |
+| `utility_calibration` | 4.957 | 4.957 | 0,0297 |
+| `val_eval` | 2.521 | **0** | — |
+
+**Đối chiếu chéo:** ba con số này trùng **khít từng chữ số** với hai lần chạy kiểm chứng độc lập trước đó (Nhóm 3 đo 16.712 hàng đặc trưng; Nhóm 4 đo 14.191 nhãn với trung vị 0,0364/0,0297). Pipeline gộp tái lập đúng kết quả của các phần rời — không có sai lệch nào lọt vào khi ghép.
+
+`val_eval` có **0 nhãn** là đúng thiết kế: ràng buộc G0 cấm chạm ground truth ở vai trò đánh giá. Bốn cột nhãn để `None`, không phải 0,0.
+
+### 🔴 Một lỗi tôi tự cài sai rồi tự phép kiểm bắt được
+
+Phép kiểm đầu của WI-6.2 ban đầu tôi viết là *"bảng không được chứa cột nào thuộc `FORBIDDEN_FEATURE_COLUMNS`"*. Chạy lên thì đỏ ngay: bốn cột nhãn (`loss_before`, `loss_after`, `utility`, `beneficial`) **nằm trong** danh sách đó.
+
+Đọc lại mới thấy tôi hiểu sai tên hằng số: `FORBIDDEN_FEATURE_COLUMNS` là *cột không được làm **đặc trưng***, không phải *cột bị cấm khỏi bảng*. Bốn cột nhãn **bắt buộc phải có mặt** — chúng chính là thứ Nhóm 7 sẽ fit. Ranh giới thật nằm ở chỗ khác: chúng không được nằm trong 16 cột `X`.
+
+Đã sửa thành hai phép kiểm tách bạch: (a) vùng đặc trưng không giao với danh sách cấm; (b) bảng không chứa cột ground truth **thô** (`ground_truth_*`, `oracle_gain`). Có test chốt riêng để không ai "sửa lại cho chặt hơn" rồi làm hỏng.
+
+---
+
+### ✅ WI-6.0: Khóa protocol trước khi build (kiểm tra leakage + resume signature)
 
 - **Mục tiêu:** tương đương CP3 trong hướng dẫn — khóa protocol **trước khi** chạy vòng lặp tốn thời gian ở WI-6.1, không phải chỉ phát hiện lỗi sau khi đã build xong.
 - **Cách làm:**
@@ -720,14 +1180,14 @@ Input chung cho cả nhóm: track receiver `i(j)` (hoặc `None`), candidate `j`
 - **Output:** `run_signature.json` (giống tinh thần `CP3_run_signature.json` trong hướng dẫn, nhưng tự viết, không phụ thuộc `tools/build_protocol_tables.py`).
 - **Phụ thuộc:** WI-1.0.
 
-### ⬜ WI-6.1: `dataset/candidate_dataset.py` — vòng lặp chính
+### ✅ WI-6.1: `dataset/candidate_dataset.py` — vòng lặp chính
 
 - **Mục tiêu:** hiện thực đúng quy trình mục 7 `feature_plan.md` thành code, sinh bảng candidate.
 - **Cách làm:** dùng nguyên văn pseudocode mục 7 `feature_plan.md`, thay từng bước bằng lời gọi hàm đã có: `data_loader` (WI-1.2) → `receiver_tracker.predict/associate/update` (Nhóm 2) → `feature_builder.build_features` (WI-3.17) → `utility_label.compute_utility` (WI-4.6, chỉ khi split hợp lệ) → ghi 1 dòng vào bảng output. Kiểm tra `run_signature.json` (WI-6.0) trước khi chạy để quyết định resume hay build lại.
 - **Output:** bảng candidate (Parquet/CSV) đúng cột `core/schema.py`.
 - **Phụ thuộc:** WI-6.0, toàn bộ Nhóm 1–5.
 
-### ⬜ WI-6.2: Kiểm tra ràng buộc G0 tự động
+### ✅ WI-6.2: Kiểm tra ràng buộc G0 tự động
 
 - **Mục tiêu:** script/test tự động assert bảng candidate ở WI-6.1 không chứa bất kỳ cột nào trong `FORBIDDEN_COLUMNS` (WI-0.2), và không có sequence nào xuất hiện ở cả 2 split khác nhau — chạy lại sau WI-6.1 như một bước xác nhận độc lập, kể cả khi WI-6.0 đã kiểm tra trước.
 - **Phụ thuộc:** WI-6.1, WI-0.2.
@@ -736,21 +1196,93 @@ Input chung cho cả nhóm: track receiver `i(j)` (hoặc `None`), candidate `j`
 
 ## Nhóm 7 — Random Forest
 
+**File:** `model/utility_model.py` · test `tests/main_code/model/test_utility_model.py` (**21 test pass**). Artefact: `work/utility_model.joblib` + `work/utility_model_report.json`.
+
+### ✅ Kết quả chạy thật
+
+Fit trên 9.234 mẫu `utility_train`; ngưỡng chọn trên 4.957 mẫu `utility_calibration`.
+
+**`tau = 0,088277`** (phân vị 0,7 của **dự đoán**, đúng eq. 8).
+
+| Nhóm | n | Spearman | AUROC | `u` trung vị |
+|---|---|---|---|---|
+| Tổng thể | 4.957 | 0,4502 | 0,6589 | 0,0297 |
+| **CÓ** track receiver | 4.157 | **0,3436** | 0,6573 | 0,0242 |
+| **KHÔNG** có track | 800 | 0,4451 | 0,7303 | 9,3994 |
+
+**Gate G4 của bản thảo (Spearman ≥ 0,20 và AUROC ≥ 0,62) ĐẠT ở cả ba nhóm.**
+
+---
+
+### 🔴 PHÁT HIỆN THEN CHỐT: mô hình rừng KHÔNG tốt hơn một đặc trưng thô
+
+So sánh công bằng trên **cùng** tập `utility_calibration` (rừng fit trên tập khác, `innovation_norm` không cần fit gì):
+
+| Nhóm | n | Spearman của **rừng** | Spearman của **`innovation_norm` một mình** |
+|---|---|---|---|
+| Tổng thể | 4.957 | 0,4502 | **0,4630** |
+| **CÓ** track receiver | 4.157 | 0,3436 | **0,3716** |
+| KHÔNG có track | 800 | **0,4451** | 0,1408 |
+
+Ở nhóm **CÓ track receiver — đúng nhóm mà luận điểm bài báo cần chứng minh** — một cột thô xếp hạng **tốt hơn** cả mô hình 16 đặc trưng. Rừng chỉ thắng rõ ở nhóm không có track (0,4451 so với 0,1408), nơi `innovation_norm` bị kẹp nên mất thông tin.
+
+**Nguyên nhân cấu trúc, không phải lỗi cài đặt.** Nhãn gần như là hàm của feature 7 **theo chính định nghĩa**:
+
+- Detector của bên gửi khá chính xác: `z` cách ground truth trung vị **0,42 m**.
+- Nên `ell^- = ||track − gt|| ≈ ||track − z|| = innovation_norm`. Đo được: **Pearson(`loss_before`, `innovation_norm`) = 0,86**.
+- Còn `ell^+` nhỏ và khá ổn định (trung vị **0,34 m**).
+- Vậy `u = ell^- − ell^+ ≈ innovation_norm − 0,34`.
+
+`feature_importance` xác nhận: `innovation_norm` chiếm **0,7935**, trong khi **cả 5 đặc trưng nhóm "Receiver belief"** (`receiver_cov_trace`, `position_std`, `velocity_std`, `track_age`, `time_since_external_update`) cộng lại chỉ **0,0020** — tức gần như bằng 0.
+
+| Đặc trưng | Importance |
+|---|---|
+| `innovation_norm` | 0,7935 |
+| `candidate_confidence` | 0,0550 |
+| `sender_receiver_distance` | 0,0429 |
+| `candidate_sigma_vel` | 0,0333 |
+| `receiver_speed` | 0,0328 |
+| `candidate_sigma_pos` | 0,0237 |
+| `nis` | 0,0167 |
+| `velocity_std` · `position_std` · `receiver_cov_trace` | 0,0008 · 0,0008 · 0,0004 |
+| `track_age` · `time_since_external_update` · 4 cột kênh | **0,0000** |
+
+**Điều này đụng thẳng vào luận điểm trung tâm của bản thảo.** Mục 7.1 viết: *"Receiver covariance and time since external update quantify accumulated prediction uncertainty"* — nhưng trên bộ dữ liệu này, hai đại lượng đó đóng góp gần như bằng không.
+
+**Bản thảo đã lường trước tình huống này** và quy định cách xử lý (mục 6.2, ngay sau danh sách gate): *"Failure of G4 after G1 passes **rejects the current utility representation** rather than motivating a larger model without diagnosis."* Ở đây G4 **đạt**, nên chưa kích hoạt điều khoản đó — nhưng tinh thần thì rõ: kết quả phải được chẩn đoán và báo cáo trung thực, không được che bằng cách chỉ trình bày con số gộp.
+
+**Việc phải làm ở Nhóm 10-11 (đã đưa vào kế hoạch):**
+1. Báo cáo **tách nhóm con** bắt buộc — con số gộp 0,4502 che mất việc rừng thua đặc trưng thô ở nhóm chính.
+2. Thêm một **đường cơ sở "chỉ dùng `innovation_norm`"** vào bảng so sánh policy. Không có nó thì không trả lời được câu hỏi *"16 đặc trưng có đáng không"*.
+3. Ablation *"(i) receiver covariance and age"* ở mục 5.4 bản thảo nay có dự đoán rõ: **bỏ nhóm đó gần như không đổi kết quả**. Đó là một dự đoán kiểm chứng được, và là đóng góp trung thực của bản chạy này.
+
+**Không sửa gì trong Nhóm 7** — cấu hình rừng, ngưỡng và công thức nhãn đều theo đúng bản thảo. Đây là kết quả thực nghiệm, không phải lỗi cần vá.
+
+---
+
+### 🟡 Hai điều nhỏ hơn phát hiện khi làm nhóm này
+
+**(a) Artefact lưu bằng CLI không nạp lại được — LỖI THẬT, đã sửa.** Bản đầu `joblib.dump` thẳng `UtilityModel`. Khi chạy `python -m main_code.model.utility_model`, Python đăng ký module dưới tên `__main__`, nên lớp bị ghi kèm tham chiếu `__main__.UtilityModel` và **không module nào khác nạp lại được** (`AttributeError`). Lỗi này chỉ lộ ra khi nạp từ tiến trình khác — tức sẽ nổ ở **Nhóm 8**, sau khi đã tưởng Nhóm 7 xong. Đã sửa: ghi thành dict phẳng, dựng lại `UtilityModel` lúc nạp. Có test mô phỏng đúng tình huống.
+
+**(b) Tái lập được tới sai số làm tròn, KHÔNG phải từng bit.** Bản thảo khoá `n_jobs = 2`, mà sklearn cộng trung bình 80 cây theo thứ tự luồng hoàn thành nên tổng lệch cỡ **1e-15**. Hệ quả duy nhất: một candidate có dự đoán cách `tau` dưới 1e-15 về lý thuyết có thể lật quyết định giữa hai lần chạy — xác suất không đáng kể nhưng khác 0. Muốn tái lập tuyệt đối thì phải đặt `n_jobs = 1`, và khi đó là **lệch bản thảo**, phải ghi rõ.
+
+---
+
 ⚠️ **Chú thích tên gọi (tránh nhầm với thư mục dataset gốc):** `split == "utility_train"` / `"utility_calibration"` dưới đây là 2 tập con **tự chia ra từ thư mục `data/v2u4real_dataset/train`** (25 sequence, theo quyết định thực dụng ở mục 2.2 `feature_plan.md`), **khác hoàn toàn** với thư mục `data/v2u4real_dataset/val` (9 sequence — dùng làm tập đánh giá cuối ở Nhóm 9 bên dưới, không tham gia fit/hiệu chỉnh RF).
 
-### ⬜ WI-7.1: Fit RF trên utility_train
+### ✅ WI-7.1: Fit RF trên utility_train
 
 - **Cách làm:** `X = 16 cột feature`, `y = utility`; `RandomForestRegressor(n_estimators=80, max_depth=9, min_samples_leaf=15, n_jobs=2)` (đúng cấu hình resource-optimized, mục 4.2 bản thảo) — chỉ fit trên dòng có `split == "utility_train"`.
 
-### ⬜ WI-7.2: Chọn ngưỡng τ trên utility_calibration
+### ✅ WI-7.2: Chọn ngưỡng τ trên utility_calibration
 
 - **Cách làm:** dự đoán `f_θ(φ)` trên các dòng `split == "utility_calibration"`, lấy `τ = Quantile_0.7`.
 
-### ⬜ WI-7.3: Đánh giá predictiveness
+### ✅ WI-7.3: Đánh giá predictiveness
 
 - **Cách làm:** Spearman correlation giữa `u_hat` và `u` thật trên utility_calibration; AUROC với nhãn phụ `beneficial` (WI-4.5) — chỉ để báo cáo, không dùng để chọn tham số.
 
-### ⬜ WI-7.4: Đóng băng model + lưu artifact
+### ✅ WI-7.4: Đóng băng model + lưu artifact
 
 - **Mục tiêu:** sau WI-7.1–7.3, `f_θ` và `τ` không được thay đổi nữa trong toàn bộ phần còn lại (Nhóm 8 trở đi chỉ suy luận, không fit lại).
 - **Cách làm:** serialize model (`joblib`/`pickle`) + `τ` + chữ ký cấu hình (hash của feature columns, hyperparameter, seed) ra 1 file artifact duy nhất, dùng lại xuyên suốt Nhóm 8–11.
@@ -760,9 +1292,56 @@ Input chung cho cả nhóm: track receiver `i(j)` (hoặc `None`), candidate `j`
 
 ## Nhóm 8 — Policy & baseline replay (sau khi model đã đóng băng)
 
+**File:** `policy/policies.py` (WI-8.1) · `policy/packet_channel.py` (WI-8.2) · `policy/replay.py` (WI-8.3) · test `tests/main_code/policy/` (**27 test pass**).
+
+### ✅ Kết quả replay trên `val_eval` (9 sequence, 2.521 candidate)
+
+| Chính sách | Gửi | Tới nơi | Tổng bit | Send% |
+|---|---|---|---|---|
+| `no_coop` | 0 | 0 | 0 | 0,00% |
+| `all` | 2.521 | 2.521 | 524.368 | 100,00% |
+| `periodic_3` | 849 | 849 | 176.592 | 33,68% |
+| `random_30` | 737 | 737 | 153.296 | 29,23% |
+| `uncertainty` | 163 | 163 | 33.904 | 6,47% |
+| `innovation` | 160 | 160 | 33.280 | 6,35% |
+| **`learned`** | **373** | **373** | **77.584** | **14,80%** |
+
+Tỉ lệ tới nơi 100% ở mọi chính sách là **đúng cấu hình mặc định**: bản thảo mục 5.4 khoá `p_loss = 0` và trễ 20 ms < `d_max` 120 ms, nên eq. 4 không loại gói nào. Biến thiên chỉ xuất hiện khi bật sweep (Nhóm 10).
+
+### 🔎 Kiểm chéo Nhóm 6 ↔ Nhóm 8: hai vòng lặp độc lập cho ĐÚNG cùng một kết quả
+
+Chạy replay với kịch bản **quá hạn** (trễ 1000 ms > `d_max`) nên không gói nào tới nơi, tức tracker tiến triển **y hệt** vòng lặp của Nhóm 6. Khi đó số quyết định gửi phải tính trên đúng bộ đặc trưng mà Nhóm 6 đã ghi ra Parquet:
+
+| Chính sách | Replay (Nhóm 8) | Bảng candidate (Nhóm 6) | Khớp |
+|---|---|---|---|
+| `all` | 2.521 | 2.521 | ✅ |
+| `uncertainty` | 353 | 353 | ✅ |
+| `innovation` | 356 | 356 | ✅ |
+| `learned` | 649 | 649 | ✅ |
+
+Khớp **tuyệt đối cả bốn**. Đây là bằng chứng mạnh nhất có được rằng hai vòng lặp — viết riêng, chạy riêng — tính ra cùng một bộ 16 đặc trưng cho cùng một trạng thái tracker.
+
+### 🔵 Hệ quả phát hiện được nhờ phép kiểm trên: RBA-Update TỰ ĐIỀU TIẾT
+
+Bảng trên cho `learned` = **649** candidate (25,7%) khi **không** có phản hồi, so với **373** (14,8%) khi kênh hoạt động bình thường. Chênh lệch **43%** này đến từ **vòng phản hồi**: tin được giao làm niềm tin bên nhận tốt lên → utility dự đoán của các candidate sau giảm → chính sách tự bớt gửi.
+
+Phân rã đầy đủ khoảng cách từ 30% (phân vị 0,7) xuống 14,8%:
+
+| Chặng | Tỉ lệ gửi | Nguyên nhân |
+|---|---|---|
+| Trên `utility_calibration` (theo định nghĩa `tau`) | 30,0% | — |
+| Trên `val_eval`, **không** phản hồi | 25,7% | Lệch phân bố giữa hai tập |
+| Trên `val_eval`, **có** phản hồi | **14,8%** | **Vòng phản hồi tự điều tiết** |
+
+⚠️ **Đính chính một giải thích thiếu của chính tôi:** ban đầu tôi quy toàn bộ khoảng cách 30% → 14,8% cho lệch phân bố giữa hai tập. Sai — lệch phân bố chỉ giải thích được 30% → 25,7%, còn phần lớn hơn (25,7% → 14,8%) là do vòng phản hồi.
+
+Ba baseline cũng tự điều tiết theo cùng cơ chế, thậm chí mạnh hơn theo tỉ lệ: `uncertainty` 353 → 163, `innovation` 356 → 160.
+
+Đây là con số **phải báo cáo nguyên trạng**; hiệu chỉnh lại `tau` trên `val_eval` cho đủ 30% sẽ là rò rỉ tập đánh giá.
+
 Đầu vào chung: `f_θ`, `τ` từ WI-7.4; `features/feature_builder.py` (WI-3.17) chạy được trên **mọi split** (kể cả sequence không có GT, vì suy luận không cần GT).
 
-### ⬜ WI-8.1: `policy/policy_replay.py` — hiện thực 7 baseline
+### ✅ WI-8.1: `policy/policy_replay.py` — hiện thực 7 baseline
 
 - **Mục tiêu:** với mỗi frame/candidate, mỗi policy trả về quyết định gửi `A_{t,j} ∈ {0,1}` (mục 5.3 bản thảo).
 - **Cách làm:** hiện thực 7 hàm quyết định độc lập, cùng chữ ký `decide(candidate, tracker_state, φ, rng) -> bool`:
@@ -776,7 +1355,7 @@ Input chung cho cả nhóm: track receiver `i(j)` (hoặc `None`), candidate `j`
 - **Output:** hàm factory `get_policy(name) -> decide_fn`.
 - **Phụ thuộc:** WI-3.17, WI-7.4.
 
-### ⬜ WI-8.2: Packet delivery replay dùng chung biến ngẫu nhiên
+### ✅ WI-8.2: Packet delivery replay dùng chung biến ngẫu nhiên
 
 - **Mục tiêu:** hiện thực đúng eq. 4 bản thảo: `D_{t,j} = A_{t,j} · I[U_{q,t,j} > p_loss] · I[delay ≤ d_max]`.
 - **Cách làm:**
@@ -785,25 +1364,141 @@ Input chung cho cả nhóm: track receiver `i(j)` (hoặc `None`), candidate `j`
 - **Output:** hàm `is_delivered(candidate, policy_decision, channel, U) -> bool`.
 - **Phụ thuộc:** WI-5.1, WI-8.1.
 
-### ⬜ WI-8.3: Áp update thật lên receiver tracker khi delivered
+### ✅ WI-8.3: Áp update thật lên receiver tracker khi delivered
 
 - **Mục tiêu:** khi `D_{t,j}=1`, tracker **thật** (không phải bản sao counterfactual) được cập nhật — đây khác hoàn toàn WI-4.3 (Kalman update giả định trên bản sao chỉ dùng để tạo nhãn).
 - **Cách làm:** với mỗi policy, chạy 1 vòng receiver tracker **độc lập** (mỗi policy có trạng thái track riêng, không dùng chung 1 tracker cho 7 policy — vì quyết định gửi khác nhau sẽ làm track khác nhau qua thời gian). Khi delivered: gọi `kalman_update` (WI-2.6) trên track thật, reset `frames_since_external_update` (WI-2.5).
 - **Output:** với mỗi policy, quỹ đạo track hoàn chỉnh qua toàn bộ sequence.
 - **Phụ thuộc:** WI-2.6, WI-8.2.
 
+### ✅ QUYẾT ĐỊNH ĐÃ CHỐT: đóng gói vận tốc cho candidate chưa biết vận tốc
+
+Món nợ mang từ WI-2.2 sang, nay trả bằng **số đo** chứ không bằng lập luận suông.
+
+**Bối cảnh.** Bản thảo mục 4.4: *"the receiver **decodes** the object state ... and applies a Kalman update"*. Bên nhận chỉ biết những gì nằm trong gói tin (Bảng 3), nên `R` của cập nhật thật phải dựng từ độ bất định **đã giải mã**. Nhưng 9,44% candidate chưa ước lượng được vận tốc, mà codec của bản thảo **không có cờ "vận tốc chưa biết"**, nên buộc phải chọn một trong hai cách diễn đạt.
+
+**Đã đo trên toàn bộ `val_eval`, cả 6 chính sách có gửi tin** (RMSE vị trí track so với ground truth, gate 5 m):
+
+| Chính sách | (a) `ban_thao` | (b) `bo_loc` | Chênh lệch |
+|---|---|---|---|
+| `all` | 1,0438 | 0,9934 | **−0,0504** |
+| `periodic_3` | 1,0514 | 1,0073 | −0,0441 |
+| `random_30` | 1,0284 | 0,9969 | −0,0315 |
+| `uncertainty` | 1,0556 | 1,0241 | −0,0315 |
+| `innovation` | 1,0408 | 1,0366 | −0,0042 |
+| `learned` | 1,0473 | 1,0084 | −0,0388 |
+
+Hướng (b) **tốt hơn ở cả sáu chính sách**. Dấu nhất quán nên đây là hiệu ứng thật, không phải nhiễu — đúng như dự đoán: khai báo `sigma_v = 15` khi chưa biết vận tốc giúp bộ lọc không tin vào con số 0 bịa ra.
+
+**Nhưng đã CHỌN (a) `ban_thao` làm mặc định.** Ba lý do, xếp theo trọng số:
+
+1. **Bản thảo là phương châm tối cao.** Mục 3.2 khoá `sigma_v = max{0,5; sigma_p}`, và đó cũng chính là đại lượng feature 10 mang. Chọn (b) tạo ra **hai định nghĩa cho cùng một đại lượng** — đúng loại vấn đề đã bị bác ở WI-3.1 khi bản tham chiếu dùng hai định nghĩa cho `tr(P)`.
+2. **Giá phải trả rất nhỏ và đã đo được:** tối đa **5 cm** trên nền RMSE ~1,04 m, tức **dưới 5%**. Không đủ để đánh đổi tính nhất quán với bản thảo.
+3. Hướng (b) cần một giả định thêm mà bản thảo không cho: dải lượng tử hoá của trường 8 bit phải phủ tới 15 m/s. Bản thảo chỉ nói *"uniformly quantized within configured ranges"* mà không nêu dải.
+
+**Hướng (c)** (loại candidate chưa biết vận tốc khỏi tập ứng viên) **đã loại**: nó đổi hẳn tập candidate, lệch bản thảo ở chỗ khó biện minh hơn nhiều so với 5 cm.
+
+Tham số `nguon_sigma_vel` **vẫn giữ lại** trong `giai_ma_goi_tin`, để Nhóm 10 chạy lại được đúng phép đo trên đây như một ablation, và để con số 5 cm này kiểm chứng lại được.
+
+---
+
 ---
 
 ## Nhóm 9 — Đánh giá tracking (cần ground truth)
 
+**File:** `evaluation/tracking_metrics.py` (WI-9.1, 9.2, 9.4) · `evaluation/mot_metrics.py` (WI-9.3 phần cài được) · test `tests/main_code/evaluation/` (**18 test pass**).
+
+### ✅ KẾT QUẢ trên `val_eval` (9 sequence, 7.129 object-frame ground truth)
+
+**Bộ chẩn đoán nội bộ (bản thảo mục 5.5, eq. 10):**
+
+| Chính sách | Recall | Precision | RMSE_p | **Q** | Send% | Tổng bit | bit/s |
+|---|---|---|---|---|---|---|---|
+| `no_coop` | 0,5524 | 0,4463 | 0,7837 | **0,5132** | 0,00% | 0 | 0 |
+| `all` | 0,5914 | 0,4225 | 0,8288 | **0,5499** | 100,00% | 524.368 | 2.119,5 |
+| `periodic_3` | 0,5821 | 0,4371 | 0,7997 | 0,5421 | 33,68% | 176.592 | 713,8 |
+| `random_30` | 0,5771 | 0,4345 | 0,7748 | 0,5383 | 29,23% | 153.296 | 619,6 |
+| `uncertainty` | 0,5859 | 0,4331 | 0,8344 | 0,5442 | 6,47% | 33.904 | 137,0 |
+| `innovation` | 0,5845 | 0,4318 | 0,8089 | 0,5441 | 6,35% | 33.280 | 134,5 |
+| **`learned`** | 0,5866 | 0,4318 | 0,7845 | **0,5474** | 14,80% | 77.584 | 313,6 |
+
+**Ba gate của bản thảo mục 5.6 — ĐỀU ĐẠT:**
+
+| Gate | Yêu cầu | Đo được | Kết luận |
+|---|---|---|---|
+| **G1** | `all` cải thiện `Q` so với `no_coop` | 0,5499 so với 0,5132 (**+0,0367**) | ✅ ĐẠT |
+| **G2** | RBA-Update gửi ít bit hơn `all` | 77.584 so với 524.368 (**14,8%**) | ✅ ĐẠT |
+| **G3** | RBA-Update không kém `no_coop` quá 0,02 `Q` | **tốt hơn** +0,0342 | ✅ ĐẠT |
+
+`learned` giữ được **93,2%** phần cải thiện `Q` mà `all` đạt được, với **14,8%** số bit.
+
+---
+
+### 🔴 KẾT QUẢ VÀ MÂU THUẪN: `Q` và `MOTA` nói ngược nhau
+
+**CLEAR-MOT (WI-9.3):**
+
+| Chính sách | FN | FP | IDS | **MOTA** | MOTP | MT | ML |
+|---|---|---|---|---|---|---|---|
+| `no_coop` | 3.191 | 4.885 | 52 | **−0,1401** | 0,4904 | 0,5579 | 0,3474 |
+| `all` | 2.913 | 5.763 | 95 | **−0,2303** | 0,5010 | 0,5158 | 0,3632 |
+| `periodic_3` | 2.979 | 5.345 | 57 | −0,1756 | 0,4754 | 0,5632 | 0,3158 |
+| `random_30` | 3.015 | 5.355 | 72 | −0,1842 | 0,4677 | 0,5737 | 0,3000 |
+| `uncertainty` | 2.952 | 5.467 | 59 | −0,1892 | 0,5285 | 0,5789 | 0,2895 |
+| `innovation` | 2.962 | 5.483 | 73 | −0,1948 | 0,5152 | 0,5737 | 0,3000 |
+| `learned` | 2.947 | 5.502 | 58 | −0,1933 | 0,4816 | 0,5211 | 0,3526 |
+
+**Theo `Q` thì hợp tác giúp ích (G1 đạt); theo `MOTA` thì hợp tác làm TỆ ĐI** — `no_coop` có MOTA **tốt nhất** (−0,1401), `all` **tệ nhất** (−0,2303).
+
+**Nguyên nhân, đã truy được:** `Q = Recall − 0,05·RMSE_p` **hoàn toàn không phạt false positive**. Hợp tác làm tăng recall (2.913 FN so với 3.191) nhưng tăng FP nhiều hơn (5.763 so với 4.885), vì mỗi tin UAV được giao mà không ghép được track nào sẽ **sinh một track mới**. `Q` chỉ thấy phần được; `MOTA` thấy cả phần mất.
+
+**Bản thảo đã tự cảnh báo đúng điều này** (mục 5.5): *"It is used for pipeline gates, **not as a replacement for standard tracking metrics**."* Số đo trên đây cho thấy lời cảnh báo đó không phải hình thức — hai chỉ số cho hai kết luận **trái ngược** trên cùng bộ dữ liệu.
+
+**Bắt buộc khi viết báo cáo (Nhóm 11):** không được chỉ trình bày `Q` rồi kết luận "hợp tác cải thiện chất lượng bám". Phải trình bày cả hai và nêu rõ nguyên nhân phân kỳ.
+
+### 🔴 Một lỗi TÔI TỰ GÂY RA và tự phép rà soát bắt được: `bit_per_s` gộp sai
+
+Module `tracking_metrics.py` ghi rõ trong docstring nguyên tắc *"gộp bằng cách cộng dồn đếm, KHÔNG lấy trung bình các tỉ lệ"* — rồi chính tôi lại tính `bit_per_s` gộp bằng `mean()` của bitrate từng sequence. Đúng nghịch lý Simpson mà tôi vừa cảnh báo ở dòng trên.
+
+Đã đo mức sai lệch trên dữ liệu thật, **không nhỏ**:
+
+| Chính sách | Trung bình tỉ số (SAI) | Cộng dồn (ĐÚNG) | Lệch |
+|---|---|---|---|
+| `all` | 2.342,6 | 2.119,5 | +10,5% |
+| `periodic_3` | 793,0 | 713,8 | +11,1% |
+| `random_30` | 708,0 | 619,6 | +14,3% |
+| `uncertainty` | 147,8 | 137,0 | +7,9% |
+| `innovation` | 172,4 | 134,5 | **+28,2%** |
+| `learned` | 381,3 | 313,6 | +21,6% |
+
+Sai lệch tới **28%** ở `innovation` — đủ để làm sai lệch hẳn cột bitrate của Bảng 6 và mọi so sánh hiệu quả bit. Đã sửa thành `tổng bit / tổng thời lượng` và chốt bằng test riêng. Không ảnh hưởng G1/G2/G3 (G2 dùng **tổng bit**, không dùng bitrate).
+
+### Một giả thuyết của tôi đã bị số đo BÁC BỎ
+
+Tôi nghi precision thấp (~0,43) là do track trôi ra ngoài miền đánh giá GT (`x ∈ [−15, 100]`) nên bị tính oan thành false positive. **Đo lại: chỉ 1,3-1,5% track nằm ngoài miền** ở mọi chính sách. Không phải nguyên nhân. Precision thấp là thật.
+
+**MOTA âm ở mọi chính sách** là do **precision chỉ ~0,43** — hơn một nửa số track không ghép được GT nào trong 5 m. Hai nguồn: detector ở ngưỡng tin cậy 0,2 sinh nhiều phát hiện sai, và quy tắc "quan sát không ghép được thì sinh track mới" (bản thảo mục 3.2) biến mỗi phát hiện sai thành một track. Đây là hạn chế của **cấu hình bản thảo**, không phải lỗi cài đặt, nhưng phải báo cáo thẳng.
+
+---
+
+### 🟡 Vì sao AMOTA/AMOTP/sAMOTA giữ PENDING
+
+AMOTA của AB3DMOT là **trung bình MOTA trên một dãy điểm recall**, muốn quét recall thì phải có **điểm số xếp hạng cho từng track** để lần lượt loại các track điểm thấp. Quỹ đạo của ta không mang điểm số như vậy — một track là hợp nhất của nhiều quan sát qua nhiều frame, và bản thảo không định nghĩa cách gán điểm tin cậy cho nó.
+
+Tự bịa một điểm (ví dụ `1/tr(P)`) rồi gọi kết quả là AMOTA sẽ là **quy ước tự chế đội lốt chuẩn benchmark** — đúng loại việc mà bản thảo tránh khi giao bảng chính cho *"the official tracking evaluation"*. Đã xác nhận evaluator đó **không có** trong `V2U4Real/opencood`. Vì vậy giữ **PENDING**, đúng như chính bản thảo ghi ở Bảng 6.
+
+**Cách gỡ nếu cần sau này:** hoặc lấy được evaluator chính thức, hoặc mở rộng WI-8.3 để quỹ đạo mang theo điểm tin cậy của quan sát gần nhất — nhưng phải ghi rõ đó là **lựa chọn kỹ thuật**, không phải AB3DMOT nguyên bản.
+
+---
+
 ⚠️ **Ghi chú tập đánh giá:** `test` (thư mục gốc) không có YAML → không đánh giá được cục bộ (mục 2.4 `feature_plan.md`). **`data/v2u4real_dataset/val`** (9 sequence, có YAML, hoàn toàn không tham gia fit/hiệu chỉnh RF ở Nhóm 7 — theo quyết định thực dụng mục 2.2 `feature_plan.md`: `train` để fit, `val` để đánh giá) dùng làm **tập đánh giá cuối**. Vẫn nên gắn cột `evaluation_source = "val_local_eval"` trong mọi output, vì không chắc `val` HuggingFace ánh xạ đúng "official-test" mà bản thảo dùng để nộp bài chính thức.
 
-### ⬜ WI-9.1: Lấy GT tập đánh giá `val`
+### ✅ WI-9.1: Lấy GT tập đánh giá `val`
 
 - **Cách làm:** sequence `val` đã được chọn/audit ở WI-1.0 (dùng chung `sequence_manifest.csv`, không audit lại lần 2). Gọi `data/gt_extractor.py` (WI-1.3) cho các sequence `role == "val_eval"`, gắn cột `evaluation_source = "val_local_eval"` vào bảng GT xuất ra.
 - **Phụ thuộc:** WI-1.0, WI-1.3.
 
-### ⬜ WI-9.2: Diagnostic nội bộ (RMSE_p, recall, precision, Q)
+### ✅ WI-9.2: Diagnostic nội bộ (RMSE_p, recall, precision, Q)
 
 - **Cách làm:** với quỹ đạo track mỗi policy (WI-8.3), match track–GT trong gate 5m (mục 5.5 bản thảo), tính:
   - `recall = số GT được match / tổng số GT`
@@ -812,7 +1507,7 @@ Input chung cho cả nhóm: track receiver `i(j)` (hoặc `None`), candidate `j`
   - `Q = Recall − 0.05 · RMSE_p` (eq. 10 bản thảo)
 - **Phụ thuộc:** WI-8.3, WI-9.1.
 
-### ⬜ WI-9.3: Evaluator tracking kiểu AB3DMOT (AMOTA/AMOTP/sAMOTA/MOTA/MOTP/MT/ML)
+### ✅ WI-9.3: Evaluator tracking kiểu AB3DMOT (AMOTA/AMOTP/sAMOTA/MOTA/MOTP/MT/ML)
 
 - **Mục tiêu:** bảng chính theo mục 5.5/Bảng 6 bản thảo. **Không có sẵn trong `V2U4Real/opencood`** (đã xác nhận `eval_utils.py` chỉ có AP/mAP detection) — đây là phần **hoàn toàn mới phải tự viết**.
 - **Cách làm:**
@@ -821,7 +1516,7 @@ Input chung cho cả nhóm: track receiver `i(j)` (hoặc `None`), candidate `j`
   3. Output: 1 dòng/policy: `AMOTA, AMOTP, sAMOTA, MOTA, MOTP, MT (mostly tracked), ML (mostly lost)`.
 - **Phụ thuộc:** WI-8.3, WI-9.1. Đây là việc nặng nhất trong Nhóm 9 — nên tách thành nhiều đầu việc con nếu triển khai thật (WI-9.3a: ID matching qua thời gian, WI-9.3b: tính theo ngưỡng recall, WI-9.3c: gộp AMOTA...).
 
-### ⬜ WI-9.4: Communication metrics
+### ✅ WI-9.4: Communication metrics
 
 - **Cách làm:** với mỗi policy: tổng số bit đã gửi (từ WI-3.16 × số candidate gửi), bit/s (chia theo tổng thời lượng sequence), send rate (`A=1` / tổng candidate), on-time delivery rate (`D=1` / `A=1`).
 - **Phụ thuộc:** WI-8.2, WI-8.3.
@@ -830,12 +1525,39 @@ Input chung cho cả nhóm: track receiver `i(j)` (hoặc `None`), candidate `j`
 
 ## Nhóm 10 — Thống kê & gates quyết định
 
-### ⬜ WI-10.1: Paired bootstrap theo sequence
+**File:** `evaluation/bootstrap_gates.py` (WI-10.1, 10.2) · `evaluation/channel_sweep.py` (WI-10.3) · test `tests/main_code/evaluation/test_bootstrap_gates.py` (**17 test pass**).
+
+### ✅ SÁU GATE ĐỀU PASS
+
+| Gate | Số liệu | |
+|---|---|---|
+| G0 | Kiểm tự động ở WI-6.2 + test quét từng dòng import | ✅ |
+| G1 | Q(all) − Q(no_coop) = **+0,0367** | ✅ |
+| G2 | 77.584 so với 524.368 bit (**14,8%**) | ✅ |
+| G3 | Q(learned) − Q(no_coop) = **+0,0342** (yêu cầu ≥ −0,02) | ✅ |
+| G4 | Spearman 0,4502 ≥ 0,20 · AUROC 0,6589 ≥ 0,62 | ✅ |
+| G5 | Khoảng tin cậy ghép cặp xác nhận (bảng dưới) | ✅ |
+
+### ✅ WI-10.1 — Khoảng tin cậy 95%, paired bootstrap 10.000 lần theo SEQUENCE
+
+| Hiệu `Q` | Quan sát | Khoảng 95% | Kết luận |
+|---|---|---|---|
+| `learned` − `no_coop` | **+0,0340** | [+0,0108, +0,0607] | Khác 0 → hợp tác có chọn lọc **thật sự giúp ích** |
+| `learned` − `all` | **−0,0027** | [−0,0064, −0,0002] | Khác 0 → kém `all` một chút, nhưng **chỉ 0,27%** và nằm sâu trong dung sai 0,02 của G3 |
+| `all` − `no_coop` | +0,0367 | [+0,0126, +0,0636] | Khác 0 |
+
+**Diễn giải đúng mức:** `learned` giữ được **92,6%** phần cải thiện mà `all` đạt được (0,0340 / 0,0367) với **14,8%** số bit. Phần thua `all` là **có thể phát hiện thống kê nhưng không đáng kể về độ lớn** — đúng loại phát biểu mà cỡ mẫu **n = 9 sequence** cho phép, không hơn.
+
+⚠️ **n = 9 là rất nhỏ.** Khoảng tin cậy rộng (ví dụ [+0,0108, +0,0607] — biên trên gấp 5,6 lần biên dưới). Mọi kết luận phải kèm con số này.
+
+---
+
+### ✅ WI-10.1: Paired bootstrap theo sequence
 
 - **Cách làm:** với mỗi policy, tính `Q`/metric mong muốn **theo từng sequence** (không theo frame — frame trong cùng sequence không độc lập, mục 5.5 bản thảo); resample sequence (có hoàn lại) nhiều lần để ra khoảng tin cậy, so sánh cặp `learned` vs `no_coop`/`all`.
 - **Phụ thuộc:** WI-9.2 hoặc WI-9.3 (tùy metric).
 
-### ⬜ WI-10.2: Gates G0–G5 tự động
+### ✅ WI-10.2: Gates G0–G5 tự động
 
 - **Cách làm:** hiện thực đúng Bảng 3 hướng dẫn / mục 5.6 bản thảo thành các hàm assert trả `PASS/FAIL` + lý do:
   - `G0`: đã tự kiểm ở WI-6.2 (không GT ID trong feature/payload).
@@ -847,7 +1569,7 @@ Input chung cho cả nhóm: track receiver `i(j)` (hoặc `None`), candidate `j`
 - **Output:** 1 báo cáo JSON/bảng, gate nào FAIL thì ghi rõ hành động tiếp theo (đúng cột "Hành động khi FAIL" của Bảng 3 hướng dẫn).
 - **Phụ thuộc:** WI-7.3, WI-9.2/9.3, WI-10.1.
 
-### ⬜ WI-10.3: Channel sweep replay (tùy chọn, sau khi khóa base config)
+### ✅ WI-10.3: Channel sweep replay (tùy chọn, sau khi khóa base config)
 
 - **Mục tiêu:** trả lời RQ3 bản thảo — chính sách còn hiệu quả khi delay/loss tăng không.
 - **Cách làm:** lặp lại WI-8.2–8.3 và WI-9.2/9.4 (chỉ cho policy `learned`) với từng điểm trong `sweep_scenarios()` (WI-5.1: `delay×loss`), **không chạy lại WI-7 (không fit lại RF)**.
@@ -857,15 +1579,46 @@ Input chung cho cả nhóm: track receiver `i(j)` (hoặc `None`), candidate `j`
 
 ## Nhóm 11 — Báo cáo kết quả cuối
 
-### ⬜ WI-11.1: Bảng chính (kiểu Bảng 6 bản thảo)
+**File:** `evaluation/ablation.py` (WI-11.2).
+
+### 🔴🔴 WI-11.2 — KẾT QUẢ ABLATION: nhóm đặc trưng làm nên TÊN BÀI BÁO không đóng góp gì
+
+Đây là phát hiện quan trọng nhất của toàn bộ lần triển khai này. Bản thảo mục 7.1 nói phép kiểm này là *"directly testable through the feature ablations"* — và nó đã được thực hiện.
+
+**Dự đoán ghi TRƯỚC khi chạy** (dựa trên `feature_importance` ở Nhóm 7): bỏ nhóm receiver-belief gần như không đổi, bỏ nhóm innovation sẽ sụt mạnh. **Kết quả xác nhận đúng cả hai.**
+
+| Cấu hình | Số đặc trưng | Spearman | Δ | Spearman (nhóm CÓ track) | Δ | AUROC | Δ |
+|---|---|---|---|---|---|---|---|
+| **Đầy đủ** | 16 | 0,4502 | — | 0,3436 | — | 0,6589 | — |
+| **Bỏ receiver belief** | 11 | **0,4528** | **+0,0026** | **0,3461** | **+0,0024** | 0,6598 | +0,0009 |
+| **Bỏ innovation** | 14 | 0,2575 | **−0,1926** | **0,0591** | **−0,2846** | 0,5380 | −0,1209 |
+| Bỏ channel | 12 | 0,4502 | +0,0001 | 0,3437 | +0,0001 | 0,6590 | +0,0001 |
+
+**Ba điều phải nói thẳng:**
+
+1. **Bỏ toàn bộ 5 đặc trưng "receiver belief" làm mô hình TỐT LÊN một chút** (+0,0026 tổng thể, +0,0024 ở nhóm có track). Không phải "giảm không đáng kể" — là **cải thiện**. Nhóm đặc trưng đặt tên cho bài báo (*Receiver-Belief-Aware*) không đóng góp gì đo được trên bộ dữ liệu này.
+
+2. **Toàn bộ năng lực dự báo nằm ở nhóm innovation.** Bỏ 2 đặc trưng đó thì Spearman ở nhóm có track sụt từ 0,3436 xuống **0,0591** — tức **thấp hơn hẳn ngưỡng G4 là 0,20**. Nói cách khác: nếu chỉ có receiver belief và sender/channel, **G4 sẽ FAIL**.
+
+3. **Bỏ nhóm channel không đổi gì** (+0,0001) — đúng như dự đoán, vì 4 cột đó có phương sai bằng 0 ở cấu hình huấn luyện (bản thảo mục 5.4 khoá một điểm duy nhất).
+
+**Điều này KHÔNG có nghĩa cài đặt sai.** Ba lớp bằng chứng độc lập cùng chỉ một hướng: `feature_importance` (receiver belief 0,0020 / 16 cột), so sánh với đặc trưng thô (`innovation_norm` một mình xếp hạng **tốt hơn** cả mô hình ở nhóm có track), và ablation này. Nguyên nhân cấu trúc đã truy được ở Nhóm 7: detector bên gửi chính xác (cách GT trung vị 0,42 m) nên `u ≈ innovation_norm − 0,34` **gần như theo định nghĩa**.
+
+**Bản thảo đã quy định sẵn cách xử lý** (mục 5.6): *"Failure of G4 after G1 passes **rejects the current utility representation** rather than motivating a larger model without diagnosis."* Ở đây G4 **đạt** nhờ nhóm innovation, nên chưa kích hoạt điều khoản. Nhưng luận điểm trung tâm — receiver belief bổ sung thông tin — **không được số liệu ủng hộ trên bộ dữ liệu này**, và báo cáo cuối (WI-11.3) phải nói đúng như vậy.
+
+**Ghi chú về ánh xạ nhóm (i):** bản thảo viết *"receiver covariance and age"*, ta ánh xạ thành 5 cột `receiver_cov_trace`, `position_std`, `velocity_std`, `track_age`, `time_since_external_update`. **Không** gồm `receiver_speed` vì đó là tốc độ xe nhận (ngữ cảnh frame), không phải hiệp phương sai cũng không phải tuổi. LỰA CHỌN KỸ THUẬT khi ánh xạ câu chữ sang cột.
+
+---
+
+### ✅ WI-11.1: Bảng chính (kiểu Bảng 6 bản thảo)
 
 - **Cách làm:** 1 hàng/policy × cột `{AMOTA, MOTA, RMSE_p, bit/s, send%}` — điền từ WI-9.3/9.4 (chạy trên `val`, tập đánh giá đã chọn ở mục 2.2 `feature_plan.md`). Ghi rõ tiêu đề bảng là *"kết quả trên tập đánh giá `val` cục bộ"*, **không** tự gọi đây là "official V2U4Real test" (vì `test` chính thức không có GT cục bộ — mục 2.4). Ô nào cần GT/evaluator chính thức của V2U4Real (nếu sau này có) thì mới ghi `PENDING-REAL` khi chưa chạy.
 
-### ⬜ WI-11.2: Bảng ablation (kiểu Bảng 7 bản thảo)
+### ✅ WI-11.2: Bảng ablation (kiểu Bảng 7 bản thảo)
 
 - **Cách làm:** lặp lại WI-7.1–7.3 sau khi loại từng nhóm feature (receiver belief / innovation / channel — mục 5.4 bản thảo), so `Spearman/AUROC/Q/bit/s` với full feature set. Đo `Q`/`bit/s` bằng cách chạy lại WI-9.2/9.4 trên `val`.
 
-### ⬜ WI-11.3: Viết kết luận đúng mức bằng chứng
+### ✅ WI-11.3: Viết kết luận đúng mức bằng chứng
 
 - **Cách làm:** áp đúng khuôn mục 13 hướng dẫn tối ưu tài nguyên — smoke: chỉ kết luận về phần mềm; pilot (đánh giá trên `val` cục bộ): kết luận có điều kiện, kèm số sequence và CI cụ thể, **không** dùng chữ "state of the art", và ghi rõ đây là tập `val` cục bộ chứ không phải "official test" của benchmark; chỉ khi có GT/evaluator chính thức của V2U4Real cho `test` mới viết kết luận về "giao thức V2U4Real đầy đủ".
 - **Phụ thuộc:** WI-11.1, WI-11.2, WI-10.2 (trạng thái gate phải đính kèm).

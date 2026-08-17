@@ -407,7 +407,10 @@ def main() -> None:
         help="Chạy lại cả những sequence đã có cache.",
     )
     bo_phan_tich.add_argument(
-        "--max-sequences", type=int, default=None, help="Giới hạn số sequence (chạy thử)."
+        "--max-sequences",
+        type=int,
+        default=None,
+        help="Giới hạn số sequence (chạy thử).",
     )
     bo_phan_tich.add_argument(
         "--max-frames", type=int, default=None, help="Giới hạn số frame mỗi sequence."
