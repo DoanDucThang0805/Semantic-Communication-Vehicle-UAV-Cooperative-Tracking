@@ -2,3 +2,8 @@ venv/
 rba_v2u_resource_optimized_v2.zip
 V2U4Real/
 data/
+models/
+work/
+outputs/
+__pycache__/
+*.py[cod]

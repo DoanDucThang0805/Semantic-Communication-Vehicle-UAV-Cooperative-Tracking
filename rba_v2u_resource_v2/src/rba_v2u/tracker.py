@@ -15,6 +15,12 @@ class Track:
     missed: int = 0
     time_since_external: int = 10_000
     class_name: str = "unknown"
+    z: float = 0.0
+    length: float = 0.0
+    width: float = 0.0
+    height: float = 0.0
+    yaw: float = 0.0
+    confidence: float = 0.0
 
 
 class CVTracker:
@@ -87,6 +93,12 @@ class CVTracker:
             missed=0,
             time_since_external=0 if external else 10_000,
             class_name=str(row.get("class_name", "unknown")),
+            z=float(row.get("z", 0.0)),
+            length=float(row.get("length", 0.0)),
+            width=float(row.get("width", 0.0)),
+            height=float(row.get("height", 0.0)),
+            yaw=float(row.get("yaw", 0.0)),
+            confidence=float(row.get("confidence", 0.0)),
         )
         self._next_id += 1
         self.tracks.append(track)
@@ -101,6 +113,14 @@ class CVTracker:
         if distances[idx] > self.association_threshold_m:
             return None, distances[idx]
         return self.tracks[idx], distances[idx]
+
+    @staticmethod
+    def _update_box_state(track: Track, row: dict) -> None:
+        """Carry the latest measured 3D box through Kalman predictions."""
+        track.class_name = str(row.get("class_name", track.class_name))
+        for name in ("z", "length", "width", "height", "yaw", "confidence"):
+            if name in row:
+                setattr(track, name, float(row[name]))
 
     def feature_for(self, row: dict, message_bits_ratio: float) -> dict:
         track, innovation = self.nearest_track(row)
@@ -152,6 +172,7 @@ class CVTracker:
         track.x = track.x + K @ (z - track.x)
         track.P = (np.eye(4) - K) @ track.P
         track.missed = 0
+        self._update_box_state(track, row)
         if external:
             track.time_since_external = 0
         return track
@@ -177,6 +198,7 @@ class CVTracker:
                 track.x = track.x + K @ (z - track.x)
                 track.P = (np.eye(4) - K) @ track.P
                 track.missed = 0
+                self._update_box_state(track, rows[int(obs_idx)])
                 if external:
                     track.time_since_external = 0
                 used_obs.add(int(obs_idx))
@@ -195,6 +217,14 @@ class CVTracker:
                 "vy": float(t.x[3]),
                 "cov_trace": float(np.trace(t.P)),
                 "age": t.age,
+                "missed": t.missed,
+                "class_name": t.class_name,
+                "z": t.z,
+                "length": t.length,
+                "width": t.width,
+                "height": t.height,
+                "yaw": t.yaw,
+                "confidence": t.confidence,
             }
             for t in self.tracks
         ]

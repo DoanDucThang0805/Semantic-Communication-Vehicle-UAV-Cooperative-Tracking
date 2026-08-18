@@ -21,12 +21,18 @@ def main() -> None:
     p.add_argument("--manifest", type=Path, required=True)
     p.add_argument("--dataset-root", type=Path, required=True)
     p.add_argument("--cache-root", type=Path, required=True)
+    p.add_argument(
+        "--archive-root",
+        type=Path,
+        help="Use already-downloaded <split>/*.tar.zst files from this root.",
+    )
     p.add_argument("--repo-id", default="VJiaLi/V2U4Real")
     p.add_argument("--profile", choices=["ouster-only", "full"],
                    default="ouster-only")
     p.add_argument("--remove-archive-after-success", action="store_true")
     args = p.parse_args()
-    from huggingface_hub import hf_hub_download
+    if args.archive_root is None:
+        from huggingface_hub import hf_hub_download
 
     manifest = pd.read_csv(args.manifest)
     args.dataset_root.mkdir(parents=True, exist_ok=True)
@@ -56,14 +62,22 @@ def main() -> None:
             print("SKIP", filename)
             continue
         try:
-            local = Path(
-                hf_hub_download(
-                    repo_id=args.repo_id,
-                    repo_type="dataset",
-                    filename=filename,
-                    local_dir=args.cache_root,
+            if args.archive_root is not None:
+                archive_root = args.archive_root.resolve()
+                local = (archive_root / filename).resolve()
+                if archive_root not in local.parents or not local.is_file():
+                    raise FileNotFoundError(
+                        f"Local archive is missing or outside archive-root: {local}"
+                    )
+            else:
+                local = Path(
+                    hf_hub_download(
+                        repo_id=args.repo_id,
+                        repo_type="dataset",
+                        filename=filename,
+                        local_dir=args.cache_root,
+                    )
                 )
-            )
             safe_extract_archive(
                 local,
                 args.dataset_root,
@@ -90,6 +104,11 @@ def main() -> None:
             raise
     checkpoint["pass"] = set(expected).issubset(completed)
     checkpoint["extraction_profile"] = args.profile
+    checkpoint["source"] = (
+        str(args.archive_root.resolve())
+        if args.archive_root is not None
+        else f"huggingface:{args.repo_id}"
+    )
     checkpoint_path.write_text(json.dumps(checkpoint, indent=2), encoding="utf-8")
     print(checkpoint_path)
 

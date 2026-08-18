@@ -1,0 +1,19 @@
+{
+  "repo_id": "VJiaLi/V2U4Real",
+  "profile": "full-val-test",
+  "split_strategy": "train-val-as-test",
+  "seed": 20260728,
+  "n_sequences": 34,
+  "by_official_split": {
+    "train": 25,
+    "val": 9
+  },
+  "by_role": {
+    "train": 17,
+    "test": 9,
+    "val": 8
+  },
+  "compressed_gib": 69.87271387502551,
+  "sampling_unit": "complete sequence",
+  "scientific_scope": "train-derived development and official-val held-out test; not an official-test benchmark"
+}

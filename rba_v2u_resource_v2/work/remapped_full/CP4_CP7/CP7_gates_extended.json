@@ -1,0 +1,20 @@
+{
+  "protocol": "official-train -> train/validation; official-val -> test",
+  "publishable_main_table": false,
+  "G0_no_policy_leakage": true,
+  "G1_all_quality_greater_than_no_coop": true,
+  "G2_learned_saves_bits_vs_all": true,
+  "G3_learned_within_0.02_of_no_coop": true,
+  "G4_validation_signal_pass": true,
+  "G4_validation_auroc": 0.6988188953451129,
+  "G4_minimum_auroc": 0.62,
+  "G4_validation_spearman": 0.5503881326866229,
+  "G4_minimum_spearman": 0.2,
+  "G5_test_sequence_ci_pass": true,
+  "G5_quality_mean_difference_learned_minus_no_coop": 0.009409230013530275,
+  "G5_quality_ci95_low": 0.0017254110129384707,
+  "G5_quality_ci95_high": 0.01944122473530186,
+  "G5_n_test_sequences": 9,
+  "learned_bit_saving_fraction_vs_all": 0.9333597778659262,
+  "official_tracking_evaluator_available": false
+}

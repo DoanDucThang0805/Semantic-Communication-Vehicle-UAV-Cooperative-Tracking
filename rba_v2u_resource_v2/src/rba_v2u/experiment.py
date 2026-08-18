@@ -68,9 +68,20 @@ def build_candidates(observations: pd.DataFrame, ground_truth: pd.DataFrame, cfg
     assert_no_policy_leakage(POLICY_FEATURE_COLUMNS)
     truth = _gt_lookup(ground_truth)
     rows = []
-    for sequence, seq_obs in observations.groupby("sequence_id", sort=True):
+    sequences = sorted(
+        set(observations["sequence_id"].astype(str))
+        | set(ground_truth["sequence_id"].astype(str))
+    )
+    for sequence in sequences:
+        seq_obs = observations[observations.sequence_id.astype(str) == sequence]
+        seq_gt = ground_truth[ground_truth.sequence_id.astype(str) == sequence]
         tracker = _tracker(cfg)
-        for frame_id, frame in seq_obs.groupby("frame_id", sort=True):
+        frame_ids = sorted(
+            set(seq_obs["frame_id"].astype(int))
+            | set(seq_gt["frame_id"].astype(int))
+        )
+        for frame_id in frame_ids:
+            frame = seq_obs[seq_obs.frame_id == frame_id]
             tracker.predict()
             ego = [r._asdict() for r in frame[frame.agent_id == 1].itertuples(index=False)]
             tracker.update_batch(ego, external=False)
@@ -102,7 +113,14 @@ def build_candidates(observations: pd.DataFrame, ground_truth: pd.DataFrame, cfg
     return pd.DataFrame(rows)
 
 
-def train_utility(candidates: pd.DataFrame, cfg: dict, output: Path) -> tuple[RandomForestRegressor, dict]:
+def train_utility(
+    candidates: pd.DataFrame,
+    cfg: dict,
+    output: Path,
+    feature_columns: list[str] | None = None,
+) -> tuple[RandomForestRegressor, dict]:
+    feature_columns = list(feature_columns or POLICY_FEATURE_COLUMNS)
+    assert_no_policy_leakage(feature_columns)
     train = candidates[candidates.split == "train"]
     val = candidates[candidates.split == "val"]
     if train.empty:
@@ -117,15 +135,15 @@ def train_utility(candidates: pd.DataFrame, cfg: dict, output: Path) -> tuple[Ra
         random_state=cfg["seed"],
         n_jobs=int(u.get("n_jobs", -1)),
     )
-    model.fit(train[POLICY_FEATURE_COLUMNS], train["utility_target"])
-    pred = model.predict(val[POLICY_FEATURE_COLUMNS])
+    model.fit(train[feature_columns], train["utility_target"])
+    pred = model.predict(val[feature_columns])
     labels = val["beneficial"].to_numpy()
     auroc = float(roc_auc_score(labels, pred)) if len(np.unique(labels)) == 2 else None
     rho = float(spearmanr(val["utility_target"], pred).statistic) if len(val) > 2 else None
     threshold = float(np.quantile(pred, 0.7)) if len(pred) else 0.0
     report = {"validation_auroc": auroc, "validation_spearman": rho, "learned_threshold": threshold}
     output.parent.mkdir(parents=True, exist_ok=True)
-    joblib.dump({"model": model, "features": POLICY_FEATURE_COLUMNS, "report": report}, output)
+    joblib.dump({"model": model, "features": feature_columns, "report": report}, output)
     return model, report
 
 
@@ -151,14 +169,50 @@ def replay_policy(
     codec: ObjectSemanticCodec,
     model,
     learned_threshold: float,
-) -> dict:
+    collect_tracks: bool = False,
+    feature_columns: list[str] | None = None,
+    policy_options: dict | None = None,
+    message_bits_for_feature: int | None = None,
+) -> dict | tuple[dict, pd.DataFrame]:
+    feature_columns = list(feature_columns or POLICY_FEATURE_COLUMNS)
+    assert_no_policy_leakage(feature_columns)
+    policy_options = dict(policy_options or {})
+    feature_payload_bits = (
+        int(message_bits_for_feature)
+        if message_bits_for_feature is not None
+        else int(codec.payload_bits)
+    )
     total_bits = sent = delivered = total_candidates = 0
     sq = 0.0
     matched = fp = fn = frames = 0
     seed = cfg["seed"]
-    for sequence, seq_obs in observations.groupby("sequence_id", sort=True):
+    track_rows: list[dict] = []
+    helper_observations = observations[observations.agent_id == 2]
+    defer_late_learned = (
+        policy == "learned"
+        and not helper_observations.empty
+        and bool(
+            (
+                helper_observations["delay_ms"].astype(float)
+                > float(cfg["channel"]["message_deadline_ms"])
+            ).all()
+        )
+    )
+    deferred_features: list[dict] = []
+    sequences = sorted(
+        set(observations["sequence_id"].astype(str))
+        | set(ground_truth["sequence_id"].astype(str))
+    )
+    for sequence in sequences:
+        seq_obs = observations[observations.sequence_id.astype(str) == sequence]
+        seq_gt = ground_truth[ground_truth.sequence_id.astype(str) == sequence]
         tracker = _tracker(cfg)
-        for frame_id, frame in seq_obs.groupby("frame_id", sort=True):
+        frame_ids = sorted(
+            set(seq_obs["frame_id"].astype(int))
+            | set(seq_gt["frame_id"].astype(int))
+        )
+        for frame_id in frame_ids:
+            frame = seq_obs[seq_obs.frame_id == frame_id]
             frames += 1
             tracker.predict()
             ego = [r._asdict() for r in frame[frame.agent_id == 1].itertuples(index=False)]
@@ -166,17 +220,17 @@ def replay_policy(
             helpers = [r._asdict() for r in frame[frame.agent_id == 2].itertuples(index=False)]
             for local_idx, row in enumerate(helpers):
                 total_candidates += 1
-                feat = tracker.feature_for(row, codec.payload_bits / 1200.0)
+                feat = tracker.feature_for(row, feature_payload_bits / 1200.0)
                 # Tree inference is only required by the learned policy. The
                 # rule-based baselines otherwise wasted one model call for
                 # every candidate in every replay.
                 score = (
                     float(
                         model.predict(
-                            pd.DataFrame([feat])[POLICY_FEATURE_COLUMNS]
+                            pd.DataFrame([feat])[feature_columns]
                         )[0]
                     )
-                    if policy == "learned"
+                    if policy == "learned" and not defer_late_learned
                     else 0.0
                 )
                 if policy == "no_coop":
@@ -184,15 +238,31 @@ def replay_policy(
                 elif policy == "all":
                     choose = True
                 elif policy == "random_30":
-                    choose = _stable_u(sequence, frame_id, local_idx, "random", seed=seed) < 0.30
+                    choose = _stable_u(sequence, frame_id, local_idx, "random", seed=seed) < float(
+                        policy_options.get("random_rate", 0.30)
+                    )
                 elif policy == "periodic_3":
-                    choose = int(frame_id) % 3 == 0
+                    period = int(policy_options.get("period", 3))
+                    if period < 1:
+                        raise ValueError("period must be at least one")
+                    choose = int(frame_id) % period == 0
                 elif policy == "uncertainty":
-                    choose = feat["receiver_pos_std"] >= 2.0
+                    choose = feat["receiver_pos_std"] >= float(
+                        policy_options.get("uncertainty_threshold", 2.0)
+                    )
                 elif policy == "innovation":
-                    choose = feat["innovation_norm"] >= 2.0
+                    choose = feat["innovation_norm"] >= float(
+                        policy_options.get("innovation_threshold", 2.0)
+                    )
                 elif policy == "learned":
-                    choose = score >= learned_threshold
+                    if defer_late_learned:
+                        # No message can arrive before the deadline, so send
+                        # choices cannot alter receiver state.  Defer the
+                        # independent scores and evaluate them in one batch.
+                        deferred_features.append(feat)
+                        choose = False
+                    else:
+                        choose = score >= learned_threshold
                 else:
                     raise ValueError(policy)
                 if choose:
@@ -212,17 +282,38 @@ def replay_policy(
                         )
                         tracker.update_one(decoded, external=True, allow_spawn=True)
                         delivered += 1
-            gt_frame = ground_truth[
-                (ground_truth.sequence_id == sequence)
-                & (ground_truth.frame_id == frame_id)
-            ]
-            f_sq, f_m, f_fp, f_fn = _match_metrics(tracker.snapshot(), gt_frame)
+            gt_frame = seq_gt[seq_gt.frame_id == frame_id]
+            snapshot = tracker.snapshot()
+            if collect_tracks:
+                if not gt_frame.empty:
+                    timestamp = str(gt_frame.iloc[0]["timestamp"])
+                elif not frame.empty:
+                    timestamp = str(frame.iloc[0]["timestamp"])
+                else:
+                    timestamp = str(frame_id)
+                for track in snapshot:
+                    track_rows.append(
+                        {
+                            "policy": policy,
+                            "sequence_id": str(sequence),
+                            "frame_id": int(frame_id),
+                            "timestamp": timestamp,
+                            **track,
+                        }
+                    )
+            f_sq, f_m, f_fp, f_fn = _match_metrics(snapshot, gt_frame)
             sq += f_sq
             matched += f_m
             fp += f_fp
             fn += f_fn
+    if defer_late_learned and deferred_features:
+        deferred_scores = model.predict(
+            pd.DataFrame(deferred_features)[feature_columns]
+        )
+        sent = int(np.count_nonzero(deferred_scores >= learned_threshold))
+        total_bits = sent * int(codec.payload_bits)
     duration = frames * cfg["dataset"]["frame_dt"]
-    return {
+    result = {
         "policy": policy,
         "rmse_position_m": float(np.sqrt(sq / max(matched, 1))),
         "recall": matched / max(matched + fn, 1),
@@ -237,6 +328,9 @@ def replay_policy(
         "quality_score": matched / max(matched + fn, 1)
         - 0.05 * float(np.sqrt(sq / max(matched, 1))),
     }
+    if collect_tracks:
+        return result, pd.DataFrame(track_rows)
+    return result
 
 
 def _run_signature(
@@ -326,7 +420,11 @@ def run_experiment(
         summaries.append(result)
     pd.DataFrame(summaries).to_csv(output / "CP6_policy_summary.csv", index=False)
     sequence_rows = []
-    for sequence in sorted(test_obs.sequence_id.unique()):
+    test_sequences = sorted(
+        set(test_obs["sequence_id"].astype(str))
+        | set(test_gt["sequence_id"].astype(str))
+    )
+    for sequence in test_sequences:
         seq_obs = test_obs[test_obs.sequence_id == sequence]
         seq_gt = test_gt[test_gt.sequence_id == sequence]
         for policy in ("no_coop", "all", "learned"):
@@ -370,7 +468,14 @@ def run_experiment(
     gates = {
         "split_protocol": split_protocol,
         "evidence_mode": cfg.get("data_mode", "unknown"),
-        "publishable_main_table": cfg.get("data_mode") == "detector_export" and split_protocol == "official",
+        "publishable_main_table": (
+            cfg.get("data_mode") == "detector_export"
+            and split_protocol == "official"
+            and cfg.get("evidence_profile") == "full-val-test"
+            and cfg.get("split_strategy", "official") == "official"
+        ),
+        "evidence_profile": cfg.get("evidence_profile", "unspecified"),
+        "data_split_strategy": cfg.get("split_strategy", "official"),
         "G0_no_policy_leakage": True,
         "G1_cooperation_improves_quality": all_policy["quality_score"] > no["quality_score"],
         "G2_learned_saves_bits_vs_all": learned["bits_total"] < all_policy["bits_total"],

@@ -1,0 +1,9 @@
+variant,reference,metric,mean_difference,ci_low,ci_high,n_sequences,bootstrap_samples,confidence
+without_receiver_belief,full_feature_set,quality_score,-5.560864353228399e-05,-0.0012241512655184758,0.001026498291669356,9,2000,0.95
+without_receiver_belief,full_feature_set,bits_total,1733.3333333333333,508.44444444444446,3120.0,9,2000,0.95
+without_innovation_nis,full_feature_set,quality_score,0.0021269350390798886,-1.401425167787543e-05,0.005512769821018602,9,2000,0.95
+without_innovation_nis,full_feature_set,bits_total,69.33333333333333,-993.7777777777778,901.3333333333334,9,2000,0.95
+sender_confidence_only,full_feature_set,quality_score,0.001779152783705894,-0.0008217486180295062,0.0055409310774577,9,2000,0.95
+sender_confidence_only,full_feature_set,bits_total,8088.888888888889,4460.444444444444,11765.866666666654,9,2000,0.95
+without_channel_features,full_feature_set,quality_score,0.00016739696627986035,-5.113817545659057e-05,0.0005533290742961716,9,2000,0.95
+without_channel_features,full_feature_set,bits_total,92.44444444444444,23.11111111111111,184.88888888888889,9,2000,0.95

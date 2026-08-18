@@ -1,0 +1,25 @@
+{
+  "checkpoint": "MANUSCRIPT_REAL_DATA_EXPERIMENTS",
+  "protocol": "official-train -> train/validation; official-val -> held-out test",
+  "requested_sections": [
+    "report"
+  ],
+  "completed_sections": [
+    "ablations",
+    "channel",
+    "matched",
+    "report"
+  ],
+  "seed": 20260728,
+  "n_test_sequences": 9,
+  "n_test_frames": 2474,
+  "quantized_payload_bits": 208,
+  "float32_payload_bits": 448,
+  "input_sha256": {
+    "config": "257ec3b1a5a92d1da81eb4017b064ba90044cc3f0a213586081c3b150bbfea5d",
+    "observations": "44581cb41e1a136f8e80dd51171874be92259f208153725fd6085d3c8a546cba",
+    "ground_truth": "37c8ab0ac85290c69fab373b768e13037b003b0b124df76b6ee0e33a7aaefa7f",
+    "candidates": "6452b7244c83f914bd864bccded51d415e5cbb7da348e1287d75483d1bd643ee",
+    "model": "050fc277f3ab19c83cd8531a2d4d9e1be6c185f9653e3b5f242fb9064fefb0f3"
+  }
+}

@@ -24,7 +24,9 @@ def main() -> None:
     run(str(root / "tools/make_fixture.py"), "--output", str(data))
     run(str(root / "tools/audit_v2u4real.py"), "--dataset-root", str(data), "--split", "val", "--output", str(args.output / "CP1_audit"))
     run(str(root / "tools/convert_v2u4real.py"), "--dataset-root", str(data), "--split", "val", "--lidar", "ouster", "--mode", "annotation_proxy", "--output", str(canonical))
-    cfg = yaml.safe_load((root / "configs/v2u4real_real.yaml").read_text())
+    cfg = yaml.safe_load(
+        (root / "configs/resource_optimized.yaml").read_text(encoding="utf-8")
+    )
     cfg["data_mode"] = "annotation_proxy"
     cfg["utility_model"]["min_samples_leaf"] = 2
     fixture_cfg = args.output / "fixture_config.yaml"

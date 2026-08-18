@@ -157,3 +157,26 @@ python tools/run_experiment.py \
 
 The Vietnamese one-column IEEE guide is
 `guide/huong_dan_toi_uu_tai_nguyen.tex`.
+
+## V2U4Real/AB3DMOT tracking metrics
+
+After CP4--CP7, export the per-frame trajectories and evaluate the vehicle
+class (`car` + `truck`) with the public AB3DMOT KITTI-3DMOT definitions:
+
+```bash
+python tools/evaluate_tracking.py \
+  --config configs/resource_optimized_final.yaml \
+  --observations work/remapped_full/CP3_protocol/observations.parquet \
+  --ground-truth work/remapped_full/CP3_protocol/ground_truth.parquet \
+  --model work/remapped_full/CP4_CP7/CP5_utility_model.joblib \
+  --output work/remapped_full/CP7_tracking
+
+python tools/plot_tracking_results.py \
+  --tracking-dir work/remapped_full/CP7_tracking
+```
+
+The evaluator uses Hungarian assignment at oriented 3D IoU 0.25, an average
+confidence per predicted trajectory, and 40 non-zero recall operating points.
+V2U4Real has not released its dataset adapter/evaluator, so the report records
+the public AB3DMOT reproduction protocol and does not claim bit-identical
+reproduction of the authors' private evaluation pipeline.

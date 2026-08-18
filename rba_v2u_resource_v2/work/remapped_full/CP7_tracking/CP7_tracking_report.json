@@ -1,0 +1,42 @@
+{
+  "checkpoint": "CP7_V2U4REAL_AB3DMOT_TRACKING",
+  "protocol": "official-train -> train/validation; official-val -> test",
+  "evaluation_split": "test (official-val)",
+  "evaluator": "in-repository reproduction of AB3DMOT KITTI-3DMOT metrics",
+  "metric_definition": {
+    "matching": "Hungarian assignment on oriented 3D IoU; pairs below the minimum IoU are invalidated before assignment",
+    "minimum_3d_iou": 0.25,
+    "trajectory_score": "mean detector confidence over predicted trajectory",
+    "recall_sample_points": 41,
+    "averaged_points_excluding_zero": 40,
+    "gt_classes": [
+      "car",
+      "truck"
+    ],
+    "prediction_classes": [
+      "vehicle",
+      "car",
+      "truck"
+    ],
+    "evaluation_range_xy": [
+      -15.0,
+      -80.0,
+      100.0,
+      80.0
+    ]
+  },
+  "sources": {
+    "AB3DMOT": "https://github.com/xinshuoweng/AB3DMOT",
+    "V2U4Real": "https://github.com/VjiaLi/V2U4Real"
+  },
+  "input_sha256": {
+    "config": "257ec3b1a5a92d1da81eb4017b064ba90044cc3f0a213586081c3b150bbfea5d",
+    "observations": "44581cb41e1a136f8e80dd51171874be92259f208153725fd6085d3c8a546cba",
+    "ground_truth": "37c8ab0ac85290c69fab373b768e13037b003b0b124df76b6ee0e33a7aaefa7f",
+    "utility_model": "050fc277f3ab19c83cd8531a2d4d9e1be6c185f9653e3b5f242fb9064fefb0f3"
+  },
+  "n_test_sequences": 9,
+  "n_test_frames": 2474,
+  "official_v2u4real_adapter_available": false,
+  "comparability_note": "Metric formulas follow public AB3DMOT. V2U4Real did not publish its dataset adapter/evaluator, so exact numerical identity with its table cannot be independently guaranteed."
+}

@@ -32,9 +32,21 @@ def main() -> None:
         action="store_true",
         help="Reuse matching CP4/CP5 and completed per-policy CP6 files.",
     )
+    parser.add_argument(
+        "--evidence-profile",
+        choices=["unspecified", "smoke", "pilot", "full-val-test"],
+        default="unspecified",
+    )
+    parser.add_argument(
+        "--split-strategy",
+        choices=["official", "train-val-as-test"],
+        default="official",
+    )
     args = parser.parse_args()
     cfg = yaml.safe_load(args.config.read_text(encoding="utf-8"))
     cfg["data_mode"] = args.data_mode
+    cfg["evidence_profile"] = args.evidence_profile
+    cfg["split_strategy"] = args.split_strategy
     gates = run_experiment(
         read_table(
             args.observations,

@@ -13,6 +13,8 @@ import argparse
 import json
 import os
 import random
+import shutil
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -57,6 +59,23 @@ def load_existing(index_path: Path) -> dict[int, dict]:
     }
 
 
+def load_reusable(cache: Path | None) -> dict[tuple[str, str], dict]:
+    if cache is None:
+        return {}
+    index_path = cache / "export_index.csv"
+    if not index_path.exists():
+        raise FileNotFoundError(index_path)
+    table = pd.read_csv(
+        index_path, dtype={"sequence_id": str, "timestamp": str}
+    )
+    if table.duplicated(["sequence_id", "timestamp"]).any():
+        raise ValueError("Reusable cache has duplicate sequence/timestamp keys.")
+    return {
+        (str(row.sequence_id), str(row.timestamp)): row._asdict()
+        for row in table.itertuples(index=False)
+    }
+
+
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--v2u4real-repo", type=Path, required=True)
@@ -70,7 +89,14 @@ def main() -> None:
     p.add_argument("--limit", type=int)
     p.add_argument("--seed", type=int, default=20260728)
     p.add_argument("--checkpoint-every", type=int, default=50)
+    p.add_argument("--max-gpu-temp-c", type=int, default=85)
+    p.add_argument("--cooldown-seconds", type=float, default=20.0)
     p.add_argument("--no-resume", action="store_true")
+    p.add_argument(
+        "--reuse-cache",
+        type=Path,
+        help="Reuse a compatible detector cache by sequence/timestamp key.",
+    )
     args = p.parse_args()
 
     repo = args.v2u4real_repo.resolve()
@@ -79,6 +105,13 @@ def main() -> None:
     sys.path.insert(0, str(repo))
     import torch
     from torch.utils.data import DataLoader
+    # V2U4Real still calls matplotlib.cm.get_cmap, which was removed in
+    # Matplotlib 3.11. Keep the compatibility local to this exporter instead
+    # of modifying the checked-out official repository.
+    import matplotlib
+    import matplotlib.cm as mpl_cm
+    if not hasattr(mpl_cm, "get_cmap"):
+        mpl_cm.get_cmap = matplotlib.colormaps.get_cmap
     import opencood.hypes_yaml.yaml_utils as yaml_utils
     from opencood.data_utils.datasets import build_dataset
     from opencood.tools import train_utils
@@ -110,11 +143,36 @@ def main() -> None:
         raise ValueError("The checkpoint config is not a late-fusion dataset.")
 
     dataset = build_dataset(hypes, visualize=False, train=False, mode="test")
+    args.output.mkdir(parents=True, exist_ok=True)
+    for agent in ("agent1", "agent2"):
+        (args.output / agent).mkdir(exist_ok=True)
+    index_path = args.output / "export_index.csv"
+    existing = {} if args.no_resume else load_existing(index_path)
+    reusable = load_reusable(args.reuse_cache)
+    records = dict(existing)
+    processed_now = 0
+    reused_now = 0
+    started = time.perf_counter()
+    limit = len(dataset) if args.limit is None else min(args.limit, len(dataset))
+    start_index = 0
+    while start_index < limit:
+        paths = [
+            args.output / agent / f"{start_index:06d}_pred.npy"
+            for agent in ("agent1", "agent2")
+        ] + [
+            args.output / agent / f"{start_index:06d}_score.npy"
+            for agent in ("agent1", "agent2")
+        ]
+        if start_index not in existing or not all(path.exists() for path in paths):
+            break
+        start_index += 1
+    if start_index:
+        print(f"resume_start_index={start_index}")
     loader_kwargs = {
         "batch_size": 1,
         "num_workers": args.num_workers,
         "collate_fn": dataset.collate_batch_test,
-        "shuffle": False,
+        "sampler": range(start_index, limit),
         "pin_memory": device.type == "cuda",
         "drop_last": False,
     }
@@ -125,15 +183,6 @@ def main() -> None:
     _, model = train_utils.load_saved_model(str(args.model_dir), model)
     model.to(device)
     model.eval()
-
-    args.output.mkdir(parents=True, exist_ok=True)
-    for agent in ("agent1", "agent2"):
-        (args.output / agent).mkdir(exist_ok=True)
-    index_path = args.output / "export_index.csv"
-    existing = {} if args.no_resume else load_existing(index_path)
-    records = dict(existing)
-    processed_now = 0
-    started = time.perf_counter()
 
     def write_checkpoint() -> None:
         table = pd.DataFrame([records[key] for key in sorted(records)])
@@ -150,6 +199,11 @@ def main() -> None:
             "device": str(device),
             "amp": bool(args.amp),
             "resume_enabled": not args.no_resume,
+            "reuse_cache": (
+                str(args.reuse_cache.resolve())
+                if args.reuse_cache is not None else None
+            ),
+            "n_reused_current_run": reused_now,
             "elapsed_seconds_current_run": time.perf_counter() - started,
         }
         if device.type == "cuda":
@@ -159,10 +213,35 @@ def main() -> None:
         (args.output / "CP2_cache_report.json").write_text(
             json.dumps(report, indent=2), encoding="utf-8"
         )
+        if device.type == "cuda":
+            # SpConv can leave a large CUDA cache behind for variable-sized
+            # point clouds. Release unused blocks at checkpoints and pause if
+            # the board is thermally saturated during long full runs.
+            torch.cuda.empty_cache()
+            while True:
+                try:
+                    temperature = int(
+                        subprocess.check_output(
+                            [
+                                "nvidia-smi",
+                                "--query-gpu=temperature.gpu",
+                                "--format=csv,noheader,nounits",
+                            ],
+                            text=True,
+                        ).strip().splitlines()[0]
+                    )
+                except (OSError, ValueError, subprocess.SubprocessError):
+                    break
+                if temperature <= args.max_gpu_temp_c:
+                    break
+                print(
+                    f"cooldown: gpu_temperature={temperature}C "
+                    f"> {args.max_gpu_temp_c}C"
+                )
+                time.sleep(args.cooldown_seconds)
 
-    limit = len(dataset) if args.limit is None else min(args.limit, len(dataset))
     with torch.no_grad():
-        for global_index, batch_data in enumerate(loader):
+        for global_index, batch_data in enumerate(loader, start=start_index):
             if global_index >= limit:
                 break
             paths = [
@@ -175,6 +254,41 @@ def main() -> None:
             if global_index in existing and all(path.exists() for path in paths):
                 continue
             sequence, timestamp = frame_key(dataset, global_index)
+            reuse_record = reusable.get((str(sequence), str(timestamp)))
+            if reuse_record is not None:
+                reuse_index = int(reuse_record["global_index"])
+                reuse_paths = [
+                    args.reuse_cache / agent / f"{reuse_index:06d}_pred.npy"
+                    for agent in ("agent1", "agent2")
+                ] + [
+                    args.reuse_cache / agent / f"{reuse_index:06d}_score.npy"
+                    for agent in ("agent1", "agent2")
+                ]
+                if not all(path.is_file() for path in reuse_paths):
+                    raise FileNotFoundError(
+                        f"Reusable cache is incomplete for {sequence}/{timestamp}"
+                    )
+                for source, destination in zip(reuse_paths, paths):
+                    shutil.copy2(source, destination)
+                records[global_index] = {
+                    "global_index": global_index,
+                    "sequence_id": sequence,
+                    "timestamp": timestamp,
+                    "agent1_detections": int(
+                        reuse_record["agent1_detections"]
+                    ),
+                    "agent2_detections": int(
+                        reuse_record["agent2_detections"]
+                    ),
+                    "coordinate_frame": "agent1_ego",
+                    "detector_scope": "per_agent_shared_weights_pre_fusion",
+                }
+                processed_now += 1
+                reused_now += 1
+                if processed_now % args.checkpoint_every == 0:
+                    write_checkpoint()
+                    print(f"cached={len(records)}/{limit}")
+                continue
             batch_data = train_utils.to_device(batch_data, device)
             per_agent_counts = {"agent1": 0, "agent2": 0}
             exported_agents: set[str] = set()

@@ -17,6 +17,15 @@ def main() -> None:
     )
     p.add_argument("--profile", choices=["smoke", "pilot", "full-val-test"],
                    default="pilot")
+    p.add_argument(
+        "--split-strategy",
+        choices=["official", "train-val-as-test"],
+        default="official",
+        help=(
+            "Use official val/test, or use official train for train/validation "
+            "and official val as the held-out test split."
+        ),
+    )
     p.add_argument("--val-count", type=int)
     p.add_argument("--test-count", type=int)
     p.add_argument("--budget-gib", type=float)
@@ -33,20 +42,48 @@ def main() -> None:
         if entry is not None:
             entries.append(entry)
     inventory = pair_archives(entries)
+    planning_inventory = inventory
+    val_count = args.val_count
+    test_count = args.test_count
+    if args.split_strategy == "train-val-as-test":
+        if args.profile not in {"pilot", "full-val-test"}:
+            raise ValueError(
+                "train-val-as-test supports pilot or full-val-test."
+            )
+        planning_inventory = inventory[
+            inventory.official_split.isin(["train", "val"])
+        ].copy()
+        planning_inventory["official_split"] = planning_inventory[
+            "official_split"
+        ].map({"train": "val", "val": "test"})
+        if args.profile == "pilot":
+            val_count = 6 if val_count is None else val_count
+            test_count = 9 if test_count is None else test_count
     selected = select_protocol(
-        inventory,
+        planning_inventory,
         profile=args.profile,
         seed=args.seed,
-        val_count=args.val_count,
-        test_count=args.test_count,
+        val_count=val_count,
+        test_count=test_count,
         budget_gib=args.budget_gib,
     )
+    if args.split_strategy == "train-val-as-test":
+        selected["official_split"] = selected["archive_agent_1"].str.split(
+            "/", n=1
+        ).str[0]
+        selected["profile"] = (
+            "full-train-val-as-test"
+            if args.profile == "full-val-test"
+            else "pilot-train-val-as-test"
+        )
+    selected["split_strategy"] = args.split_strategy
     args.output.mkdir(parents=True, exist_ok=True)
     inventory.to_csv(args.output / "remote_inventory.csv", index=False)
     selected.to_csv(args.output / "protocol_manifest.csv", index=False)
     summary = {
         "repo_id": args.repo_id,
         "profile": args.profile,
+        "split_strategy": args.split_strategy,
         "seed": args.seed,
         "n_sequences": int(len(selected)),
         "by_official_split": selected.official_split.value_counts().to_dict(),
@@ -54,8 +91,13 @@ def main() -> None:
         "compressed_gib": float(selected.compressed_gib.sum()),
         "sampling_unit": "complete sequence",
         "scientific_scope": (
-            "full official val+test" if args.profile == "full-val-test"
-            else "resource-constrained subset; do not compare as full benchmark"
+            "train-derived development and official-val held-out test; "
+            "not an official-test benchmark"
+            if args.split_strategy == "train-val-as-test"
+            else (
+                "full official val+test" if args.profile == "full-val-test"
+                else "resource-constrained subset; do not compare as full benchmark"
+            )
         ),
     }
     (args.output / "CP0_resource_plan.json").write_text(

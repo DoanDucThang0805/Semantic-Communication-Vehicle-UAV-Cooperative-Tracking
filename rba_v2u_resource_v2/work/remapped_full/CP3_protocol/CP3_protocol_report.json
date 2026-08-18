@@ -1,0 +1,20 @@
+{
+  "checkpoint": "CP3_PROTOCOL_TABLES",
+  "pass": true,
+  "n_observations": 40173,
+  "n_ground_truth": 169802,
+  "observation_table": "observations.parquet",
+  "ground_truth_table": "ground_truth.parquet",
+  "sequences_by_role": {
+    "test": 9,
+    "train": 17,
+    "val": 8
+  },
+  "overlap": {
+    "train_val": [],
+    "train_test": [],
+    "val_test": []
+  },
+  "evidence_label": "train_val_as_test_subset",
+  "split_strategy": "train-val-as-test"
+}

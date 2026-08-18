@@ -38,6 +38,14 @@ tracker:
   max_missed_frames: 8
   velocity_loss_weight: 0.25
 
+tracking_evaluation:
+  # Public AB3DMOT KITTI-3DMOT protocol used by the V2U4Real paper.
+  gt_classes: [car, truck]
+  prediction_classes: [vehicle, car, truck]
+  min_iou: 0.25
+  recall_sample_points: 41
+  evaluation_range_xy: [-15.0, -80.0, 100.0, 80.0]
+
 utility_model:
   n_estimators: 80
   max_depth: 9

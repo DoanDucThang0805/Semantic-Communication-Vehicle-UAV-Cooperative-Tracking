@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tools"))
 
-from rba_v2u.codec import CodecConfig, ObjectSemanticCodec
+from rba_v2u.codec import CodecConfig, FloatObjectCodec, ObjectSemanticCodec
+from rba_v2u.experiment import replay_policy
 from rba_v2u.geometry import pose_to_pose, transform_center_yaw
 from rba_v2u.resource_plan import ArchiveEntry, pair_archives, select_protocol
 from rba_v2u.schema import POLICY_FEATURE_COLUMNS, assert_no_policy_leakage
@@ -22,6 +23,95 @@ from convert_opencood_npy import join_export_index, load_predictions
 
 
 class CoreTests(unittest.TestCase):
+    def test_all_late_learned_batch_matches_per_candidate_path(self):
+        class ConstantModel:
+            def predict(self, rows):
+                return np.ones(len(rows), dtype=float)
+
+        cfg = {
+            "seed": 7,
+            "dataset": {"frame_dt": 0.1},
+            "channel": {"message_deadline_ms": 120},
+            "tracker": {
+                "process_accel_std": 1.2,
+                "initial_position_std": 4.0,
+                "initial_velocity_std": 3.0,
+                "association_center_threshold_m": 5.0,
+                "max_missed_frames": 8,
+            },
+        }
+        common = {
+            "split": "test",
+            "sequence_id": "s1",
+            "frame_id": 0,
+            "timestamp": "0.0",
+            "class_name": "car",
+            "z": 0.0,
+            "length": 4.0,
+            "width": 1.8,
+            "height": 1.5,
+            "yaw": 0.0,
+            "vx": 0.0,
+            "vy": 0.0,
+            "confidence": 0.9,
+            "sigma_pos": 1.0,
+            "sigma_vel": 1.0,
+            "snr_db": 10.0,
+            "p_loss": 1.0,
+            "delay_ms": 300.0,
+            "agent_distance_m": 20.0,
+            "delivery_u": 0.5,
+        }
+        observations = pd.DataFrame(
+            [
+                {
+                    **common,
+                    "agent_id": 1,
+                    "sender_track_id": 1,
+                    "source_object_id": "ego",
+                    "x": 0.0,
+                    "y": 0.0,
+                },
+                {
+                    **common,
+                    "agent_id": 2,
+                    "sender_track_id": 2,
+                    "source_object_id": "helper-a",
+                    "x": 0.2,
+                    "y": 0.0,
+                },
+                {
+                    **common,
+                    "agent_id": 2,
+                    "sender_track_id": 3,
+                    "source_object_id": "helper-b",
+                    "x": 0.4,
+                    "y": 0.0,
+                },
+            ]
+        )
+        ground_truth = pd.DataFrame(
+            [{"sequence_id": "s1", "frame_id": 0, "object_id": "gt", "x": 0.0, "y": 0.0}]
+        )
+        codec = ObjectSemanticCodec(CodecConfig(128, 40, 20, 16, 12, 12, 12, 8, 8, 3, 24, 32))
+        batched = replay_policy(
+            "learned", observations, ground_truth, cfg, codec, ConstantModel(), 0.5
+        )
+        per_candidate_cfg = {
+            **cfg,
+            "channel": {"message_deadline_ms": 1000},
+        }
+        per_candidate = replay_policy(
+            "learned",
+            observations,
+            ground_truth,
+            per_candidate_cfg,
+            codec,
+            ConstantModel(),
+            0.5,
+        )
+        self.assertEqual(batched, per_candidate)
+
     def test_no_policy_leakage(self):
         assert_no_policy_leakage(POLICY_FEATURE_COLUMNS)
         with self.assertRaises(ValueError):
@@ -45,6 +135,15 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(len(payload) * 8, codec.payload_bits)
         self.assertNotIn("source_object_id", decoded)
         self.assertAlmostEqual(decoded["x"], message["x"], delta=0.01)
+
+        float_codec = FloatObjectCodec()
+        float_payload = float_codec.encode(message)
+        float_decoded = float_codec.decode(float_payload)
+        self.assertEqual(len(float_payload) * 8, 448)
+        self.assertNotIn("source_object_id", float_decoded)
+        self.assertEqual(float_decoded["sender_track_id"], message["sender_track_id"])
+        self.assertEqual(float_decoded["class_name"], message["class_name"])
+        self.assertAlmostEqual(float_decoded["x"], message["x"], places=5)
 
     def test_resource_plan_keeps_complete_sequence_pairs(self):
         entries = []

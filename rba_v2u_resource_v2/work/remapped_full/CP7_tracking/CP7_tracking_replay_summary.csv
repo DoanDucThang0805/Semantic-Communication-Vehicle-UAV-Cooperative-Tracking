@@ -1,0 +1,8 @@
+policy,trajectory_cache_used
+no_coop,True
+all,True
+periodic_3,True
+random_30,True
+uncertainty,True
+innovation,True
+learned,True

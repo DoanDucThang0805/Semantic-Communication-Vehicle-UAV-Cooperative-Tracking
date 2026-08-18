@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import struct
 from dataclasses import dataclass
 
 import numpy as np
@@ -193,3 +194,51 @@ class ObjectSemanticCodec:
             )
         return result
 
+
+class FloatObjectCodec:
+    """Byte-aligned float32 object-state codec for the preregistered ablation.
+
+    Layout: 32-bit header, 24-bit sender track ID, 8-bit class ID, followed by
+    twelve IEEE-754 float32 values (center, dimensions, yaw, velocity,
+    confidence, and position/velocity uncertainty). Total: 56 bytes / 448 bits.
+    """
+
+    _FLOAT_FIELDS = (
+        "x",
+        "y",
+        "z",
+        "length",
+        "width",
+        "height",
+        "yaw",
+        "vx",
+        "vy",
+        "confidence",
+        "sigma_pos",
+        "sigma_vel",
+    )
+
+    @property
+    def payload_bits(self) -> int:
+        return 448
+
+    def encode(self, message: dict) -> bytes:
+        track_id = int(message["sender_track_id"]) % (1 << 24)
+        class_id = CLASS_TO_ID.get(str(message["class_name"]).lower(), 0)
+        prefix = (1).to_bytes(4, "big") + track_id.to_bytes(3, "big") + bytes([class_id])
+        values = [float(message[name]) for name in self._FLOAT_FIELDS]
+        payload = prefix + struct.pack(">12f", *values)
+        if len(payload) * 8 != self.payload_bits:
+            raise RuntimeError("Float codec bit accounting mismatch.")
+        return payload
+
+    def decode(self, payload: bytes) -> dict:
+        if len(payload) * 8 != self.payload_bits:
+            raise ValueError("Float codec requires exactly 56 bytes.")
+        result = {
+            "sender_track_id": int.from_bytes(payload[4:7], "big"),
+            "class_name": ID_TO_CLASS.get(payload[7], "unknown"),
+        }
+        values = struct.unpack(">12f", payload[8:])
+        result.update(dict(zip(self._FLOAT_FIELDS, map(float, values))))
+        return result

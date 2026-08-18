@@ -1,0 +1,22 @@
+{
+  "split_protocol": "official",
+  "evidence_mode": "detector_export",
+  "publishable_main_table": false,
+  "evidence_profile": "full-val-test",
+  "data_split_strategy": "train-val-as-test",
+  "G0_no_policy_leakage": true,
+  "G1_cooperation_improves_quality": true,
+  "G2_learned_saves_bits_vs_all": true,
+  "G3_learned_not_worse_than_no_coop": true,
+  "validation_auroc": 0.6988188953451129,
+  "validation_spearman": 0.5503881326866229,
+  "learned_threshold": 0.3461657995018767,
+  "paired_bootstrap_quality_learned_minus_no_coop": {
+    "mean_difference": 0.009409230013530275,
+    "ci_low": 0.0017254110129384707,
+    "ci_high": 0.01944122473530186,
+    "n_sequences": 9,
+    "bootstrap_samples": 2000,
+    "confidence": 0.95
+  }
+}

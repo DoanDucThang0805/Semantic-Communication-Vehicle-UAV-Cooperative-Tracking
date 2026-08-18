@@ -148,23 +148,36 @@ def main() -> None:
             next_track = {1: 1, 2: 1}
             previous_sequence = frame.sequence_id
         frame_gt = gt[(gt.sequence_id == frame.sequence_id) & (gt.frame_id == frame.frame_id)]
-        transform = None
-        if args.uav_frame == "agent2":
-            ego = yaml.safe_load(Path(frame.ego_yaml).read_text())
-            uav = yaml.safe_load(Path(frame.uav_yaml).read_text())
-            transform = pose_to_pose(uav["lidar_pose"], ego["lidar_pose"])
+        ego = yaml.safe_load(Path(frame.ego_yaml).read_text())
+        uav = yaml.safe_load(Path(frame.uav_yaml).read_text())
+        transform = pose_to_pose(uav["lidar_pose"], ego["lidar_pose"])
         for agent, folder in ((1, args.vehicle_npy), (2, args.uav_npy)):
             boxes, scores = load_predictions(folder, int(frame.prediction_index))
-            if agent == 2 and transform is not None:
+            if agent == 2 and args.uav_frame == "agent2":
                 boxes = transform_corners(boxes, transform)
             states = [corners_to_state(box) for box in boxes]
             offline_ids = match_offline_ids(states, frame_gt)
+            assigned_tracks: dict[int, int] = {}
+            if states and previous[agent]:
+                points = np.array([[state["x"], state["y"]] for state in states])
+                prior_ids = [track_id for track_id, _ in previous[agent]]
+                prior_points = np.array([point for _, point in previous[agent]])
+                cost = np.linalg.norm(
+                    prior_points[:, None, :] - points[None, :, :], axis=2
+                )
+                prior_indices, current_indices = linear_sum_assignment(cost)
+                for prior_index, current_index in zip(
+                    prior_indices, current_indices
+                ):
+                    if cost[prior_index, current_index] <= 4.0:
+                        assigned_tracks[int(current_index)] = prior_ids[
+                            int(prior_index)
+                        ]
             current = []
             for rank, (state, score, offline_id) in enumerate(zip(states, scores, offline_ids)):
                 point = np.array([state["x"], state["y"]])
-                candidates = [(tid, np.linalg.norm(point - old)) for tid, old in previous[agent]]
-                if candidates and min(candidates, key=lambda x: x[1])[1] <= 4.0:
-                    sender_tid = min(candidates, key=lambda x: x[1])[0]
+                if rank in assigned_tracks:
+                    sender_tid = assigned_tracks[rank]
                 else:
                     sender_tid = next_track[agent]
                     next_track[agent] += 1
@@ -178,8 +191,8 @@ def main() -> None:
                     "sender_track_id": sender_tid, "class_name": "vehicle", **state,
                     "vx": 0.0, "vy": 0.0, "sigma_pos": sigma_pos,
                     "sigma_vel": max(0.5, sigma_pos), "confidence": float(score),
-                    "agent_distance_m": 0.0 if agent == 1 else (
-                        float(np.linalg.norm(transform[:2, 3])) if transform is not None else 0.0
+                    "agent_distance_m": 0.0 if agent == 1 else float(
+                        np.linalg.norm(transform[:2, 3])
                     ),
                     "snr_db": 10.0, "p_loss": 0.0, "delay_ms": 20.0, "delivery_u": u,
                 })

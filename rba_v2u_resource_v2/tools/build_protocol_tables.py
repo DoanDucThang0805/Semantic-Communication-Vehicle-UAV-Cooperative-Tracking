@@ -51,16 +51,43 @@ def main() -> None:
     unknown = set(manifest["role"]) - allowed_roles
     if unknown:
         raise ValueError(f"Unknown roles in manifest: {sorted(unknown)}")
-    invalid_test = manifest[
-        (manifest.official_split == "test") & (manifest.role != "test")
-    ]
-    invalid_val = manifest[
-        (manifest.official_split == "val") & (manifest.role == "test")
-    ]
-    if not invalid_test.empty or not invalid_val.empty:
-        raise ValueError(
-            "Official test may only be test; official val may only be train/val."
-        )
+    strategies = set(manifest.get("split_strategy", pd.Series(["official"])))
+    if len(strategies) != 1:
+        raise ValueError("Manifest must use exactly one split strategy.")
+    split_strategy = next(iter(strategies))
+    if split_strategy == "train-val-as-test":
+        invalid_development = manifest[
+            (manifest.official_split == "train")
+            & (~manifest.role.isin(["train", "val"]))
+        ]
+        invalid_evaluation = manifest[
+            (manifest.official_split == "val") & (manifest.role != "test")
+        ]
+        invalid_source = manifest[
+            ~manifest.official_split.isin(["train", "val"])
+        ]
+        if (
+            not invalid_development.empty
+            or not invalid_evaluation.empty
+            or not invalid_source.empty
+        ):
+            raise ValueError(
+                "Remapped protocol requires official train -> train/val and "
+                "official val -> test."
+            )
+    elif split_strategy == "official":
+        invalid_test = manifest[
+            (manifest.official_split == "test") & (manifest.role != "test")
+        ]
+        invalid_val = manifest[
+            (manifest.official_split == "val") & (manifest.role == "test")
+        ]
+        if not invalid_test.empty or not invalid_val.empty:
+            raise ValueError(
+                "Official test may only be test; official val may only be train/val."
+            )
+    else:
+        raise ValueError(f"Unknown split strategy: {split_strategy}")
 
     parts = [load_pair(args.val_observations, args.val_ground_truth)]
     if args.test_observations:
@@ -115,8 +142,13 @@ def main() -> None:
         "evidence_label": (
             "full_official_val_test"
             if manifest["profile"].eq("full-val-test").all()
-            else "selected_sequence_subset"
+            else (
+                "train_val_as_test_subset"
+                if split_strategy == "train-val-as-test"
+                else "selected_sequence_subset"
+            )
         ),
+        "split_strategy": split_strategy,
     }
     (args.output / "CP3_protocol_report.json").write_text(
         json.dumps(report, indent=2), encoding="utf-8"
