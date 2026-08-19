@@ -179,6 +179,11 @@ class CVTracker:
 
     def update_batch(self, rows: list[dict], external: bool) -> None:
         if not rows:
+            # ``predict`` increments ``missed`` before every frame.  Empty
+            # detector frames must therefore still retire stale tracks.
+            self.tracks = [
+                t for t in self.tracks if t.missed <= self.max_missed_frames
+            ]
             return
         if not self.tracks:
             for row in rows:
@@ -187,10 +192,17 @@ class CVTracker:
         points = np.array([[row["x"], row["y"]] for row in rows], dtype=float)
         centers = np.array([track.x[:2] for track in self.tracks], dtype=float)
         cost = np.linalg.norm(centers[:, None, :] - points[None, :, :], axis=2)
-        ti, oi = linear_sum_assignment(cost)
+        # The distance gate is part of association, not a post-hoc filter.
+        # Otherwise one short invalid edge can make Hungarian sacrifice two
+        # valid matches (and spuriously spawn a new track).
+        invalid_cost = 1e9
+        gated_cost = np.where(
+            cost <= self.association_threshold_m, cost, invalid_cost
+        )
+        ti, oi = linear_sum_assignment(gated_cost)
         used_obs = set()
         for track_idx, obs_idx in zip(ti, oi):
-            if cost[track_idx, obs_idx] <= self.association_threshold_m:
+            if gated_cost[track_idx, obs_idx] < invalid_cost:
                 # Force the assigned track by applying the Kalman equations inline.
                 track = self.tracks[int(track_idx)]
                 z, R = self._measurement(rows[int(obs_idx)])

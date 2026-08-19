@@ -1,0 +1,27 @@
+{
+  "checkpoint": "MANUSCRIPT_FIGURES",
+  "source_directory": "/media/icnlab/Data/Thang/rba_semantic/rba_v2u_resource_v2/work/reviewed_final/manuscript",
+  "inputs_sha256": {
+    "table6": "d623d55016daa23862dd687156eb4b4d32b546b06643699e88435e21a65a6fba",
+    "matched_curves": "9080a5097c8e1cf1de5fb1e0bbd7c2afaee178fa2eb8e7000b2bf83704086c2c",
+    "matched_tracking": "ab6ca5cfba755d01b5f771a29ba581e519c03f08fa7a120101de1d5672a91495",
+    "matched_bootstrap": "e7bbf337d880304a7d409318491bedf30576d972924d6b5bbb9bea2840d066f8",
+    "ablation_bootstrap": "0ca240d4c1d87fe17b3097560987104bc5e2e20e2c4427c34d0588a6a61acf8d",
+    "channel": "aeb577bec83224c3d5db283e8dde3228bce59868e560eac6faf07bbe3e11d4ed"
+  },
+  "outputs": [
+    "fig1_main_quality_resource_tradeoff.pdf",
+    "fig1_main_quality_resource_tradeoff.png",
+    "fig2_matched_budget_operating_curves.pdf",
+    "fig2_matched_budget_operating_curves.png",
+    "fig3_channel_robustness.pdf",
+    "fig3_channel_robustness.png",
+    "fig4_paired_bootstrap_confidence_intervals.pdf",
+    "fig4_paired_bootstrap_confidence_intervals.png"
+  ],
+  "formats": {
+    "paper": "PDF vector",
+    "preview": "PNG 300 dpi"
+  },
+  "interpretation_source": "FINAL_AUDIT.md"
+}

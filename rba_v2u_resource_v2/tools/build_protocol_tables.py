@@ -140,11 +140,11 @@ def main() -> None:
         "sequences_by_role": {key: len(value) for key, value in role_sets.items()},
         "overlap": overlaps,
         "evidence_label": (
-            "full_official_val_test"
-            if manifest["profile"].eq("full-val-test").all()
+            "train_val_as_test_subset"
+            if split_strategy == "train-val-as-test"
             else (
-                "train_val_as_test_subset"
-                if split_strategy == "train-val-as-test"
+                "full_official_val_test"
+                if manifest["profile"].eq("full-val-test").all()
                 else "selected_sequence_subset"
             )
         ),

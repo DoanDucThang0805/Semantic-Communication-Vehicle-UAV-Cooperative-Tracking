@@ -14,7 +14,13 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import roc_auc_score
 
 from .codec import CodecConfig, ObjectSemanticCodec
-from .schema import POLICY_FEATURE_COLUMNS, assert_no_policy_leakage, validate_tables
+from .schema import (
+    GT_COLUMNS,
+    OBS_COLUMNS,
+    POLICY_FEATURE_COLUMNS,
+    assert_no_policy_leakage,
+    validate_tables,
+)
 from .statistics import paired_bootstrap
 from .table_io import preferred_table_path, read_table, write_table
 from .tracker import CVTracker
@@ -40,7 +46,10 @@ def _stable_u(*parts, seed: int) -> float:
 def assign_dev_splits(observations: pd.DataFrame, ground_truth: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, str]:
     names = sorted(observations["split"].unique())
     if {"train", "val", "test"}.issubset(names):
-        return observations, ground_truth, "official"
+        # The role names alone do not prove that ``test`` came from the
+        # official test release (the fallback protocol maps official-val to
+        # test).  Preserve that distinction for evidence reporting.
+        return observations, ground_truth, "preassigned_sequence_split"
     sequences = sorted(observations["sequence_id"].unique())
     mapping = {}
     for i, sequence in enumerate(sequences):
@@ -64,9 +73,57 @@ def _gt_lookup(gt: pd.DataFrame) -> dict:
     }
 
 
+def _inside_evaluation_range(table: pd.DataFrame, bounds) -> pd.Series:
+    if bounds is None:
+        return pd.Series(True, index=table.index)
+    x_min, y_min, x_max, y_max = map(float, bounds)
+    return table["x"].between(x_min, x_max) & table["y"].between(y_min, y_max)
+
+
+def _evaluation_ground_truth(ground_truth: pd.DataFrame, cfg: dict) -> pd.DataFrame:
+    """Select exactly the vehicle GT population used by the main evaluator."""
+    tracking_cfg = cfg.get("tracking_evaluation")
+    if not tracking_cfg:
+        return ground_truth
+    selected = ground_truth
+    classes = tuple(str(v).lower() for v in tracking_cfg.get("gt_classes", []))
+    if classes and "class_name" in selected:
+        selected = selected[
+            selected["class_name"].astype(str).str.lower().isin(classes)
+        ]
+    bounds = tracking_cfg.get(
+        "evaluation_range_xy", cfg.get("dataset", {}).get("evaluation_range_xy")
+    )
+    return selected[_inside_evaluation_range(selected, bounds)].copy()
+
+
+def _evaluation_tracks(tracks: list[dict], cfg: dict) -> list[dict]:
+    """Apply the same class/range population to diagnostic predictions."""
+    tracking_cfg = cfg.get("tracking_evaluation")
+    if not tracking_cfg or not tracks:
+        return tracks
+    selected = pd.DataFrame(tracks)
+    classes = tuple(
+        str(v).lower()
+        for v in tracking_cfg.get("prediction_classes", [])
+    )
+    if classes and "class_name" in selected:
+        selected = selected[
+            selected["class_name"].astype(str).str.lower().isin(classes)
+        ]
+    bounds = tracking_cfg.get(
+        "evaluation_range_xy", cfg.get("dataset", {}).get("evaluation_range_xy")
+    )
+    selected = selected[_inside_evaluation_range(selected, bounds)]
+    return selected.to_dict("records")
+
+
 def build_candidates(observations: pd.DataFrame, ground_truth: pd.DataFrame, cfg: dict, codec: ObjectSemanticCodec) -> pd.DataFrame:
     assert_no_policy_leakage(POLICY_FEATURE_COLUMNS)
-    truth = _gt_lookup(ground_truth)
+    # The PointPillar export is a generic vehicle class.  Do not supervise it
+    # with nearby pedestrian/cyclist IDs or GT outside the locked benchmark
+    # range.
+    truth = _gt_lookup(_evaluation_ground_truth(ground_truth, cfg))
     rows = []
     sequences = sorted(
         set(observations["sequence_id"].astype(str))
@@ -124,9 +181,9 @@ def train_utility(
     train = candidates[candidates.split == "train"]
     val = candidates[candidates.split == "val"]
     if train.empty:
-        train = candidates
+        raise ValueError("Utility fitting requires a non-empty train split.")
     if val.empty:
-        val = candidates
+        raise ValueError("Threshold selection requires a non-empty validation split.")
     u = cfg["utility_model"]
     model = RandomForestRegressor(
         n_estimators=u["n_estimators"],
@@ -155,8 +212,14 @@ def _match_metrics(tracks: list[dict], gt_rows: pd.DataFrame, threshold: float =
     a = np.array([[t["x"], t["y"]] for t in tracks])
     b = gt_rows[["x", "y"]].to_numpy()
     cost = np.linalg.norm(a[:, None, :] - b[None, :, :], axis=2)
-    ti, gi = linear_sum_assignment(cost)
-    distances = [cost[i, j] for i, j in zip(ti, gi) if cost[i, j] <= threshold]
+    invalid_cost = 1e9
+    gated_cost = np.where(cost <= threshold, cost, invalid_cost)
+    ti, gi = linear_sum_assignment(gated_cost)
+    distances = [
+        cost[i, j]
+        for i, j in zip(ti, gi)
+        if gated_cost[i, j] < invalid_cost
+    ]
     matched = len(distances)
     return float(sum(d * d for d in distances)), matched, len(tracks) - matched, len(gt_rows) - matched
 
@@ -182,6 +245,7 @@ def replay_policy(
         if message_bits_for_feature is not None
         else int(codec.payload_bits)
     )
+    ground_truth = _evaluation_ground_truth(ground_truth, cfg)
     total_bits = sent = delivered = total_candidates = 0
     sq = 0.0
     matched = fp = fn = frames = 0
@@ -301,7 +365,10 @@ def replay_policy(
                             **track,
                         }
                     )
-            f_sq, f_m, f_fp, f_fn = _match_metrics(snapshot, gt_frame)
+            diagnostic_snapshot = _evaluation_tracks(snapshot, cfg)
+            f_sq, f_m, f_fp, f_fn = _match_metrics(
+                diagnostic_snapshot, gt_frame
+            )
             sq += f_sq
             matched += f_m
             fp += f_fp
@@ -339,18 +406,13 @@ def _run_signature(
     digest = hashlib.sha256(
         json.dumps(cfg, sort_keys=True, default=str).encode("utf-8")
     )
+    digest.update(b"rba-v2u-run-signature-v2")
     for table, columns in (
-        (
-            observations,
-            [
-                "sequence_id", "frame_id", "agent_id", "sender_track_id",
-                "x", "y", "confidence",
-            ],
-        ),
-        (ground_truth, ["sequence_id", "frame_id", "object_id", "x", "y"]),
+        (observations, OBS_COLUMNS),
+        (ground_truth, GT_COLUMNS),
     ):
         hashed = pd.util.hash_pandas_object(
-            table[columns], index=False
+            table[columns], index=True
         ).to_numpy(dtype=np.uint64)
         digest.update(hashed.tobytes())
     return digest.hexdigest()
@@ -400,6 +462,10 @@ def run_experiment(
     test_obs = observations[observations.split == "test"]
     test_gt = ground_truth[ground_truth.split == "test"]
     if test_obs.empty:
+        if cfg.get("data_mode") == "detector_export":
+            raise ValueError(
+                "Detector-export evaluation requires a non-empty held-out test split."
+            )
         test_obs, test_gt = observations, ground_truth
     policies = ["no_coop", "all", "periodic_3", "random_30", "uncertainty", "innovation", "learned"]
     policy_dir = output / "CP6_policies"
@@ -465,12 +531,28 @@ def run_experiment(
         cfg["statistics"]["confidence_level"],
         cfg["seed"],
     )
+    minimum_spearman = float(
+        cfg.get("selection", {}).get("minimum_spearman", 0.20)
+    )
+    minimum_auroc = float(
+        cfg.get("selection", {}).get("minimum_auroc", 0.62)
+    )
+    g4_pass = (
+        model_report["validation_spearman"] is not None
+        and model_report["validation_auroc"] is not None
+        and float(model_report["validation_spearman"]) >= minimum_spearman
+        and float(model_report["validation_auroc"]) >= minimum_auroc
+    )
+    g5_pass = (
+        learned["bits_total"] < all_policy["bits_total"]
+        and float(bootstrap["ci_low"]) > 0.0
+    )
     gates = {
         "split_protocol": split_protocol,
         "evidence_mode": cfg.get("data_mode", "unknown"),
         "publishable_main_table": (
             cfg.get("data_mode") == "detector_export"
-            and split_protocol == "official"
+            and split_protocol == "preassigned_sequence_split"
             and cfg.get("evidence_profile") == "full-val-test"
             and cfg.get("split_strategy", "official") == "official"
         ),
@@ -480,6 +562,12 @@ def run_experiment(
         "G1_cooperation_improves_quality": all_policy["quality_score"] > no["quality_score"],
         "G2_learned_saves_bits_vs_all": learned["bits_total"] < all_policy["bits_total"],
         "G3_learned_not_worse_than_no_coop": learned["quality_score"] >= no["quality_score"] - 0.02,
+        "G4_validation_utility_predictable": g4_pass,
+        "G4_thresholds": {
+            "minimum_spearman": minimum_spearman,
+            "minimum_auroc": minimum_auroc,
+        },
+        "G5_test_quality_bit_ci_positive": g5_pass,
         **model_report,
         "paired_bootstrap_quality_learned_minus_no_coop": bootstrap,
     }

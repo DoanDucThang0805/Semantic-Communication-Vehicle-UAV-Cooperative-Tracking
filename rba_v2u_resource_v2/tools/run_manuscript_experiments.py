@@ -838,6 +838,8 @@ def _write_report(
     matched_ci = pd.read_csv(output / "matched_budget_paired_bootstrap.csv")
     matched_ci = matched_ci[matched_ci.metric == "quality_score"]
     matched_ci_rows = []
+    supported_matched: list[str] = []
+    unsupported_matched: list[str] = []
     for row in matched_ci.itertuples(index=False):
         # Stored bootstrap direction is baseline - learned.  Present the
         # manuscript-facing direction RBA - baseline explicitly.
@@ -845,6 +847,8 @@ def _write_report(
         ci_low = -float(row.ci_high)
         ci_high = -float(row.ci_low)
         supported = "yes" if ci_low > 0.0 else "no"
+        destination = supported_matched if ci_low > 0.0 else unsupported_matched
+        destination.append(str(row.variant))
         matched_ci_rows.append(
             f"| {row.variant} | {_fmt(delta, 6)} | "
             f"[{_fmt(ci_low, 6)}, {_fmt(ci_high, 6)}] | {supported} |\n"
@@ -868,7 +872,7 @@ def _write_report(
         "This is not an official-test benchmark.\n\n"
         "## Replacement for Table 5\n\n"
         "Real archive materialization, official PointPillar cache generation, the full held-out "
-        "run, eleven unit/protocol tests, and public AB3DMOT-compatible tracking evaluation are complete.\n\n"
+        "run, fourteen unit/protocol tests, and public AB3DMOT-compatible tracking evaluation are complete.\n\n"
         "## Replacement for Table 6\n\n"
         "| Policy | AMOTA ↑ | MOTA ↑ | RMSEp ↓ | bit/s ↓ | Send% ↓ |\n"
         "|---|---:|---:|---:|---:|---:|\n"
@@ -900,9 +904,11 @@ def _write_report(
         "|---|---:|---:|:---:|\n"
         + "".join(matched_ci_rows)
         + "\nAt the nearest observed bitrate, the positive-CI quality claim is supported "
-        "against Innovation, Random, and Periodic, but not against Uncertainty. "
-        "The receiver-belief, innovation/NIS, and channel-feature ablations do not "
-        "show a positive held-out sequence-level quality CI for the full model. "
+        f"against {', '.join(supported_matched) if supported_matched else 'none of the baselines'}; "
+        f"it is not established against {', '.join(unsupported_matched) if unsupported_matched else 'any remaining baseline'}. "
+        "The receiver-belief, innovation/NIS, sender-confidence-only, and "
+        "channel-feature ablations do not show a positive held-out "
+        "sequence-level quality CI for the full model. "
         "These negative/inconclusive results must remain visible in any manuscript update.\n"
         + "\n## Interpretation boundary\n\n"
         "The public AB3DMOT metric definitions are reproduced in-repository. The unpublished "
@@ -931,9 +937,35 @@ def main() -> None:
         choices=["ablations", "channel", "matched", "report"],
         default=["ablations", "channel", "matched", "report"],
     )
+    parser.add_argument(
+        "--channel-delays",
+        nargs="+",
+        type=float,
+        help=(
+            "Optional checkpoint-parallel delay subset for the channel section. "
+            "The default remains the complete configured sweep."
+        ),
+    )
     args = parser.parse_args()
 
     cfg = yaml.safe_load(args.config.read_text(encoding="utf-8"))
+    if args.channel_delays is not None:
+        configured_values = list(
+            cfg["channel"].get("delay_sweep_ms", [])
+        )
+        configured = {float(value) for value in configured_values}
+        requested = {float(value) for value in args.channel_delays}
+        unknown = requested - configured
+        if unknown:
+            raise ValueError(
+                f"Channel delay subset is outside the locked sweep: {sorted(unknown)}"
+            )
+        # Retain the locked YAML value's representation (e.g. integer 300)
+        # so checkpoint slugs are identical to the complete sweep runner.
+        lookup = {float(value): value for value in configured_values}
+        cfg["channel"]["delay_sweep_ms"] = [
+            lookup[float(value)] for value in args.channel_delays
+        ]
     observations = read_table(
         args.observations,
         string_columns=("sequence_id", "timestamp", "source_object_id"),

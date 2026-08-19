@@ -76,6 +76,7 @@ def join_export_index(index: pd.DataFrame, export_path: Path | None) -> pd.DataF
     result["timestamp"] = result["timestamp"].astype(str)
     if export_path is None:
         result["prediction_index"] = result["global_index"].astype(int)
+        result["prediction_coordinate_frame"] = pd.NA
         return result
     exported = read_table(
         export_path, string_columns=("sequence_id", "timestamp")
@@ -83,8 +84,14 @@ def join_export_index(index: pd.DataFrame, export_path: Path | None) -> pd.DataF
     keys = ["sequence_id", "timestamp"]
     if exported.duplicated(keys).any():
         raise ValueError("export-index has duplicate (sequence_id, timestamp) keys")
-    exported = exported[keys + ["global_index"]].rename(
-        columns={"global_index": "prediction_index"}
+    export_columns = keys + ["global_index"]
+    if "coordinate_frame" in exported:
+        export_columns.append("coordinate_frame")
+    exported = exported[export_columns].rename(
+        columns={
+            "global_index": "prediction_index",
+            "coordinate_frame": "prediction_coordinate_frame",
+        }
     )
     result = result.merge(exported, on=keys, how="left", validate="one_to_one")
     missing = result["prediction_index"].isna()
@@ -92,6 +99,8 @@ def join_export_index(index: pd.DataFrame, export_path: Path | None) -> pd.DataF
         examples = result.loc[missing, keys].head(3).to_dict("records")
         raise ValueError(f"{int(missing.sum())} frames missing in export-index: {examples}")
     result["prediction_index"] = result["prediction_index"].astype(int)
+    if "prediction_coordinate_frame" not in result:
+        result["prediction_coordinate_frame"] = pd.NA
     return result
 
 
@@ -102,10 +111,12 @@ def match_offline_ids(states: list[dict], gt: pd.DataFrame, threshold: float = 5
     a = np.array([[s["x"], s["y"]] for s in states])
     b = gt[["x", "y"]].to_numpy()
     cost = np.linalg.norm(a[:, None] - b[None], axis=2)
-    ii, jj = linear_sum_assignment(cost)
+    invalid_cost = 1e9
+    gated_cost = np.where(cost <= threshold, cost, invalid_cost)
+    ii, jj = linear_sum_assignment(gated_cost)
     ids = gt["object_id"].astype(str).tolist()
     for i, j in zip(ii, jj):
-        if cost[i, j] <= threshold:
+        if gated_cost[i, j] < invalid_cost:
             result[int(i)] = ids[int(j)]
     return result
 
@@ -120,7 +131,13 @@ def main() -> None:
     )
     p.add_argument("--vehicle-npy", type=Path, required=True)
     p.add_argument("--uav-npy", type=Path, required=True)
-    p.add_argument("--uav-frame", choices=["agent1", "agent2"], default="agent2")
+    p.add_argument(
+        "--uav-frame", choices=["auto", "agent1", "agent2"], default="auto",
+        help=(
+            "Coordinate frame of cached UAV boxes. Auto requires and trusts "
+            "export_index.csv metadata; official exporter caches agent1_ego."
+        ),
+    )
     p.add_argument("--ground-truth", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
     p.add_argument(
@@ -130,14 +147,43 @@ def main() -> None:
         help="Auto prefers Parquet and falls back to compressed CSV.",
     )
     p.add_argument("--seed", type=int, default=20260728)
+    p.add_argument(
+        "--gt-classes", nargs="+", default=["car", "truck"],
+        help="Offline-supervision GT classes; defaults to the vehicle benchmark.",
+    )
+    p.add_argument(
+        "--evaluation-range-xy", nargs=4, type=float,
+        default=[-15.0, -80.0, 100.0, 80.0],
+        metavar=("X_MIN", "Y_MIN", "X_MAX", "Y_MAX"),
+    )
     args = p.parse_args()
     index = read_table(
         args.frame_index, string_columns=("sequence_id", "timestamp")
     )
     index = join_export_index(index, args.export_index)
+    if args.uav_frame == "auto":
+        if index["prediction_coordinate_frame"].isna().any():
+            raise ValueError(
+                "--uav-frame auto requires coordinate_frame in export-index."
+            )
+        coordinate_frames = set(
+            index["prediction_coordinate_frame"].astype(str).str.lower()
+        )
+        unknown_frames = coordinate_frames - {"agent1", "agent1_ego", "agent2", "agent2_local"}
+        if unknown_frames:
+            raise ValueError(
+                f"Unknown prediction coordinate frame(s): {sorted(unknown_frames)}"
+            )
     gt = read_table(
         args.ground_truth, string_columns=("sequence_id", "timestamp", "object_id")
     )
+    gt_classes = {str(value).lower() for value in args.gt_classes}
+    x_min, y_min, x_max, y_max = args.evaluation_range_xy
+    supervision_gt = gt[
+        gt["class_name"].astype(str).str.lower().isin(gt_classes)
+        & gt["x"].between(x_min, x_max)
+        & gt["y"].between(y_min, y_max)
+    ].copy()
     rows = []
     previous: dict[int, list[tuple[int, np.ndarray]]] = {1: [], 2: []}
     next_track = {1: 1, 2: 1}
@@ -147,13 +193,21 @@ def main() -> None:
             previous = {1: [], 2: []}
             next_track = {1: 1, 2: 1}
             previous_sequence = frame.sequence_id
-        frame_gt = gt[(gt.sequence_id == frame.sequence_id) & (gt.frame_id == frame.frame_id)]
+        frame_gt = supervision_gt[
+            (supervision_gt.sequence_id == frame.sequence_id)
+            & (supervision_gt.frame_id == frame.frame_id)
+        ]
         ego = yaml.safe_load(Path(frame.ego_yaml).read_text())
         uav = yaml.safe_load(Path(frame.uav_yaml).read_text())
         transform = pose_to_pose(uav["lidar_pose"], ego["lidar_pose"])
         for agent, folder in ((1, args.vehicle_npy), (2, args.uav_npy)):
             boxes, scores = load_predictions(folder, int(frame.prediction_index))
-            if agent == 2 and args.uav_frame == "agent2":
+            cached_uav_frame = args.uav_frame
+            if cached_uav_frame == "auto":
+                cached_uav_frame = str(
+                    frame.prediction_coordinate_frame
+                ).lower()
+            if agent == 2 and cached_uav_frame in {"agent2", "agent2_local"}:
                 boxes = transform_corners(boxes, transform)
             states = [corners_to_state(box) for box in boxes]
             offline_ids = match_offline_ids(states, frame_gt)
@@ -165,11 +219,13 @@ def main() -> None:
                 cost = np.linalg.norm(
                     prior_points[:, None, :] - points[None, :, :], axis=2
                 )
-                prior_indices, current_indices = linear_sum_assignment(cost)
+                invalid_cost = 1e9
+                gated_cost = np.where(cost <= 4.0, cost, invalid_cost)
+                prior_indices, current_indices = linear_sum_assignment(gated_cost)
                 for prior_index, current_index in zip(
                     prior_indices, current_indices
                 ):
-                    if cost[prior_index, current_index] <= 4.0:
+                    if gated_cost[prior_index, current_index] < invalid_cost:
                         assigned_tracks[int(current_index)] = prior_ids[
                             int(prior_index)
                         ]

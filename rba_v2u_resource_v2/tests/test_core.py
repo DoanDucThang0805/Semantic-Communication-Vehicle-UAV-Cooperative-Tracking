@@ -14,15 +14,102 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tools"))
 
 from rba_v2u.codec import CodecConfig, FloatObjectCodec, ObjectSemanticCodec
-from rba_v2u.experiment import replay_policy
+from rba_v2u.experiment import (
+    _evaluation_ground_truth,
+    _match_metrics,
+    replay_policy,
+)
 from rba_v2u.geometry import pose_to_pose, transform_center_yaw
 from rba_v2u.resource_plan import ArchiveEntry, pair_archives, select_protocol
 from rba_v2u.schema import POLICY_FEATURE_COLUMNS, assert_no_policy_leakage
+from rba_v2u.tracker import CVTracker
 from rba_v2u.v2u4real import safe_extract_archive
-from convert_opencood_npy import join_export_index, load_predictions
+from convert_opencood_npy import (
+    join_export_index,
+    load_predictions,
+    match_offline_ids,
+)
 
 
 class CoreTests(unittest.TestCase):
+    @staticmethod
+    def _tracker_row(x: float, y: float) -> dict:
+        return {
+            "x": x,
+            "y": y,
+            "z": 0.0,
+            "vx": 0.0,
+            "vy": 0.0,
+            "sigma_pos": 0.5,
+            "sigma_vel": 0.5,
+            "class_name": "vehicle",
+            "length": 4.0,
+            "width": 1.8,
+            "height": 1.5,
+            "yaw": 0.0,
+            "confidence": 0.9,
+        }
+
+    def test_tracker_retires_tracks_on_empty_detector_frames(self):
+        tracker = CVTracker(dt=0.1, max_missed_frames=2)
+        tracker.update_batch([self._tracker_row(0.0, 0.0)], external=False)
+        for _ in range(3):
+            tracker.predict()
+            tracker.update_batch([], external=False)
+        self.assertEqual(tracker.tracks, [])
+
+    def test_distance_gate_precedes_hungarian_assignment(self):
+        # Raw Hungarian selects the zero-length diagonal plus an invalid
+        # 5.66-m edge.  Gating first preserves the two valid 4-m edges.
+        tracker = CVTracker(dt=0.1, association_threshold_m=5.0)
+        tracker.update_batch(
+            [self._tracker_row(4.0, 0.0), self._tracker_row(0.0, 0.0)],
+            external=False,
+        )
+        tracker.update_batch(
+            [self._tracker_row(0.0, 4.0), self._tracker_row(0.0, 0.0)],
+            external=False,
+        )
+        self.assertEqual(len(tracker.tracks), 2)
+
+        tracks = [{"x": 4.0, "y": 0.0}, {"x": 0.0, "y": 0.0}]
+        truth = pd.DataFrame(
+            [{"x": 0.0, "y": 4.0}, {"x": 0.0, "y": 0.0}]
+        )
+        _, matched, fp, fn = _match_metrics(tracks, truth, threshold=5.0)
+        self.assertEqual((matched, fp, fn), (2, 0, 0))
+
+        states = [{"x": 4.0, "y": 0.0}, {"x": 0.0, "y": 0.0}]
+        ids = match_offline_ids(
+            states,
+            pd.DataFrame(
+                [
+                    {"object_id": "north", "x": 0.0, "y": 4.0},
+                    {"object_id": "origin", "x": 0.0, "y": 0.0},
+                ]
+            ),
+            threshold=5.0,
+        )
+        self.assertEqual(ids, ["origin", "north"])
+
+    def test_vehicle_utility_gt_uses_locked_class_and_range(self):
+        ground_truth = pd.DataFrame(
+            [
+                {"class_name": "car", "x": 0.0, "y": 0.0},
+                {"class_name": "truck", "x": 10.0, "y": 0.0},
+                {"class_name": "cyclist", "x": 1.0, "y": 0.0},
+                {"class_name": "car", "x": 101.0, "y": 0.0},
+            ]
+        )
+        cfg = {
+            "tracking_evaluation": {
+                "gt_classes": ["car", "truck"],
+                "evaluation_range_xy": [-15.0, -80.0, 100.0, 80.0],
+            }
+        }
+        selected = _evaluation_ground_truth(ground_truth, cfg)
+        self.assertEqual(selected["class_name"].tolist(), ["car", "truck"])
+
     def test_all_late_learned_batch_matches_per_candidate_path(self):
         class ConstantModel:
             def predict(self, rows):
@@ -222,6 +309,7 @@ class CoreTests(unittest.TestCase):
                     "sequence_id": ["s1"],
                     "timestamp": ["0.100"],
                     "global_index": [12],
+                    "coordinate_frame": ["agent1_ego"],
                 }
             ).to_csv(export, index=False)
             frame_index = pd.DataFrame(
@@ -233,6 +321,9 @@ class CoreTests(unittest.TestCase):
             )
             joined = join_export_index(frame_index, export)
             self.assertEqual(int(joined.loc[0, "prediction_index"]), 12)
+            self.assertEqual(
+                joined.loc[0, "prediction_coordinate_frame"], "agent1_ego"
+            )
 
 
 if __name__ == "__main__":
