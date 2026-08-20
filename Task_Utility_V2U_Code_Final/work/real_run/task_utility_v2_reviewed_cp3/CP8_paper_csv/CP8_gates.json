@@ -1,0 +1,24 @@
+{
+  "G0_no_sequence_leakage": true,
+  "G1_packet_is_exactly_208_bits": true,
+  "G2_weight_locked_on_validation_only": true,
+  "G3_task_utility_predictable": false,
+  "G4_all_object_improves_receiver_only_AMOTA": true,
+  "G5_reference_rate_AMOTA_CI_positive_vs_competitors": {
+    "ecd": false,
+    "innovation": false,
+    "kld": false,
+    "uncertainty": false
+  },
+  "G6_frontier_AMOTA_CI_positive_vs_competitors": {
+    "ecd": false,
+    "innovation": false,
+    "kld": false,
+    "uncertainty": false
+  },
+  "G6_frontier_claim_pass": false,
+  "G7_channel_results_generated": true,
+  "locked_lambda_id": 0.0,
+  "primary_rate_bps": 140.0,
+  "signature": "fbdb4ea0f4011187f90b6a8e9fbb57d1a1bb8c0493df25df73f442b310c6d498"
+}

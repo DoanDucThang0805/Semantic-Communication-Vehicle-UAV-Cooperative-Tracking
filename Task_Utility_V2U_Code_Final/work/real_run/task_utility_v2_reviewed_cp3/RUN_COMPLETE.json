@@ -1,0 +1,10 @@
+{
+  "complete": true,
+  "data_config_signature": "992b4a2f59467a6cdc6e20417962fb1e6242e2b25dbb327d4feb2e1e147b7000",
+  "locked_lambda_id": 0.0,
+  "packet_bits": 208,
+  "paper_csv_dir": "work/real_run/task_utility_v2_reviewed_cp3/CP8_paper_csv",
+  "primary_rate_bps": 140.0,
+  "signature": "fbdb4ea0f4011187f90b6a8e9fbb57d1a1bb8c0493df25df73f442b310c6d498",
+  "source_signature": "74cb17d63266a1afc482d93d1322ecf614ca856ed911e667d93bffbf7650c648"
+}

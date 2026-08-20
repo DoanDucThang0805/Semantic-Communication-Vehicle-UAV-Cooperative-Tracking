@@ -1,0 +1,107 @@
+@page {
+  size: A4;
+  margin: 17mm 15mm 18mm 15mm;
+}
+
+html {
+  font-family: "Noto Sans", "DejaVu Sans", sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.48;
+  color: #172033;
+}
+
+body {
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+h1, h2, h3 {
+  color: #163a63;
+  page-break-after: avoid;
+}
+
+h1 {
+  margin-top: 1.3em;
+  border-bottom: 2px solid #2c6aa0;
+  padding-bottom: 0.2em;
+  font-size: 18pt;
+}
+
+h2 { font-size: 14pt; }
+h3 { font-size: 12pt; }
+
+p, li {
+  text-align: justify;
+}
+
+code {
+  font-family: "Liberation Mono", monospace;
+  font-size: 8.7pt;
+  overflow-wrap: anywhere;
+  color: #243b53;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.7em 0 1.1em 0;
+  font-size: 8.2pt;
+  page-break-inside: auto;
+}
+
+thead {
+  display: table-header-group;
+}
+
+tr {
+  page-break-inside: avoid;
+}
+
+th, td {
+  border: 1px solid #b8c4d1;
+  padding: 4px 5px;
+  vertical-align: top;
+}
+
+th {
+  background: #dce9f5;
+  color: #14324f;
+  font-weight: 700;
+}
+
+tr:nth-child(even) td {
+  background: #f6f9fc;
+}
+
+blockquote {
+  border-left: 4px solid #2c6aa0;
+  background: #edf5fb;
+  margin: 1em 0;
+  padding: 0.6em 1em;
+}
+
+img {
+  display: block;
+  max-width: 96%;
+  max-height: 175mm;
+  object-fit: contain;
+  margin: 1em auto;
+  page-break-inside: avoid;
+}
+
+.title {
+  color: #12395d;
+  font-size: 24pt;
+  text-align: center;
+  margin-top: 20mm;
+}
+
+.subtitle, .date {
+  text-align: center;
+  color: #49657f;
+}
+
+strong {
+  color: #102f4c;
+}
+

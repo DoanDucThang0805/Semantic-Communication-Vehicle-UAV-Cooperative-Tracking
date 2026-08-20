@@ -1,0 +1,7 @@
+event_category,n_eligible_candidates,has_representative_example
+track_recovery,55,True
+occlusion_exit,40,True
+identity_risk_correction,0,False
+localization_correction,1095,True
+harmful_update,1174,True
+redundant_update,224,True

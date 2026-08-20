@@ -1,0 +1,178 @@
+\documentclass[10pt,journal,onecolumn]{IEEEtran}
+\usepackage[utf8]{vietnam}
+\usepackage[T5]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,array}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\geometry{top=18mm,bottom=20mm,left=18mm,right=18mm}
+\setlist{nosep,leftmargin=*}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,columns=fullflexible,showstringspaces=false}
+\hypersetup{hidelinks}
+
+\title{Hướng dẫn chạy thực nghiệm Task-Utility-Guided Semantic Object Updates\\trên V2U4Real}
+\author{Tài liệu kỹ thuật đi kèm mã nguồn -- phiên bản 1.1, 19/08/2026}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Tài liệu hướng dẫn chạy phần thực nghiệm cho bài toán lựa chọn cập nhật đối tượng ngữ nghĩa theo giá trị nhiệm vụ trong bám hợp tác xe--UAV. Mã giữ nguyên detector, hệ tọa độ phía thu, bộ bám Kalman và gói đối tượng 208 bit của pipeline đã kiểm tra. Phần mới gồm nhãn utility phản thực dựa trên lỗi bám, khóa trọng số trên validation, lựa chọn top-$K$ theo token bucket, KLD/ECD baseline, đánh giá AB3DMOT và bootstrap theo sequence. Quy trình có checkpoint và có thể tiếp tục sau khi mất điện.
+\end{abstract}
+
+\begin{IEEEkeywords}
+truyền thông ngữ nghĩa, bám đối tượng hợp tác, vehicle--UAV, giá trị nhiệm vụ, giới hạn băng thông, V2U4Real.
+\end{IEEEkeywords}
+
+\section{Phạm vi và phần được tái sử dụng}
+Không chạy lại PointPillar nếu cache detector cũ còn hợp lệ. Giữ nguyên: (i) dữ liệu V2U4Real đã chuẩn hóa; (ii) per-agent pre-fusion detector cache trong hệ agent~1; (iii) receiver tracker; (iv) codec 208 bit; (v) split sequence train/val/test đã khóa; và (vi) evaluator AB3DMOT-compatible.
+
+Chạy nhánh mới trong thư mục riêng, ví dụ \texttt{work/task\_utility\_v1}. Không ghi đè \texttt{work/.../CP4\_CP7} của RBA cũ. Kết quả RBA cũ chỉ dùng làm bằng chứng tiền nhiệm; các kết luận TU-Update phải lấy từ pipeline mới.
+
+\section{Mô hình được khóa}
+Utility nhiệm vụ của candidate $j$ tại frame $t$ là
+\begin{equation}
+ u^{\mathrm{TU}}_{t,j}=\mathcal{L}_{\mathrm{trk}}(\mathcal{T}^{-}_t,\mathcal{Y}_t)-
+ \mathcal{L}_{\mathrm{trk}}(\mathcal{T}^{+j}_t,\mathcal{Y}_t),
+\end{equation}
+trong đó
+\begin{equation}
+\mathcal{L}_{\mathrm{trk}}=\frac{\lambda_{\rm FN}N_{\rm FN}+\lambda_{\rm FP}N_{\rm FP}+\lambda_{\rm ID}N_{\rm ID}+\sum(1-\mathrm{IoU}_{3D})}{\max(1,N_{\rm GT})}.
+\end{equation}
+Khóa $\lambda_{\rm FN}=\lambda_{\rm FP}=\lambda_{\rm loc}=1$. $\lambda_{\rm ID}$ chỉ được chọn trên validation từ lưới trong config. Ground truth chỉ tạo nhãn offline và đánh giá; không được dùng trong feature online.
+
+Gói truyền cố định $b_0=208$ bit. Với token bucket $q_t$, số gói tối đa ở frame $t$ là
+\begin{equation}
+K_t=\left\lfloor q_t/208\right\rfloor.
+\end{equation}
+TU-Update chọn tối đa $K_t$ candidate có predicted utility dương lớn nhất. Các baseline xếp hạng dùng cùng token bucket và cùng codec.
+
+\section{Cài đặt và kiểm tra nhanh}
+\begin{lstlisting}
+cd Task_Utility_V2U_Code_Final
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-lite.txt
+
+PYTHONPATH=src python -m unittest tests.test_task_utility -v
+PYTHONPATH=src python tools/run_task_utility_fixture.py \
+  --output outputs/task_utility_fixture
+\end{lstlisting}
+Fixture là kiểm thử phần mềm, không phải kết quả khoa học.
+
+\section{Dữ liệu đầu vào}
+Nhánh mới bắt đầu từ CP3 canonical của lần chạy đã có. Ví dụ:
+\begin{lstlisting}
+OBS=work/remapped_full/CP3_protocol/observations.parquet
+GT=work/remapped_full/CP3_protocol/ground_truth.parquet
+OUT=work/task_utility_v1
+CFG=configs/task_utility_final.yaml
+\end{lstlisting}
+Nếu không có Parquet, dùng đúng file \texttt{observations.csv.gz} và \texttt{ground\_truth.csv.gz}. Không dựng lại split bằng frame ngẫu nhiên.
+
+\section{Các checkpoint}
+\begin{table}[h]
+\centering
+\caption{Checkpoint và điều kiện kiểm tra.}
+\small
+\begin{tabular}{p{0.07\linewidth}p{0.31\linewidth}p{0.34\linewidth}p{0.22\linewidth}}
+\toprule
+CP & Chức năng & File chính & Checkpoint cần kiểm tra \\
+\midrule
+CP1 & Audit input và split & \texttt{CP1\_split\_manifest.csv}, \texttt{CP1\_run\_signature.json} & Không giao sequence; packet 208 bit; hash code/input/config \\
+CP2 & Tạo counterfactual components & \texttt{CP2\_task\_candidate\_components.csv.gz} & Có gain FN/FP/IDS/IoU; không GT trong feature \\
+CP3 & Khóa $\lambda_{\rm ID}$ & \texttt{CP3\_weight\_sensitivity.csv}, \texttt{CP3\_locked\_weights.json} & Chỉ dùng validation \\
+CP4 & Huấn luyện predictor & \texttt{CP4\_utility\_validity.csv}, \texttt{CP4\_utility\_calibration.csv}, hai file \texttt{joblib} & Spearman/AUROC và reliability trên validation \\
+CP5 & Replay ngân sách & \texttt{CP5\_budget\_sweep\_summary.csv} & Cùng rate grid, cùng 208 bit \\
+CP6 & Tracking và bootstrap & \texttt{CP6\_frontier.csv}, \texttt{CP6\_paired\_bootstrap.csv} & AMOTA/MOTA theo sequence \\
+CP7 & Loss/deadline robustness & \texttt{CP7\_channel\_robustness.csv} & Scheduler không đổi \\
+CP8 & Bảng cho paper và gates & \texttt{CP8\_paper\_csv/*} & Dùng trực tiếp cho bảng/hình \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Quy trình chạy}
+\subsection{CP1--CP4: khóa utility trước khi mở held-out sweep}
+\begin{lstlisting}
+PYTHONPATH=src python tools/run_task_utility_experiments.py \
+  --config $CFG \
+  --observations $OBS \
+  --ground-truth $GT \
+  --output $OUT \
+  --stop-after CP4 \
+  --skip-channel \
+  --resume
+\end{lstlisting}
+Kiểm tra \texttt{CP3\_locked\_weights.json} và \texttt{CP4\_utility\_validity.csv}. Không đổi lưới trọng số sau khi xem held-out result.
+
+\subsection{CP5--CP6: trả lời RQ1--RQ3}
+\begin{lstlisting}
+PYTHONPATH=src python tools/run_task_utility_experiments.py \
+  --config $CFG --observations $OBS --ground-truth $GT \
+  --output $OUT --stop-after CP6 --skip-channel --resume
+\end{lstlisting}
+Lệnh tái sử dụng CP2--CP4 và từng replay đã hoàn thành. Mất điện: chạy lại đúng lệnh với \texttt{--resume}.
+
+\subsection{CP7--CP8: hoàn thiện paper}
+\begin{lstlisting}
+PYTHONPATH=src python tools/run_task_utility_experiments.py \
+  --config $CFG --observations $OBS --ground-truth $GT \
+  --output $OUT --resume
+
+python tools/plot_task_utility_results.py \
+  --experiment $OUT --output $OUT/figures
+\end{lstlisting}
+
+\section{Baseline bắt buộc}
+Hai cực: \texttt{receiver\_only}, \texttt{all\_object}. Baseline cùng ngân sách: \texttt{random}, \texttt{periodic}, \texttt{uncertainty}, \texttt{innovation}, \texttt{confidence}, \texttt{kld}, \texttt{ecd}, \texttt{legacy\_position}. Phương pháp mới: \texttt{tu\_update}. \texttt{periodic} chỉ dùng nhịp token theo thời gian và thứ tự candidate xác định; không dùng utility.
+
+KLD/ECD dùng Gaussian receiver state và uncertainty proxy hiện có trong common receiver frame. Đây là adaptation để đối sánh value function, không phải reproduction của môi trường mô phỏng khác.
+
+\section{CSV dùng trực tiếp cho bài báo}
+\begin{table}[h]
+\centering
+\caption{Ánh xạ CSV tới câu hỏi nghiên cứu.}
+\small
+\begin{tabular}{p{0.36\linewidth}p{0.18\linewidth}p{0.40\linewidth}}
+\toprule
+CSV & Phần paper & Nội dung \\
+\midrule
+\texttt{Table\_RQ1\_utility\_validity.csv} & RQ1 & Spearman/AUROC của TU predictor và các proxy \\
+\texttt{Table\_RQ1\_utility\_calibration.csv} & RQ1 & Reliability theo bin của predicted utility \\
+\texttt{Table\_weight\_sensitivity.csv} & RQ1/ablation & Độ nhạy $\lambda_{\rm ID}$ trên validation \\
+\texttt{CP6\_frontier.csv} & RQ2 & Toàn bộ quality--bandwidth frontier \\
+\texttt{Table\_RQ2\_primary\_budget.csv} & RQ2 & Điểm tham chiếu 140 bit/s đã khóa \\
+\texttt{Table\_RQ2\_frontier\_bootstrap.csv} & RQ2 & CI95\% của diện tích frontier chuẩn hóa theo sequence \\
+\texttt{Table\_RQ3\_tracking\_metrics.csv} & RQ3 & Toàn bộ AMOTA/MOTA/AMOTP/MOTP/MT/ML/IDS/FRAG \\
+\texttt{Table\_RQ3\_selected\_operating\_points.csv} & RQ3 & Điểm low/medium/high đã khóa trong config \\
+\texttt{Table\_bootstrap\_CI.csv} & RQ2/RQ3 & CI95\% TU-Update trừ baseline theo sequence \\
+\texttt{Table\_RQ4\_channel\_robustness.csv} & RQ4 & Loss/deadline sweep \\
+\texttt{CP8\_gate\_summary.csv} & Audit & PASS/FAIL các điều kiện kết luận \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Gates và cách xử lý}
+\begin{itemize}
+\item \textbf{G0--G2 FAIL}: dừng. Sửa leakage, codec hoặc split; không chạy held-out.
+\item \textbf{G3 FAIL}: utility hiện chưa dự đoán được. Kiểm tra target/feature; không tự động tăng độ phức tạp mô hình.
+\item \textbf{G4 FAIL}: all-object không cải thiện receiver-only theo AMOTA. Kiểm tra detector, frame, association và evaluator trước khi đánh giá scheduler.
+\item \textbf{G5 FAIL}: điểm tham chiếu 140 bit/s chưa hơn baseline với CI dương; đây là bằng chứng phụ.
+\item \textbf{G6 FAIL}: frontier AMOTA chuẩn hóa chưa hơn uncertainty/innovation/KLD/ECD với CI dương theo sequence. Không đổi rate hoặc trọng số theo held-out; nếu cần, chuyển kết luận sang characterization.
+\item \textbf{G7}: chỉ xác nhận channel sweep đã chạy. Không dùng để tuyên bố channel-adaptive vì scheduler chính không dùng channel feature.
+\end{itemize}
+
+\section{Các tham số không được thay sau khi mở held-out}
+Giữ nguyên 208 bit; split sequence; detector cache; tracker và IoU gate; lưới semantic rate; token-bucket capacity; $\lambda$ grid; điểm tham chiếu 140 bit/s; các điểm báo cáo 100/300/900 bit/s; feature set; random seed; bootstrap 2000; deadline 120 ms. Nếu buộc phải thay, tạo config mới, output mới và báo là protocol mới.
+
+\section{Lưu trữ và tiếp tục}
+Giữ toàn bộ \texttt{CP1--CP8}, đặc biệt \texttt{checkpoints/}, \texttt{summaries/}, \texttt{trajectories/}, \texttt{decisions/} và \texttt{CP8\_paper\_csv}. Có thể bỏ PNG tạm sau khi đã giữ PDF và CSV. Không xóa CP3 canonical hoặc detector cache cũ cho đến khi khóa bài.
+
+\section{Kết luận đầu ra}
+Một lần chạy hoàn chỉnh phải tạo \texttt{RUN\_COMPLETE.json}. Paper chỉ thay FACT đỏ sau khi đối chiếu: (i) RQ1 utility validity; (ii) RQ2 matched-budget frontier; (iii) RQ3 standard tracking metrics và paired CI; (iv) RQ4 robustness. G6 là gate chính cho claim frontier. Nếu G6 không qua, không viết TU-Update là scheduler vượt trội.
+
+\end{document}

@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="vi" xml:lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Báo cáo kết quả chạy thật lần 1 - Task Utility V2U</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="run_report.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">BÁO CÁO KẾT QUẢ CHẠY THẬT LẦN 1</h1>
+<p class="subtitle">Task-Utility-Guided Semantic Object Updates trên
+V2U4Real — đối chiếu với bản thảo và hướng dẫn chạy</p>
+<p class="date">21/08/2026</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#mục-đích-và-phạm-vi-báo-cáo"
+id="toc-mục-đích-và-phạm-vi-báo-cáo">1. Mục đích và phạm vi báo
+cáo</a></li>
+<li><a href="#danh-tính-lượt-chạy-và-tính-toàn-vẹn-đầu-vào"
+id="toc-danh-tính-lượt-chạy-và-tính-toàn-vẹn-đầu-vào">2. Danh tính lượt
+chạy và tính toàn vẹn đầu vào</a>
+<ul>
+<li><a href="#cache-cp3-được-sử-dụng"
+id="toc-cache-cp3-được-sử-dụng">2.1. Cache CP3 được sử dụng</a></li>
+<li><a href="#hệ-tọa-độ-uav" id="toc-hệ-tọa-độ-uav">2.2. Hệ tọa độ
+UAV</a></li>
+<li><a href="#chữ-ký-và-khả-năng-resume"
+id="toc-chữ-ký-và-khả-năng-resume">2.3. Chữ ký và khả năng
+resume</a></li>
+</ul></li>
+<li><a href="#ma-trận-đối-chiếu-với-hai-tài-liệu"
+id="toc-ma-trận-đối-chiếu-với-hai-tài-liệu">3. Ma trận đối chiếu với hai
+tài liệu</a></li>
+<li><a href="#diễn-biến-cp1cp8" id="toc-diễn-biến-cp1cp8">4. Diễn biến
+CP1–CP8</a></li>
+<li><a href="#cp3-lựa-chọn-λ_id-trên-validation"
+id="toc-cp3-lựa-chọn-λ_id-trên-validation">5. CP3 — lựa chọn λ_ID trên
+validation</a></li>
+<li><a href="#rq1-utility-validity" id="toc-rq1-utility-validity">6. RQ1
+— Utility validity</a>
+<ul>
+<li><a href="#spearman-và-auroc-trên-validation"
+id="toc-spearman-và-auroc-trên-validation">6.1. Spearman và AUROC trên
+validation</a></li>
+<li><a href="#counterfactual-event-coverage"
+id="toc-counterfactual-event-coverage">6.2. Counterfactual event
+coverage</a></li>
+<li><a href="#trả-lời-rq1" id="toc-trả-lời-rq1">6.3. Trả lời
+RQ1</a></li>
+</ul></li>
+<li><a href="#rq2-matched-budget-trackingbandwidth-frontier"
+id="toc-rq2-matched-budget-trackingbandwidth-frontier">7. RQ2 —
+Matched-budget tracking–bandwidth frontier</a>
+<ul>
+<li><a href="#điểm-chính-140-bits" id="toc-điểm-chính-140-bits">7.1.
+Điểm chính 140 bit/s</a></li>
+<li><a href="#paired-ci-tại-140-bits"
+id="toc-paired-ci-tại-140-bits">7.2. Paired CI tại 140 bit/s</a></li>
+<li><a href="#frontier-auc-bootstrap"
+id="toc-frontier-auc-bootstrap">7.3. Frontier-AUC bootstrap</a></li>
+<li><a href="#trả-lời-rq2" id="toc-trả-lời-rq2">7.4. Trả lời
+RQ2</a></li>
+</ul></li>
+<li><a href="#rq3-standard-3-d-tracking-metrics"
+id="toc-rq3-standard-3-d-tracking-metrics">8. RQ3 — Standard 3-D
+tracking metrics</a></li>
+<li><a href="#rq4-packet-lossdeadline-robustness"
+id="toc-rq4-packet-lossdeadline-robustness">9. RQ4 —
+Packet-loss/deadline robustness</a></li>
+<li><a href="#tổng-hợp-gates" id="toc-tổng-hợp-gates">10. Tổng hợp
+gates</a></li>
+<li><a href="#đánh-giá-rq1rq4" id="toc-đánh-giá-rq1rq4">11. Đánh giá
+RQ1–RQ4</a></li>
+<li><a href="#phân-tích-tổng-hợp-kết-quả"
+id="toc-phân-tích-tổng-hợp-kết-quả">12. Phân tích tổng hợp kết quả</a>
+<ul>
+<li><a
+href="#pipeline-có-cooperation-headroom-nhưng-selector-chưa-khai-thác-được"
+id="toc-pipeline-có-cooperation-headroom-nhưng-selector-chưa-khai-thác-được">12.1.
+Pipeline có cooperation headroom nhưng selector chưa khai thác
+được</a></li>
+<li><a href="#g3-là-mắt-xích-giải-thích-trực-tiếp-g5-và-g6"
+id="toc-g3-là-mắt-xích-giải-thích-trực-tiếp-g5-và-g6">12.2. G3 là mắt
+xích giải thích trực tiếp G5 và G6</a></li>
+<li><a
+href="#λ_id-0-phản-ánh-dữ-liệu-validation-không-phải-lỗi-evaluator"
+id="toc-λ_id-0-phản-ánh-dữ-liệu-validation-không-phải-lỗi-evaluator">12.3.
+λ_ID = 0 phản ánh dữ liệu validation, không phải lỗi evaluator</a></li>
+<li><a href="#phân-rã-tại-140-bits-cho-thấy-trade-off-không-thuận-lợi"
+id="toc-phân-rã-tại-140-bits-cho-thấy-trade-off-không-thuận-lợi">12.4.
+Phân rã tại 140 bit/s cho thấy trade-off không thuận lợi</a></li>
+<li><a href="#robustness-bộc-lộ-update-gây-hại"
+id="toc-robustness-bộc-lộ-update-gây-hại">12.5. Robustness bộc lộ update
+gây hại</a></li>
+<li><a href="#độ-mạnh-thống-kê-và-biên-claim"
+id="toc-độ-mạnh-thống-kê-và-biên-claim">12.6. Độ mạnh thống kê và biên
+claim</a></li>
+</ul></li>
+<li><a href="#artifact-bàn-giao" id="toc-artifact-bàn-giao">13. Artifact
+bàn giao</a>
+<ul>
+<li><a href="#bảng-cho-paper" id="toc-bảng-cho-paper">13.1. Bảng cho
+paper</a></li>
+<li><a href="#hình" id="toc-hình">13.2. Hình</a></li>
+<li><a href="#completion-marker" id="toc-completion-marker">13.3.
+Completion marker</a></li>
+</ul></li>
+<li><a href="#hạn-chế-và-biên-kết-luận"
+id="toc-hạn-chế-và-biên-kết-luận">14. Hạn chế và biên kết luận</a></li>
+<li><a href="#kết-luận-cuối" id="toc-kết-luận-cuối">15. Kết luận
+cuối</a></li>
+</ul>
+</nav>
+<h1 id="mục-đích-và-phạm-vi-báo-cáo">1. Mục đích và phạm vi báo cáo</h1>
+<p>Báo cáo này tổng hợp <strong>lượt chạy thật hợp lệ đầu tiên</strong>
+của nhánh Task-Utility, lưu tại:</p>
+<p><code>work/real_run/task_utility_v2_reviewed_cp3/</code></p>
+<p>Hai tài liệu được dùng làm chuẩn đối chiếu là:</p>
+<ol type="1">
+<li><code>guide/main.pdf</code> — bản thảo <em>Task-Utility-Guided
+Semantic Object Updates for Bandwidth-Constrained Vehicle–UAV
+Cooperative Tracking</em>.</li>
+<li><code>guide/huong_dan_chay_Task_Utility_V2U.pdf</code> — hướng dẫn
+kỹ thuật phiên bản 1.1 ngày 19/08/2026.</li>
+</ol>
+<p>Mục tiêu của báo cáo không phải chứng minh phương pháp đề xuất thành
+công bằng mọi giá, mà xác định:</p>
+<ul>
+<li>lượt chạy có dùng đúng dữ liệu, split, hệ tọa độ, tracker, codec,
+scheduler và evaluator đã khóa hay không;</li>
+<li>các artifact CP1–CP8 có đầy đủ và truy vết được hay không;</li>
+<li>các kết quả RQ1–RQ4 thực tế trả lời thế nào;</li>
+<li>gate nào PASS/FAIL và kết luận nào được phép viết theo đúng hai tài
+liệu.</li>
+</ul>
+<blockquote>
+<p><strong>Kết luận điều hành:</strong> lượt chạy <strong>PASS về tính
+đúng protocol và tính toàn vẹn artifact</strong>. Tuy nhiên, phương pháp
+TU-Update <strong>không đạt claim khoa học trung tâm</strong>, vì G3, G5
+và G6 thất bại. Kết quả phải được diễn giải là một characterization/kết
+quả âm, không được viết rằng TU-Update là scheduler vượt trội.</p>
+</blockquote>
+<h1 id="danh-tính-lượt-chạy-và-tính-toàn-vẹn-đầu-vào">2. Danh tính lượt
+chạy và tính toàn vẹn đầu vào</h1>
+<h2 id="cache-cp3-được-sử-dụng">2.1. Cache CP3 được sử dụng</h2>
+<p>Hai tài liệu yêu cầu bắt đầu từ CP3 canonical đã audit, không chạy
+lại PointPillar nếu cache cũ hợp lệ. Lượt chạy này dùng đúng:</p>
+<ul>
+<li><code>../rba_v2u_resource_v2/work/reviewed_final/CP3_protocol/observations.parquet</code></li>
+<li><code>../rba_v2u_resource_v2/work/reviewed_final/CP3_protocol/ground_truth.parquet</code></li>
+</ul>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 33%" />
+<col style="width: 41%" />
+</colgroup>
+<thead>
+<tr>
+<th>Thành phần</th>
+<th style="text-align: right;">Giá trị đã khóa</th>
+<th style="text-align: center;">Kết quả kiểm tra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Observation</td>
+<td style="text-align: right;">40.173 dòng</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>Ground truth</td>
+<td style="text-align: right;">169.802 dòng</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>Observation thuộc held-out test</td>
+<td style="text-align: right;">7.029 dòng</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>Observation agent 1</td>
+<td style="text-align: right;">23.458 dòng</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>Observation agent 2</td>
+<td style="text-align: right;">16.715 dòng</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>Split</td>
+<td style="text-align: right;">17 train / 8 validation / 9 held-out</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>Sequence overlap</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>Observation SHA-256</td>
+<td
+style="text-align: right;"><code>cdd5909d170a00cdb0fdd8999c3b31d2d73d1370a1d6643d6716cf9216658c77</code></td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>Ground-truth SHA-256</td>
+<td
+style="text-align: right;"><code>37c8ab0ac85290c69fab373b768e13037b003b0b124df76b6ee0e33a7aaefa7f</code></td>
+<td style="text-align: center;">PASS</td>
+</tr>
+</tbody>
+</table>
+<p>Cache PointPillar tạo mới có 40.182 observation đã bị khóa đầu vào từ
+chối trước khi tạo output. Vì vậy các số liệu trong báo cáo này
+<strong>không lấy từ cache mới sai khác</strong>, mà lấy từ đúng CP3
+40.173 dòng được bản thảo mô tả.</p>
+<h2 id="hệ-tọa-độ-uav">2.2. Hệ tọa độ UAV</h2>
+<p>Bản thảo và hướng dẫn yêu cầu per-agent pre-fusion detections nằm
+trong hệ receiver/agent 1. Audit của pipeline tiền nhiệm xác nhận
+official exporter đã xuất prediction trong <code>agent1_ego</code>.
+Converter chỉ thực hiện phép biến đổi khi metadata là
+<code>agent2</code> hoặc <code>agent2_local</code>; do đó lượt chạy này
+không áp dụng một phép biến đổi UAV → agent 1 lần thứ hai.</p>
+<h2 id="chữ-ký-và-khả-năng-resume">2.3. Chữ ký và khả năng resume</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Kiểm tra</th>
+<th>Giá trị/kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source signature</td>
+<td><code>74cb17d63266a1afc482d93d1322ecf614ca856ed911e667d93bffbf7650c648</code></td>
+</tr>
+<tr>
+<td>Run signature</td>
+<td><code>fbdb4ea0f4011187f90b6a8e9fbb57d1a1bb8c0493df25df73f442b310c6d498</code></td>
+</tr>
+<tr>
+<td>CP1, CP2–CP7 và <code>RUN_COMPLETE.json</code> dùng cùng chuỗi chữ
+ký</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Checkpoint policy/scenario được audit</td>
+<td>286; không có checkpoint sai</td>
+</tr>
+<tr>
+<td>File <code>.tmp</code> còn lại</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Resume cuối</td>
+<td>13 giây; SHA-256 của các output chính giữ nguyên</td>
+</tr>
+</tbody>
+</table>
+<h1 id="ma-trận-đối-chiếu-với-hai-tài-liệu">3. Ma trận đối chiếu với hai
+tài liệu</h1>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 35%" />
+</colgroup>
+<thead>
+<tr>
+<th>Yêu cầu trong bản thảo/hướng dẫn</th>
+<th>Cách triển khai trong lượt chạy</th>
+<th>Minh chứng</th>
+<th style="text-align: center;">Trạng thái</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tái sử dụng PointPillar cache đã audit</td>
+<td>Dùng <code>reviewed_final/CP3_protocol</code>, không chạy lại
+detector</td>
+<td>CP1 input hash</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>Prediction của hai agent trong hệ agent 1</td>
+<td>Dùng cache <code>agent1_ego</code>, không transform lần hai</td>
+<td>Predecessor <code>FINAL_AUDIT.md</code>, converter metadata</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>Split sequence-disjoint 17/8/9</td>
+<td>Manifest có 34 sequence và không overlap</td>
+<td><code>CP1_split_manifest.csv</code></td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>Ground truth chỉ dùng offline</td>
+<td>Online feature set không chứa GT/object identity thật</td>
+<td>Unit test leakage; model report</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>Packet cố định 208 bit</td>
+<td>Codec tạo 26 byte/object</td>
+<td>CP1, codec test, CP5 summaries</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>λ_FN = λ_FP = λ_loc = 1</td>
+<td>Giữ nguyên config</td>
+<td>CP3 weight table</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>λ_ID chỉ chọn trên validation</td>
+<td>Sweep 5 giá trị, khóa λ_ID = 0</td>
+<td><code>CP3_locked_weights.json</code></td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>Top-K predicted utility dương</td>
+<td>Token bucket, packet bằng nhau, bỏ utility không dương</td>
+<td>Replay decisions</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>Reference budget 140 bit/s</td>
+<td>Không thay sau khi mở held-out</td>
+<td>CP3/CP5/CP8</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>Reporting budgets 100/300/900 bit/s</td>
+<td>Có đủ ba điểm</td>
+<td><code>Table_RQ3_selected_operating_points.csv</code></td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>Rate sweep đăng ký trước</td>
+<td>14 mức từ 80 đến 2.200 bit/s</td>
+<td>Config và 128 cấu hình CP5/CP6</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>Đủ receiver/all-object và 9 rank policies</td>
+<td>11 policy/extreme, 128 cấu hình</td>
+<td>CP5/CP6</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>KLD/ECD cùng common receiver frame</td>
+<td>Dùng cùng receiver Gaussian state/uncertainty proxy</td>
+<td>Code, test KLD/ECD</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>AB3DMOT-compatible metrics</td>
+<td>AMOTA, AMOTP, sAMOTA, MOTA, MOTP, MT, ML, IDS, FRAG</td>
+<td>CP6 tracking tables</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>2.000 paired bootstrap theo sequence</td>
+<td>CP6 và CP7 đều ghi <code>bootstrap_samples = 2000</code></td>
+<td>Bootstrap CSV</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>Deadline 120 ms</td>
+<td>0/100 ms đúng hạn; 300/500/1000 ms trễ</td>
+<td>CP7</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>Channel sweep 5×3, scheduler không đổi</td>
+<td>15 scenario, 30 bootstrap AMOTA/MOTA</td>
+<td>CP7/G7</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>Có CP1–CP8 và completion marker</td>
+<td>Đủ artifact và <code>complete: true</code></td>
+<td><code>RUN_COMPLETE.json</code></td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>Nếu G6 fail thì hạ claim</td>
+<td>G6 được ghi FAIL, không đổi rate/weight theo test</td>
+<td>CP8 gates, báo cáo này</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+</tbody>
+</table>
+<p>Như vậy, <strong>không phát hiện sai lệch đã biết nào ở các thành
+phần protocol bắt buộc</strong>. Hai hạn chế đầu ra được giữ công khai:
+không có identity-risk-correction candidate đủ điều kiện và frontier-AUC
+chỉ có 7/9 sequence có common achieved-bitrate support.</p>
+<h1 id="diễn-biến-cp1cp8">4. Diễn biến CP1–CP8</h1>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 26%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Nội dung</th>
+<th style="text-align: right;">Quy mô đầu ra</th>
+<th style="text-align: center;">Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CP1</td>
+<td>Audit input, split, packet, signature</td>
+<td style="text-align: right;">34 sequence</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>CP2</td>
+<td>Tạo counterfactual candidate components</td>
+<td style="text-align: right;">14.194 candidate</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>CP3</td>
+<td>Sweep và khóa λ_ID trên validation</td>
+<td style="text-align: right;">5 cấu hình λ_ID</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>CP4</td>
+<td>Huấn luyện TU và legacy predictors</td>
+<td style="text-align: right;">7 value functions, 10 calibration
+bins</td>
+<td style="text-align: center;">Hoàn tất; G3 FAIL</td>
+</tr>
+<tr>
+<td>CP5</td>
+<td>Budget replay</td>
+<td style="text-align: right;">128 policy–rate configurations</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>CP6</td>
+<td>Tracking, alignment và bootstrap</td>
+<td style="text-align: right;">128 aggregate; 1.152 sequence rows</td>
+<td style="text-align: center;">Hoàn tất; G5/G6 FAIL</td>
+</tr>
+<tr>
+<td>CP7</td>
+<td>Loss/deadline robustness</td>
+<td style="text-align: right;">15 aggregate; 135 sequence; 30
+bootstrap</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>CP8</td>
+<td>Paper tables và gates</td>
+<td style="text-align: right;">14 CSV</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+<tr>
+<td>Figures</td>
+<td>Hình cho RQ1–RQ4</td>
+<td style="text-align: right;">6 PDF + 6 PNG</td>
+<td style="text-align: center;">PASS</td>
+</tr>
+</tbody>
+</table>
+<p>Unittest đạt 24/24 và pytest đạt 24/24. Synthetic fixture CP1–CP8,
+full channel grid, resume và figure generation đều PASS.</p>
+<h1 id="cp3-lựa-chọn-λ_id-trên-validation">5. CP3 — lựa chọn λ_ID trên
+validation</h1>
+<p>Loss task được triển khai đúng dạng yêu cầu:</p>
+<p><code>L_task = (FN + FP + λ_ID × IDS + Σ(1 − IoU3D)) / max(1, N_GT)</code></p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: right;">λ_ID</th>
+<th style="text-align: right;">Validation Spearman</th>
+<th style="text-align: right;">Validation AUROC</th>
+<th style="text-align: right;">Validation AMOTA</th>
+<th style="text-align: right;">Validation MOTA</th>
+<th style="text-align: right;">Bitrate (bit/s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;"><strong>0,00</strong></td>
+<td style="text-align: right;">0,094898</td>
+<td style="text-align: right;">0,512723</td>
+<td style="text-align: right;"><strong>14,269164</strong></td>
+<td style="text-align: right;"><strong>40,190559</strong></td>
+<td style="text-align: right;">98,304576</td>
+</tr>
+<tr>
+<td style="text-align: right;">0,25</td>
+<td style="text-align: right;">0,094880</td>
+<td style="text-align: right;">0,512709</td>
+<td style="text-align: right;">14,269164</td>
+<td style="text-align: right;">40,190559</td>
+<td style="text-align: right;">98,304576</td>
+</tr>
+<tr>
+<td style="text-align: right;">0,50</td>
+<td style="text-align: right;">0,094819</td>
+<td style="text-align: right;">0,512680</td>
+<td style="text-align: right;">14,269164</td>
+<td style="text-align: right;">40,190559</td>
+<td style="text-align: right;">98,304576</td>
+</tr>
+<tr>
+<td style="text-align: right;">1,00</td>
+<td style="text-align: right;">0,095070</td>
+<td style="text-align: right;">0,512732</td>
+<td style="text-align: right;">14,262668</td>
+<td style="text-align: right;">40,173235</td>
+<td style="text-align: right;">98,304576</td>
+</tr>
+<tr>
+<td style="text-align: right;">2,00</td>
+<td style="text-align: right;">0,094696</td>
+<td style="text-align: right;">0,512460</td>
+<td style="text-align: right;">13,767432</td>
+<td style="text-align: right;">39,939368</td>
+<td style="text-align: right;">97,524381</td>
+</tr>
+</tbody>
+</table>
+<p>λ_ID = 0 được khóa vì đạt validation AMOTA cao nhất; khi đồng hạng
+với 0,25 và 0,50, quy tắc phá hòa chọn giá trị nhỏ nhất. IDS vẫn được
+evaluator AMOTA/MOTA tính bình thường; λ_ID = 0 chỉ có nghĩa nhãn
+utility không cộng thêm hình phạt IDS trực tiếp.</p>
+<h1 id="rq1-utility-validity">6. RQ1 — Utility validity</h1>
+<h2 id="spearman-và-auroc-trên-validation">6.1. Spearman và AUROC trên
+validation</h2>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+</colgroup>
+<thead>
+<tr>
+<th>Value function</th>
+<th style="text-align: right;">Spearman với task utility</th>
+<th style="text-align: right;">AUROC beneficial</th>
+<th style="text-align: right;">Số candidate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TU predictor</td>
+<td style="text-align: right;"><strong>0,094853</strong></td>
+<td style="text-align: right;"><strong>0,512703</strong></td>
+<td style="text-align: right;">4.561</td>
+</tr>
+<tr>
+<td>Legacy-position predictor</td>
+<td style="text-align: right;">0,074008</td>
+<td style="text-align: right;">0,477042</td>
+<td style="text-align: right;">4.561</td>
+</tr>
+<tr>
+<td>Uncertainty</td>
+<td style="text-align: right;">0,127184</td>
+<td style="text-align: right;">0,493620</td>
+<td style="text-align: right;">4.561</td>
+</tr>
+<tr>
+<td>Innovation</td>
+<td style="text-align: right;">0,040477</td>
+<td style="text-align: right;">0,480294</td>
+<td style="text-align: right;">4.561</td>
+</tr>
+<tr>
+<td>Sender confidence</td>
+<td style="text-align: right;">−0,038581</td>
+<td style="text-align: right;">0,545779</td>
+<td style="text-align: right;">4.561</td>
+</tr>
+<tr>
+<td>KLD</td>
+<td style="text-align: right;">−0,118629</td>
+<td style="text-align: right;">0,472292</td>
+<td style="text-align: right;">4.561</td>
+</tr>
+<tr>
+<td>ECD</td>
+<td style="text-align: right;">−0,170971</td>
+<td style="text-align: right;">0,476850</td>
+<td style="text-align: right;">4.561</td>
+</tr>
+</tbody>
+</table>
+<p>Ngưỡng G3 trong config là Spearman ≥ 0,20 và AUROC ≥ 0,62. TU
+predictor chỉ đạt 0,094853 và 0,512703, do đó <strong>G3 FAIL</strong>.
+AUROC gần 0,5 cho thấy khả năng phân biệt beneficial update yếu; đây
+không phải chỉ là thiếu significance ở downstream mà là vấn đề ngay tại
+utility predictor.</p>
+<p>Calibration 10 bin cũng không cho thấy predicted score tăng đơn điệu
+với observed utility. Ví dụ bin dự đoán cao nhất có mean prediction
+0,011055 nhưng mean observed utility chỉ 0,007369 và beneficial fraction
+0,357456.</p>
+<figure>
+<img src="figures/fig_utility_validity.png"
+alt="Validation utility validity." />
+<figcaption aria-hidden="true">Validation utility validity.</figcaption>
+</figure>
+<h2 id="counterfactual-event-coverage">6.2. Counterfactual event
+coverage</h2>
+<table>
+<thead>
+<tr>
+<th>Loại sự kiện</th>
+<th style="text-align: right;">Candidate đủ điều kiện</th>
+<th style="text-align: center;">Có ví dụ đại diện</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Track recovery</td>
+<td style="text-align: right;">55</td>
+<td style="text-align: center;">Có</td>
+</tr>
+<tr>
+<td>Occlusion exit</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: center;">Có</td>
+</tr>
+<tr>
+<td>Identity-risk correction</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: center;">Không</td>
+</tr>
+<tr>
+<td>Localization correction</td>
+<td style="text-align: right;">1.095</td>
+<td style="text-align: center;">Có</td>
+</tr>
+<tr>
+<td>Harmful update</td>
+<td style="text-align: right;">1.174</td>
+<td style="text-align: center;">Có</td>
+</tr>
+<tr>
+<td>Redundant update</td>
+<td style="text-align: right;">224</td>
+<td style="text-align: center;">Có</td>
+</tr>
+</tbody>
+</table>
+<p>Yêu cầu ví dụ sequence trong bản thảo được đáp ứng cho 5/6 nhóm.
+Không có candidate identity-risk-correction đủ điều kiện trong held-out;
+báo cáo không tạo ví dụ giả.</p>
+<h2 id="trả-lời-rq1">6.3. Trả lời RQ1</h2>
+<p>RQ1 được <strong>trả lời đầy đủ về artifact nhưng kết quả khoa học là
+âm/partial fail</strong>. TU target có thể được tính và báo cáo, nhưng
+predictor chưa đạt khả năng dự đoán theo gate; task utility chưa chứng
+minh alignment tốt hơn rõ rệt với downstream tracking.</p>
+<h1 id="rq2-matched-budget-trackingbandwidth-frontier">7. RQ2 —
+Matched-budget tracking–bandwidth frontier</h1>
+<h2 id="điểm-chính-140-bits">7.1. Điểm chính 140 bit/s</h2>
+<table>
+<colgroup>
+<col style="width: 9%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr>
+<th>Policy</th>
+<th style="text-align: right;">Bitrate đạt được</th>
+<th style="text-align: right;">AMOTA</th>
+<th style="text-align: right;">MOTA</th>
+<th style="text-align: right;">IDS</th>
+<th style="text-align: right;">FRAG</th>
+<th style="text-align: right;">FP</th>
+<th style="text-align: right;">FN</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>receiver-only</td>
+<td style="text-align: right;">0,000</td>
+<td style="text-align: right;">10,140631</td>
+<td style="text-align: right;">37,002313</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;">5.081</td>
+</tr>
+<tr>
+<td>all-object</td>
+<td style="text-align: right;">2.119,515</td>
+<td style="text-align: right;">10,774382</td>
+<td style="text-align: right;">37,513698</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">279</td>
+<td style="text-align: right;">4.852</td>
+</tr>
+<tr>
+<td>TU-Update</td>
+<td style="text-align: right;"><strong>86,597</strong></td>
+<td style="text-align: right;"><strong>10,145805</strong></td>
+<td style="text-align: right;"><strong>37,087544</strong></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">5.092</td>
+</tr>
+<tr>
+<td>uncertainty</td>
+<td style="text-align: right;">123,589</td>
+<td style="text-align: right;">10,199988</td>
+<td style="text-align: right;">36,941434</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">56</td>
+<td style="text-align: right;">5.122</td>
+</tr>
+<tr>
+<td>innovation</td>
+<td style="text-align: right;">123,589</td>
+<td style="text-align: right;">10,251735</td>
+<td style="text-align: right;">37,002313</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">247</td>
+<td style="text-align: right;">4.926</td>
+</tr>
+<tr>
+<td>KLD</td>
+<td style="text-align: right;">123,589</td>
+<td style="text-align: right;">10,140631</td>
+<td style="text-align: right;">37,075368</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">247</td>
+<td style="text-align: right;">4.920</td>
+</tr>
+<tr>
+<td>ECD</td>
+<td style="text-align: right;">123,589</td>
+<td style="text-align: right;">10,122063</td>
+<td style="text-align: right;">37,111896</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">5.101</td>
+</tr>
+<tr>
+<td>legacy-position</td>
+<td style="text-align: right;">123,589</td>
+<td style="text-align: right;">10,247474</td>
+<td style="text-align: right;">37,172775</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">249</td>
+<td style="text-align: right;">4.910</td>
+</tr>
+<tr>
+<td>confidence</td>
+<td style="text-align: right;">123,589</td>
+<td style="text-align: right;">10,156459</td>
+<td style="text-align: right;">37,233654</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">228</td>
+<td style="text-align: right;">4.927</td>
+</tr>
+<tr>
+<td>random</td>
+<td style="text-align: right;">123,589</td>
+<td style="text-align: right;">10,146110</td>
+<td style="text-align: right;">37,136247</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">253</td>
+<td style="text-align: right;">4.909</td>
+</tr>
+<tr>
+<td>periodic</td>
+<td style="text-align: right;">123,589</td>
+<td style="text-align: right;">10,156459</td>
+<td style="text-align: right;">37,233654</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">228</td>
+<td style="text-align: right;">4.927</td>
+</tr>
+</tbody>
+</table>
+<p>140 bit/s là budget trần. TU-Update chỉ dùng 86,597 bit/s vì quy tắc
+trong tài liệu chỉ truyền predicted utility dương; việc không dùng hết
+token không phải lỗi codec nhưng cho thấy predictor đã loại nhiều
+candidate.</p>
+<p>So với receiver-only, TU-Update tại 140 bit/s giảm FP từ 93 xuống 75
+nhưng tăng FN từ 5.081 lên 5.092; IDS và FRAG không cải thiện. AMOTA chỉ
+tăng 0,005174 điểm. Trong khi đó all-object xác nhận cooperation
+headroom bằng AMOTA 10,774382 &gt; 10,140631, nên G4 PASS.</p>
+<h2 id="paired-ci-tại-140-bits">7.2. Paired CI tại 140 bit/s</h2>
+<p>Đây là <code>TU-Update − baseline</code>, bootstrap 2.000 lần trên đủ
+9 held-out sequence:</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 22%" />
+<col style="width: 22%" />
+<col style="width: 22%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th>Baseline bắt buộc</th>
+<th style="text-align: right;">Mean ΔAMOTA</th>
+<th style="text-align: right;">CI 95% thấp</th>
+<th style="text-align: right;">CI 95% cao</th>
+<th>Kết luận</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>uncertainty</td>
+<td style="text-align: right;">−0,026343</td>
+<td style="text-align: right;">−0,393382</td>
+<td style="text-align: right;">0,368869</td>
+<td>Không dương</td>
+</tr>
+<tr>
+<td>innovation</td>
+<td style="text-align: right;">−0,041144</td>
+<td style="text-align: right;">−0,393382</td>
+<td style="text-align: right;">0,336653</td>
+<td>Không dương</td>
+</tr>
+<tr>
+<td>KLD</td>
+<td style="text-align: right;">−0,015523</td>
+<td style="text-align: right;">−0,379407</td>
+<td style="text-align: right;">0,382269</td>
+<td>Không dương</td>
+</tr>
+<tr>
+<td>ECD</td>
+<td style="text-align: right;">0,113474</td>
+<td style="text-align: right;">−0,110690</td>
+<td style="text-align: right;">0,438941</td>
+<td>Không dương</td>
+</tr>
+</tbody>
+</table>
+<p>Cả bốn CI đều chứa 0; <strong>G5 FAIL</strong>.</p>
+<h2 id="frontier-auc-bootstrap">7.3. Frontier-AUC bootstrap</h2>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+</colgroup>
+<thead>
+<tr>
+<th>Baseline bắt buộc</th>
+<th style="text-align: right;">Mean Δ normalized AMOTA frontier</th>
+<th style="text-align: right;">CI 95% thấp</th>
+<th style="text-align: right;">CI 95% cao</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>uncertainty</td>
+<td style="text-align: right;">−0,462510</td>
+<td style="text-align: right;">−1,150947</td>
+<td style="text-align: right;">0,001645</td>
+</tr>
+<tr>
+<td>innovation</td>
+<td style="text-align: right;">−0,350383</td>
+<td style="text-align: right;">−0,944746</td>
+<td style="text-align: right;">0,025697</td>
+</tr>
+<tr>
+<td>KLD</td>
+<td style="text-align: right;">−0,166867</td>
+<td style="text-align: right;">−0,511026</td>
+<td style="text-align: right;">0,028938</td>
+</tr>
+<tr>
+<td>ECD</td>
+<td style="text-align: right;">−0,143191</td>
+<td style="text-align: right;">−0,494018</td>
+<td style="text-align: right;">0,050825</td>
+</tr>
+</tbody>
+</table>
+<p>Không baseline bắt buộc nào có CI thấp &gt; 0; <strong>G6
+FAIL</strong>. Frontier statistic sử dụng 7/9 sequence có common
+achieved-bitrate support; hai sequence còn lại không có đoạn bitrate đạt
+được chung do positive-only TU scheduling. Per-rate bootstrap ở mục trên
+vẫn dùng đủ 9/9 sequence.</p>
+<figure>
+<img src="figures/fig_task_utility_tracking_frontier.png"
+alt="Full AMOTA/MOTA frontier." />
+<figcaption aria-hidden="true">Full AMOTA/MOTA frontier.</figcaption>
+</figure>
+<h2 id="trả-lời-rq2">7.4. Trả lời RQ2</h2>
+<p>TU-Update <strong>không tạo frontier vượt trội</strong> so với
+uncertainty, innovation, KLD hoặc ECD. Theo đúng bản thảo và hướng dẫn,
+kết luận phải chuyển từ “superior scheduler” sang “empirical
+task-utility characterization”. Không được đổi rate, λ hoặc operating
+point dựa trên held-out để cứu G6.</p>
+<h1 id="rq3-standard-3-d-tracking-metrics">8. RQ3 — Standard 3-D
+tracking metrics</h1>
+<p>Các điểm low/medium/high đã khóa của TU-Update:</p>
+<table>
+<colgroup>
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+<col style="width: 9%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: right;">Target rate</th>
+<th style="text-align: right;">Bitrate đạt được</th>
+<th style="text-align: right;">AMOTA</th>
+<th style="text-align: right;">MOTA</th>
+<th style="text-align: right;">AMOTP</th>
+<th style="text-align: right;">sAMOTA</th>
+<th style="text-align: right;">MOTP</th>
+<th style="text-align: right;">MT</th>
+<th style="text-align: right;">ML</th>
+<th style="text-align: right;">IDS</th>
+<th style="text-align: right;">FRAG</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">63,897</td>
+<td style="text-align: right;">10,038354</td>
+<td style="text-align: right;">37,051017</td>
+<td style="text-align: right;">31,449637</td>
+<td style="text-align: right;">43,238719</td>
+<td style="text-align: right;">66,528071</td>
+<td style="text-align: right;">7,317073</td>
+<td style="text-align: right;">88,292683</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">21</td>
+</tr>
+<tr>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">168,989</td>
+<td style="text-align: right;">10,241386</td>
+<td style="text-align: right;">37,075368</td>
+<td style="text-align: right;">31,613420</td>
+<td style="text-align: right;">43,220888</td>
+<td style="text-align: right;">66,941932</td>
+<td style="text-align: right;">6,829268</td>
+<td style="text-align: right;">88,292683</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">19</td>
+</tr>
+<tr>
+<td style="text-align: right;">900</td>
+<td style="text-align: right;">432,983</td>
+<td style="text-align: right;">10,334835</td>
+<td style="text-align: right;">37,099720</td>
+<td style="text-align: right;">31,875009</td>
+<td style="text-align: right;">43,131365</td>
+<td style="text-align: right;">67,461546</td>
+<td style="text-align: right;">6,829268</td>
+<td style="text-align: right;">88,292683</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">19</td>
+</tr>
+</tbody>
+</table>
+<p>AMOTA của TU-Update tăng theo ba reporting budgets nhưng vẫn thấp hơn
+all-object 10,774382. Tại điểm chính 140 bit/s, các paired CI AMOTA/MOTA
+với baseline đều chứa 0. Vì vậy RQ3 có đủ standard metrics và
+decomposition, nhưng câu hỏi “utility optimization có cải thiện tracking
+hay không” nhận câu trả lời <strong>chưa được chứng minh/không đạt giả
+thuyết tích cực</strong>.</p>
+<h1 id="rq4-packet-lossdeadline-robustness">9. RQ4 —
+Packet-loss/deadline robustness</h1>
+<table>
+<colgroup>
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 13%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: right;">Delay (ms)</th>
+<th style="text-align: right;">p_loss</th>
+<th style="text-align: right;">Delivery rate</th>
+<th style="text-align: right;">AMOTA</th>
+<th style="text-align: right;">MOTA</th>
+<th>Diễn giải</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0,0</td>
+<td style="text-align: right;">1,000000</td>
+<td style="text-align: right;">10,145805</td>
+<td style="text-align: right;">37,087544</td>
+<td>Trong deadline</td>
+</tr>
+<tr>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0,1</td>
+<td style="text-align: right;">0,838095</td>
+<td style="text-align: right;">10,162243</td>
+<td style="text-align: right;">37,111896</td>
+<td>Trong deadline</td>
+</tr>
+<tr>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0,3</td>
+<td style="text-align: right;">0,679245</td>
+<td style="text-align: right;">10,206685</td>
+<td style="text-align: right;">37,355412</td>
+<td>Trong deadline</td>
+</tr>
+<tr>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">0,0</td>
+<td style="text-align: right;">1,000000</td>
+<td style="text-align: right;">10,145805</td>
+<td style="text-align: right;">37,087544</td>
+<td>Trong deadline</td>
+</tr>
+<tr>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">0,1</td>
+<td style="text-align: right;">0,838095</td>
+<td style="text-align: right;">10,162243</td>
+<td style="text-align: right;">37,111896</td>
+<td>Trong deadline</td>
+</tr>
+<tr>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">0,3</td>
+<td style="text-align: right;">0,679245</td>
+<td style="text-align: right;">10,206685</td>
+<td style="text-align: right;">37,355412</td>
+<td>Trong deadline</td>
+</tr>
+<tr>
+<td style="text-align: right;">300/500/1000</td>
+<td style="text-align: right;">mọi p_loss</td>
+<td style="text-align: right;">0,000000</td>
+<td style="text-align: right;">10,140631</td>
+<td style="text-align: right;">37,002313</td>
+<td>Quá 120 ms; trở về receiver-only</td>
+</tr>
+</tbody>
+</table>
+<p>0 ms và 100 ms cho cùng kết quả vì đều dưới deadline 120 ms. Từ 300
+ms trở lên, không packet nào tới đúng hạn và tracking đúng bằng
+receiver-only. Việc AMOTA tăng nhẹ khi p_loss tăng ở 0/100 ms không được
+hiểu là loss có lợi nói chung; nó cho thấy một số update được scheduler
+chọn có thể gây hại, phù hợp với G3/G5/G6 thất bại.</p>
+<figure>
+<img src="figures/fig_channel_robustness.png"
+alt="Channel robustness." />
+<figcaption aria-hidden="true">Channel robustness.</figcaption>
+</figure>
+<p>RQ4 <strong>PASS về độ đầy đủ robustness test</strong>. Tuy nhiên,
+đúng như tài liệu yêu cầu, kết quả chỉ chứng minh phản ứng của update
+set trước loss/deadline; scheduler không dùng channel feature nên không
+được gọi là channel-adaptive.</p>
+<h1 id="tổng-hợp-gates">10. Tổng hợp gates</h1>
+<table>
+<colgroup>
+<col style="width: 27%" />
+<col style="width: 45%" />
+<col style="width: 27%" />
+</colgroup>
+<thead>
+<tr>
+<th>Gate</th>
+<th style="text-align: center;">Trạng thái</th>
+<th>Bằng chứng và hành động theo hướng dẫn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G0 — không sequence leakage</td>
+<td style="text-align: center;">PASS</td>
+<td>Split 17/8/9, không overlap</td>
+</tr>
+<tr>
+<td>G1 — packet đúng 208 bit</td>
+<td style="text-align: center;">PASS</td>
+<td>Codec và CP1 audit</td>
+</tr>
+<tr>
+<td>G2 — khóa trọng số chỉ trên validation</td>
+<td style="text-align: center;">PASS</td>
+<td>λ_ID = 0; <code>selection_split = val</code></td>
+</tr>
+<tr>
+<td>G3 — utility dự đoán được</td>
+<td style="text-align: center;"><strong>FAIL</strong></td>
+<td>Spearman 0,094853; AUROC 0,512703. Kiểm tra target/feature; không tự
+động tăng model complexity</td>
+</tr>
+<tr>
+<td>G4 — all-object cải thiện receiver-only AMOTA</td>
+<td style="text-align: center;">PASS</td>
+<td>10,774382 &gt; 10,140631</td>
+</tr>
+<tr>
+<td>G5 — CI dương tại 140 bit/s</td>
+<td style="text-align: center;"><strong>FAIL</strong></td>
+<td>CI với uncertainty/innovation/KLD/ECD đều không dương; bằng chứng
+phụ không đạt</td>
+</tr>
+<tr>
+<td>G6 — frontier CI dương</td>
+<td style="text-align: center;"><strong>FAIL</strong></td>
+<td>Cả bốn competitor bắt buộc đều false; hạ claim sang
+characterization</td>
+</tr>
+<tr>
+<td>G7 — channel results generated</td>
+<td style="text-align: center;">PASS</td>
+<td>15 scenario và 30 bootstrap; không claim channel-adaptive</td>
+</tr>
+</tbody>
+</table>
+<p>Chỉ G0–G2 fail mới làm lượt chạy vô hiệu và bắt buộc dừng. Trong lượt
+này G0–G2 đều PASS, nên kết quả là hợp lệ để báo cáo. G3/G5/G6 fail
+không biến số liệu thành sai; chúng làm <strong>giả thuyết/phương pháp
+đề xuất không đạt claim</strong>.</p>
+<h1 id="đánh-giá-rq1rq4">11. Đánh giá RQ1–RQ4</h1>
+<table>
+<colgroup>
+<col style="width: 27%" />
+<col style="width: 45%" />
+<col style="width: 27%" />
+</colgroup>
+<thead>
+<tr>
+<th>RQ</th>
+<th style="text-align: center;">Độ đầy đủ artifact</th>
+<th>Kết quả khoa học</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RQ1 — Utility validity</td>
+<td style="text-align: center;">PASS</td>
+<td>FAIL/PARTIAL: predictor yếu; thiếu identity-risk case</td>
+</tr>
+<tr>
+<td>RQ2 — Resource efficiency/frontier</td>
+<td style="text-align: center;">PASS</td>
+<td>FAIL: G5/G6 không đạt</td>
+</tr>
+<tr>
+<td>RQ3 — Standard tracking consequence</td>
+<td style="text-align: center;">PASS</td>
+<td>FAIL về giả thuyết cải thiện</td>
+</tr>
+<tr>
+<td>RQ4 — Robustness boundary</td>
+<td style="text-align: center;">PASS</td>
+<td>PASS trong phạm vi stress test, không channel adaptation</td>
+</tr>
+</tbody>
+</table>
+<p>Do đó không thể nói “pass hết RQ”. Cách diễn đạt chính xác là:
+<strong>đã trả lời đầy đủ RQ1–RQ4 bằng kết quả thật; chỉ RQ4 đạt phạm vi
+yêu cầu, còn claim tích cực của RQ1–RQ3 không được dữ liệu ủng
+hộ</strong>.</p>
+<h1 id="phân-tích-tổng-hợp-kết-quả">12. Phân tích tổng hợp kết quả</h1>
+<h2
+id="pipeline-có-cooperation-headroom-nhưng-selector-chưa-khai-thác-được">12.1.
+Pipeline có cooperation headroom nhưng selector chưa khai thác được</h2>
+<p>All-object tăng AMOTA từ 10,140631 lên 10,774382, tương đương
++0,633751 điểm, đồng thời giảm FN 229 trường hợp. Điều này chứng minh
+UAV branch có thông tin bổ sung và G4 PASS; thất bại của TU-Update không
+thể giải thích đơn giản là “UAV không có giá trị”. Vấn đề nằm ở việc
+nhận biết đúng candidate nào cần truyền dưới budget thấp.</p>
+<p>Tại 140 bit/s, TU-Update chỉ đạt AMOTA 10,145805, tức chỉ cao hơn
+receiver-only khoảng 0,005174 điểm và giữ chưa tới 1% khoảng tăng AMOTA
+receiver-only → all-object. Vì vậy kết quả chính không phải thiếu
+cooperation headroom, mà là utility predictor/scheduler chưa thu hồi
+được headroom đó.</p>
+<h2 id="g3-là-mắt-xích-giải-thích-trực-tiếp-g5-và-g6">12.2. G3 là mắt
+xích giải thích trực tiếp G5 và G6</h2>
+<p>TU predictor có Spearman 0,094853 và AUROC 0,512703. Khi score gần
+mức phân biệt ngẫu nhiên đối với beneficial update, thứ tự top-K khó ổn
+định. Hệ quả quan sát được là:</p>
+<ul>
+<li>TU-Update loại nhiều candidate đến mức chỉ dùng 86,597 bit/s trên
+budget 140 bit/s;</li>
+<li>1.174 candidate counterfactual được xác định là harmful, cho thấy
+chỉ “có update” không đồng nghĩa có lợi;</li>
+<li>TU-Update không tạo CI dương tại điểm chính và cũng không tạo
+frontier CI dương.</li>
+</ul>
+<p>Do đó chuỗi G3 FAIL → G5/G6 FAIL là nhất quán về cơ chế, không phải
+ba lỗi độc lập ngẫu nhiên.</p>
+<h2
+id="λ_id-0-phản-ánh-dữ-liệu-validation-không-phải-lỗi-evaluator">12.3.
+λ_ID = 0 phản ánh dữ liệu validation, không phải lỗi evaluator</h2>
+<p>λ_ID = 0 thắng theo validation AMOTA và quy tắc phá hòa. Đồng thời
+held-out không có identity-risk-correction candidate đủ điều kiện, còn
+aggregate IDS rất thấp (0–1 ở nhiều operating point). Tín hiệu identity
+trong tập này quá thưa để tạo ảnh hưởng lớn lên utility target. Tuy
+nhiên evaluator vẫn tính IDS; vì vậy không được diễn giải λ_ID = 0 là
+code bỏ qua identity switch.</p>
+<h2 id="phân-rã-tại-140-bits-cho-thấy-trade-off-không-thuận-lợi">12.4.
+Phân rã tại 140 bit/s cho thấy trade-off không thuận lợi</h2>
+<p>So với receiver-only, TU-Update giảm FP 18 trường hợp nhưng tăng FN
+11 trường hợp; IDS và FRAG giữ nguyên. MOTA tăng nhẹ 0,085231 điểm nhưng
+AMOTA gần như không đổi. Điều này cho thấy một cải thiện tại một
+confidence/association regime không chuyển thành cải thiện ổn định trên
+41 recall points của AMOTA.</p>
+<p>Innovation và legacy-position có AMOTA point estimate cao hơn TU tại
+140 bit/s, trong khi uncertainty có MOTA thấp hơn nhưng AMOTA cao hơn.
+Sự không thống nhất giữa metric/component nhấn mạnh lý do bản thảo yêu
+cầu standard tracking metrics và paired CI thay vì chỉ dùng diagnostic Q
+hoặc một point estimate.</p>
+<h2 id="robustness-bộc-lộ-update-gây-hại">12.5. Robustness bộc lộ update
+gây hại</h2>
+<p>Ở delay 0/100 ms, p_loss tăng từ 0 lên 0,3 làm delivery rate giảm từ
+1,0 xuống 0,679245 nhưng AMOTA lại tăng từ 10,145805 lên 10,206685. Đây
+không phải bằng chứng packet loss có lợi. Cách giải thích phù hợp với
+counterfactual coverage là một phần update được chọn gây hại; loss ngẫu
+nhiên vô tình chặn một số update đó. Hiện tượng này củng cố kết luận
+utility score chưa alignment, đồng thời cho thấy tại sao RQ4 chỉ được
+diễn giải như stress test.</p>
+<h2 id="độ-mạnh-thống-kê-và-biên-claim">12.6. Độ mạnh thống kê và biên
+claim</h2>
+<p>Paired bootstrap tại từng rate dùng đủ 9 sequence nhưng mọi CI chính
+đều chứa 0. Tăng số bootstrap trên cùng 9 sequence không tạo thêm
+statistical power; cần hiệu ứng lớn hơn hoặc thêm test sequence độc lập.
+Frontier-AUC chỉ có 7 sequence phân tích được, làm độ bất định lớn hơn
+và phải được nêu kèm kết quả.</p>
+<p>Tổng hợp lại, kết quả âm là nhất quán trên ba tầng: predictor
+validity, operating point 140 bit/s và toàn frontier. Vì vậy hạ claim
+không chỉ là tuân thủ hình thức gate mà còn phù hợp với toàn bộ bằng
+chứng định lượng.</p>
+<h1 id="artifact-bàn-giao">13. Artifact bàn giao</h1>
+<h2 id="bảng-cho-paper">13.1. Bảng cho paper</h2>
+<p>Thư mục <code>CP8_paper_csv/</code> có 14 CSV, gồm:</p>
+<ul>
+<li>utility validity, calibration, aggregation alignment và
+tracking-outcome alignment;</li>
+<li>counterfactual examples và event coverage;</li>
+<li>primary budget và frontier bootstrap;</li>
+<li>toàn bộ tracking metrics và các điểm 100/300/900;</li>
+<li>channel robustness;</li>
+<li>paired bootstrap CI và λ_ID sensitivity;</li>
+<li>gate summary.</li>
+</ul>
+<p>Các bảng copy qua pandas khớp nguồn checkpoint về số học ở tolerance
+<code>1e-14</code>.</p>
+<h2 id="hình">13.2. Hình</h2>
+<p>Đã tạo đủ 6 hình ở cả PDF và PNG:</p>
+<ol type="1">
+<li><code>fig_task_utility_tracking_frontier</code> — AMOTA và
+MOTA.</li>
+<li><code>fig_utility_validity</code>.</li>
+<li><code>fig_utility_calibration</code>.</li>
+<li><code>fig_primary_paired_ci</code>.</li>
+<li><code>fig_frontier_paired_ci</code>.</li>
+<li><code>fig_channel_robustness</code>.</li>
+</ol>
+<h2 id="completion-marker">13.3. Completion marker</h2>
+<p><code>RUN_COMPLETE.json</code> ghi <code>complete: true</code>,
+packet 208 bit, λ_ID = 0, primary rate 140 bit/s và cùng run/source
+signature với CP1.</p>
+<h1 id="hạn-chế-và-biên-kết-luận">14. Hạn chế và biên kết luận</h1>
+<ol type="1">
+<li>Held-out là 9 official-validation sequences vì official-test
+annotations/evaluator interface không có; đây không phải leaderboard
+official-test.</li>
+<li>Detector và uncertainty proxy được tái sử dụng; phương pháp không
+thể phục hồi ngữ cảnh mà cả hai single-agent detector đều bỏ sót.</li>
+<li>Receiver dùng constant-velocity Kalman tracker và geometric
+association; utility được định nghĩa tương đối với tracker này.</li>
+<li>Không có identity-risk-correction candidate đủ điều kiện trong
+held-out.</li>
+<li>Frontier-AUC CI chỉ có 7/9 sequence có common achieved-bitrate
+support; phải báo <code>n_sequences = 7</code> khi trích bảng này.</li>
+<li>Channel replay không mô phỏng PHY/MAC, HARQ, interference hoặc
+adaptive rate.</li>
+<li>Lượt chạy này đã mở held-out. Mọi cải tiến tiếp theo phải phát triển
+trên train/validation và cần test chưa từng mở nếu muốn claim xác nhận
+mới.</li>
+</ol>
+<h1 id="kết-luận-cuối">15. Kết luận cuối</h1>
+<p>Lượt chạy thật lần 1 được công nhận ở đây <strong>bám sát hai tài
+liệu về dữ liệu, hệ tọa độ, split, codec, loss, validation-only locking,
+scheduler, baseline, metric, bootstrap, channel grid, checkpoint và cách
+diễn giải gates</strong>. Các cực receiver-only/all-object tái hiện
+chính xác số liệu predecessor ở độ chính xác đầy đủ, tạo kiểm tra
+end-to-end mạnh cho cache, tracker và evaluator.</p>
+<p>Kết quả không chứng minh TU-Update vượt trội:</p>
+<ul>
+<li>G3 FAIL: utility predictor chưa dự đoán tốt task utility.</li>
+<li>G5 FAIL: tại 140 bit/s không có CI dương với bốn competitor bắt
+buộc.</li>
+<li>G6 FAIL: normalized AMOTA frontier không vượt các competitor bắt
+buộc.</li>
+</ul>
+<p>Theo đúng câu chữ trong <code>main.pdf</code> và file hướng dẫn, kết
+luận được phép là:</p>
+<blockquote>
+<p>Task-consequence supervision cung cấp một phép characterization minh
+bạch về giá trị update, nhưng lượt chạy này <strong>không thiết lập một
+communication policy tốt hơn</strong> uncertainty, innovation, KLD hoặc
+ECD. Không thay đổi rate/trọng số theo held-out; nếu tiếp tục nghiên cứu
+phải tạo protocol mới.</p>
+</blockquote>
+<p>Đây là kết quả thật, đầy đủ và có thể tái lập. Việc các gate khoa học
+thất bại được giữ nguyên là một phần của tính chính xác của báo cáo.</p>
+</body>
+</html>

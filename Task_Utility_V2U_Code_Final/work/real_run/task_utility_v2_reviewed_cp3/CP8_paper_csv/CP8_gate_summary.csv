@@ -1,0 +1,13 @@
+gate,value
+G0_no_sequence_leakage,True
+G1_packet_is_exactly_208_bits,True
+G2_weight_locked_on_validation_only,True
+G3_task_utility_predictable,False
+G4_all_object_improves_receiver_only_AMOTA,True
+G5_reference_rate_AMOTA_CI_positive_vs_competitors,"{""uncertainty"": false, ""innovation"": false, ""kld"": false, ""ecd"": false}"
+G6_frontier_AMOTA_CI_positive_vs_competitors,"{""uncertainty"": false, ""innovation"": false, ""kld"": false, ""ecd"": false}"
+G6_frontier_claim_pass,False
+G7_channel_results_generated,True
+locked_lambda_id,0.0
+primary_rate_bps,140.0
+signature,fbdb4ea0f4011187f90b6a8e9fbb57d1a1bb8c0493df25df73f442b310c6d498
