@@ -422,8 +422,16 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--resume", action="store_true")
     parser.add_argument(
+        "--allow-model-rebuild",
+        action="store_true",
+        help=(
+            "Allow a deterministic train/validation rebuild when the exact base-run "
+            "TU model is unavailable. The locked real-data diagnostic should not use this."
+        ),
+    )
+    parser.add_argument(
         "--stop-after",
-        choices=["CPD1", "CPD2", "CPD3", "CPD4"],
+        choices=["CPD0", "CPD1", "CPD2", "CPD3", "CPD4"],
         default="CPD4",
         help="Stop after a diagnostic checkpoint; use --resume to continue later.",
     )
@@ -454,11 +462,18 @@ def main() -> None:
     primary_rate = float(task_cfg["primary_rate_bps"])
     comparators = [str(v) for v in task_cfg.get("primary_competitors", [])]
 
+    base_signature_path = args.base_run / "CP1_input/CP1_run_signature.json"
     base_manifest_path = args.base_run / "CP1_input/CP1_split_manifest.csv"
     base_lock_path = args.base_run / "CP3_weight_lock/CP3_locked_weights.json"
     base_sequence_path = args.base_run / "CP6_tracking_statistics/CP6_budget_sequence_metrics.csv"
     base_tracking_path = args.base_run / "CP6_tracking_statistics/CP6_budget_tracking_metrics.csv"
-    for required in (base_manifest_path, base_lock_path, base_sequence_path, base_tracking_path):
+    for required in (
+        base_signature_path,
+        base_manifest_path,
+        base_lock_path,
+        base_sequence_path,
+        base_tracking_path,
+    ):
         if not required.exists():
             raise FileNotFoundError(f"Missing required base-run artifact: {required}")
 
@@ -488,6 +503,56 @@ def main() -> None:
         raise ValueError("Current observations/ground truth do not match the completed base-run CP1 manifest.")
     write_csv(current_manifest, cpd0 / "CPD0_split_manifest.csv")
 
+    # Hash the exact files before the expensive oracle sweep. For the locked
+    # detector-export run, compare both with the config lock and the base-run
+    # integrity evidence when it is available.
+    observations_hash = file_hash(args.observations)
+    ground_truth_hash = file_hash(args.ground_truth)
+    base_signature = json.loads(base_signature_path.read_text(encoding="utf-8"))
+    actual_input = {
+        "observations_sha256": observations_hash,
+        "ground_truth_sha256": ground_truth_hash,
+        "observations_rows": int(len(observations)),
+        "ground_truth_rows": int(len(ground_truth)),
+        "test_observations_rows": int((observations["split"].astype(str) == "test").sum()),
+        "observations_by_agent": {
+            str(int(agent)): int(count)
+            for agent, count in observations.groupby("agent_id").size().items()
+        },
+    }
+    if str(cfg.get("data_mode")) == "detector_export":
+        expected_input = cfg.get("input_integrity")
+        if not expected_input:
+            raise ValueError("Locked detector-export diagnostic requires config.input_integrity.")
+        for key in (
+            "observations_sha256",
+            "ground_truth_sha256",
+            "observations_rows",
+            "ground_truth_rows",
+            "test_observations_rows",
+        ):
+            if str(actual_input[key]) != str(expected_input[key]):
+                raise ValueError(
+                    f"Locked input mismatch for {key}: "
+                    f"expected={expected_input[key]}, actual={actual_input[key]}"
+                )
+        expected_agents = {
+            str(key): int(value)
+            for key, value in expected_input.get("observations_by_agent", {}).items()
+        }
+        if expected_agents and actual_input["observations_by_agent"] != expected_agents:
+            raise ValueError(
+                "Locked observations_by_agent mismatch: "
+                f"expected={expected_agents}, actual={actual_input['observations_by_agent']}"
+            )
+        base_integrity = base_signature.get("input_integrity", {})
+        for key in ("observations_sha256", "ground_truth_sha256"):
+            if key in base_integrity and str(actual_input[key]) != str(base_integrity[key]):
+                raise ValueError(
+                    f"Input {key} does not match the completed base run: "
+                    f"base={base_integrity[key]}, actual={actual_input[key]}"
+                )
+
     locked = json.loads(base_lock_path.read_text(encoding="utf-8"))
     weights = TaskUtilityWeights(
         fn=float(locked["lambda_fn"]),
@@ -506,6 +571,11 @@ def main() -> None:
         feature_columns = list(bundle.get("features", TASK_UTILITY_FEATURE_COLUMNS))
         model_hash = file_hash(base_model_path)
     else:
+        if not args.allow_model_rebuild:
+            raise FileNotFoundError(
+                "The exact base-run CP4_tu_model.joblib is required. "
+                "Use --allow-model-rebuild only for a non-locked transfer/fixture diagnostic."
+            )
         model_source = "deterministic_rebuild_train_val"
         rebuild_dir = cpd0 / "rebuild"
         rebuild_dir.mkdir(parents=True, exist_ok=True)
@@ -531,9 +601,19 @@ def main() -> None:
         model_hash = file_hash(rebuilt_model_path)
         atomic_json(rebuild_dir / "CPD0_model_rebuild_report.json", report)
 
+    if feature_columns != list(TASK_UTILITY_FEATURE_COLUMNS):
+        raise ValueError(
+            "D2 feature order does not match the locked run-1 predictor: "
+            f"model={feature_columns}, implementation={TASK_UTILITY_FEATURE_COLUMNS}"
+        )
+
     signature_material = {
         "code": code_signature(),
         "config_sha256": file_hash(args.config),
+        "observations_sha256": observations_hash,
+        "ground_truth_sha256": ground_truth_hash,
+        "input_integrity": actual_input,
+        "base_run_signature_sha256": file_hash(base_signature_path),
         "base_lock_sha256": file_hash(base_lock_path),
         "base_sequence_sha256": file_hash(base_sequence_path),
         "model_sha256": model_hash,
@@ -556,6 +636,14 @@ def main() -> None:
             "held_out_already_opened": True,
         },
     )
+
+    if args.stop_after == "CPD0":
+        atomic_json(
+            args.output / "DIAGNOSTICS_PARTIAL.json",
+            {"complete": False, "stopped_after": "CPD0", "signature": diagnostic_signature},
+        )
+        print(f"Stopped after CPD0: {args.output}")
+        return
 
     base_sequences = pd.read_csv(base_sequence_path)
     base_tracking = pd.read_csv(base_tracking_path)

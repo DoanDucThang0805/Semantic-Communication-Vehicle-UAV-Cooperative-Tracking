@@ -21,6 +21,7 @@ TASK_UTILITY_FEATURE_COLUMNS = [
     "candidate_sigma_pos",
     "candidate_sigma_vel",
     "candidate_confidence",
+    "message_bits_ratio",
     "receiver_speed",
     "sender_receiver_distance",
 ]

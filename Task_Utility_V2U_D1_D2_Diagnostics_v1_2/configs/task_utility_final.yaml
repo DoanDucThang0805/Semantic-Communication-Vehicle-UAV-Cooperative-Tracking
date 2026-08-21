@@ -1,11 +1,23 @@
 seed: 20260728
 data_mode: detector_export
 
+# Exact audited predecessor CP3 required by both the manuscript and run guide.
+# These checks do not alter scientific parameters; they prevent accidental use
+# of a freshly regenerated, stochastic PointPillar cache.
+input_integrity:
+  observations_sha256: cdd5909d170a00cdb0fdd8999c3b31d2d73d1370a1d6643d6716cf9216658c77
+  ground_truth_sha256: 37c8ab0ac85290c69fab373b768e13037b003b0b124df76b6ee0e33a7aaefa7f
+  observations_rows: 40173
+  ground_truth_rows: 169802
+  test_observations_rows: 7029
+  observations_by_agent: {1: 23458, 2: 16715}
+
 dataset:
   receiver_agent: 1
   sender_agent: 2
   lidar: ouster
   frame_dt: 0.1
+  expected_sequence_counts: {train: 17, val: 8, test: 9}
   evaluation_range_xy: [-15.0, -80.0, 100.0, 80.0]
 
 channel:
@@ -70,6 +82,9 @@ runtime:
 
 task_utility:
   # Offline surrogate: (FN + FP + lambda_ID*IDS + localization)/max(1,N_GT)
+  # One-step labels share a pre-decision state; this fixed rollout supplies
+  # external-update history between frames without using a learned scheduler.
+  counterfactual_reference_rollout: all_object
   lambda_fn: 1.0
   lambda_fp: 1.0
   lambda_localization: 1.0

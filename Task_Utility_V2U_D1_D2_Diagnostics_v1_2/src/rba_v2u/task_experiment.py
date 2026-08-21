@@ -596,8 +596,15 @@ def replay_oracle_task_policy(
             scored: list[tuple[int, dict, float]] = []
             all_scores: dict[int, float] = {}
             for local_idx, row in enumerate(helpers):
+                # The oracle must score the same 208-bit representation that
+                # would actually reach the receiver. Scoring the unquantized
+                # detector row would test a different target than run 1.
+                payload = codec.encode(row)
+                if len(payload) * 8 != packet_bits:
+                    raise AssertionError("Serialized object packet is not 208 bits.")
+                message = codec.decode(payload)
                 hypothetical = copy.deepcopy(tracker)
-                hypothetical.update_one(row, external=True, allow_spawn=True)
+                hypothetical.update_one(message, external=True, allow_spawn=True)
                 after_snapshot = _evaluation_tracks(hypothetical.snapshot(), cfg)
                 after_components, _ = frame_tracking_components(
                     after_snapshot, gt_frame, previous_gt_to_track, cfg

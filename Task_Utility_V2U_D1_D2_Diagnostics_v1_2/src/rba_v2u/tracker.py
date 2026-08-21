@@ -123,7 +123,7 @@ class CVTracker:
                 setattr(track, name, float(row[name]))
 
     def feature_for(self, row: dict, message_bits_ratio: float) -> dict:
-        track, innovation = self.nearest_track(row)
+        track, _ = self.nearest_track(row)
         if track is None:
             cov_trace = 2.0 * self.initial_position_std**2
             pos_std = self.initial_position_std
@@ -131,7 +131,8 @@ class CVTracker:
             age = 0
             since_external = 10_000
             speed = 0.0
-            nis = innovation**2 / max(cov_trace + float(row["sigma_pos"]) ** 2, 1e-6)
+            innovation_norm = 50.0
+            nis = 1e6
         else:
             cov_trace = float(np.trace(track.P))
             pos_std = float(np.sqrt(max(np.trace(track.P[:2, :2]) / 2, 0)))
@@ -139,9 +140,14 @@ class CVTracker:
             age = track.age
             since_external = track.time_since_external
             speed = float(np.linalg.norm(track.x[2:]))
-            nis = innovation**2 / max(
-                np.trace(track.P[:2, :2]) / 2 + float(row["sigma_pos"]) ** 2,
-                1e-6,
+            measurement, measurement_cov = self._measurement(row)
+            innovation = measurement - track.x
+            innovation_cov = track.P + measurement_cov
+            innovation_norm = float(np.linalg.norm(innovation))
+            # Equation (5) in the locked manuscript: nu^T S^{-1} nu.
+            nis = float(
+                innovation.T
+                @ np.linalg.solve(innovation_cov, innovation)
             )
         return {
             "receiver_cov_trace": cov_trace,
@@ -149,7 +155,7 @@ class CVTracker:
             "receiver_vel_std": vel_std,
             "track_age": age,
             "time_since_external": since_external,
-            "innovation_norm": innovation if np.isfinite(innovation) else 50.0,
+            "innovation_norm": innovation_norm,
             "nis": min(float(nis), 1e6),
             "candidate_sigma_pos": float(row["sigma_pos"]),
             "candidate_sigma_vel": float(row["sigma_vel"]),
