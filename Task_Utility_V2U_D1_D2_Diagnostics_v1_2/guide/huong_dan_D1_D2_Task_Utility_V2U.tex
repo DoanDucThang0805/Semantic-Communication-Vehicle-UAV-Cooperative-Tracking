@@ -1,0 +1,200 @@
+\documentclass[10pt,journal,onecolumn]{IEEEtran}
+\usepackage[utf8]{vietnam}
+\usepackage[T5]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,array}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\geometry{top=18mm,bottom=20mm,left=18mm,right=18mm}
+\setlist{nosep,leftmargin=*}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,columns=fullflexible,showstringspaces=false}
+\hypersetup{hidelinks}
+
+\title{Hướng dẫn chạy chẩn đoán D1--D2 cho Task-Utility V2U}
+\author{Tài liệu kỹ thuật tiếng Việt -- IEEE một cột -- phiên bản 1.2, 21/08/2026}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Tài liệu hướng dẫn hai phép thử chẩn đoán sau lượt chạy Task-Utility lần 1. D1 dùng utility phản thực biết trước ground truth để kiểm tra chính định nghĩa utility. D2 giữ nguyên bộ dự đoán Task-Utility nhưng bỏ điều kiện score dương để dùng hết số gói mà token bucket cho phép. Hai phép thử giữ nguyên dữ liệu, tracker, evaluator, gói 208 bit, rate grid và bootstrap của lượt chạy đã khóa. Kết quả chỉ dùng để quyết định sửa utility target hay sửa dự đoán/lập lịch; không dùng làm claim xác nhận mới trên held-out đã mở.
+\end{abstract}
+
+\begin{IEEEkeywords}
+truyền thông ngữ nghĩa, bám đối tượng hợp tác, vehicle--UAV, task utility, chẩn đoán oracle, giới hạn băng thông.
+\end{IEEEkeywords}
+
+\section{Mục tiêu}
+Lượt chạy trước đã xác nhận all-object cải thiện receiver-only nhưng TU predictor không đạt utility-validity gate và TU-Update không vượt các baseline mạnh theo AMOTA frontier. Vì vậy chỉ chạy thêm hai chẩn đoán sau trước khi thay utility hoặc tăng độ phức tạp mô hình.
+
+\subsection{D1: oracle task utility}
+Tại mỗi frame, với trạng thái tracker hiện tại, D1 tính trực tiếp
+\begin{equation}
+ u^{\rm oracle}_{t,j}=\mathcal{L}_{\rm trk}(\mathcal{T}^{-}_t,\mathcal{Y}_t)-
+ \mathcal{L}_{\rm trk}(\mathcal{T}^{+j}_t,\mathcal{Y}_t),
+\end{equation}
+trong đó $\mathcal{Y}_t$ là ground truth và $\mathcal{T}^{+j}_t$ là tracker sau cập nhật giả định candidate $j$. Giá trị này kiểm tra trực tiếp khả năng của utility target trong việc chọn object có ích cho bám đối tượng. D1 chỉ truyền candidate có $u^{\rm oracle}_{t,j}>0$ và xếp hạng theo utility giảm dần.
+
+\textbf{D1 không phải phương pháp triển khai}: ground truth được dùng online chỉ cho chẩn đoán.
+
+\subsection{D2: exact-budget learned ranking}
+D2 dùng đúng bộ dự đoán $\hat u_{t,j}$ của lượt chạy trước và cùng thứ tự xếp hạng, nhưng bỏ điều kiện $\hat u_{t,j}>0$. Với $K_t$ gói khả dụng,
+\begin{equation}
+ \mathcal{S}^{\rm D2}_t=\operatorname{TopK}_{j}\{\hat u_{t,j}\},\qquad |\mathcal{S}^{\rm D2}_t|=\min(K_t,N_t).
+\end{equation}
+Phép thử này tách lỗi do positive-only abstention/calibration khỏi lỗi xếp hạng của predictor.
+
+\section{Các thành phần phải giữ nguyên}
+Không sửa: packet 208 bit; CP3 canonical; split theo sequence; PointPillar cache; hệ tọa độ agent~1; receiver tracker; IoU gate; AB3DMOT-compatible evaluator; $\lambda_{\rm FN}=\lambda_{\rm FP}=\lambda_{\rm loc}=1$; $\lambda_{\rm ID}$ đã khóa; rate grid; token bucket; seed; 2.000 paired bootstrap; budget tham chiếu 140 bit/s.
+
+Held-out của lượt chạy 1 đã được mở. D1--D2 là \textbf{post-hoc diagnostics}; không điều chỉnh paper claim dựa trên các kết quả này rồi gọi lại cùng held-out là xác nhận độc lập.
+
+\section{Cài đặt và smoke test}
+\begin{lstlisting}
+cd Task_Utility_V2U_D1_D2_Diagnostics_v1_2
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-lite.txt
+
+PYTHONPATH=src python -m unittest \
+  tests.test_d1_d2_diagnostics -v
+\end{lstlisting}
+Kỳ vọng: hai test D1/D2 đều PASS. Có thể chạy fixture đầy đủ:
+\begin{lstlisting}
+PYTHONPATH=src python tools/run_d1_d2_fixture.py \
+  --output outputs/d1_d2_fixture
+\end{lstlisting}
+Fixture chỉ kiểm tra logic phần mềm, không dùng làm kết quả khoa học.
+
+\section{Đầu vào}
+Dùng đúng CP3 canonical và thư mục run đã hoàn tất của lượt chạy 1. Ví dụ:
+\begin{lstlisting}
+CFG=configs/task_utility_final.yaml
+OBS=../rba_v2u_resource_v2/work/reviewed_final/CP3_protocol/observations.parquet
+GT=../rba_v2u_resource_v2/work/reviewed_final/CP3_protocol/ground_truth.parquet
+BASE=work/real_run/task_utility_v2_reviewed_cp3
+OUT=work/real_run/task_utility_d1_d2_diag
+\end{lstlisting}
+Script kiểm tra manifest CP1 hiện tại phải khớp BASE. Nếu khác số sequence, split, observation, ground truth hoặc frame count, script dừng.
+
+\section{Checkpoint}
+\begin{table}[h]
+\centering
+\caption{Checkpoint cho D1--D2.}
+\small
+\begin{tabular}{p{0.09\linewidth}p{0.28\linewidth}p{0.38\linewidth}p{0.19\linewidth}}
+\toprule
+CP & Chức năng & File kiểm tra & Điều kiện qua \\
+\midrule
+CPD0 & Audit đầu vào, trọng số, model & \texttt{CPD0\_split\_manifest.csv}, \texttt{CPD0\_diagnostic\_signature.json} & Cùng split; 208 bit; cùng $\lambda_{\rm ID}$ \\
+CPD1 & D1 oracle theo rate & \texttt{CPD1\_oracle\_task/rate\_*/summary.json}, \texttt{sequence\_metrics.csv} & Oracle có cờ GT; không ghi vào base run \\
+CPD2 & D2 exact-budget theo rate & \texttt{CPD2\_tu\_exact\_budget/rate\_*/summary.json} & \texttt{positive\_only=false}; cùng model \\
+CPD3 & So sánh AMOTA/MOTA và CI & \texttt{CPD3\_comparison/*.csv} & Cùng rate grid; paired theo sequence \\
+CPD4 & Quyết định bước tiếp theo & \texttt{CPD4\_diagnostic\_decision.csv/json} & Không dùng để tune held-out \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Lệnh chạy chính}
+Chạy theo từng checkpoint để kiểm tra trước khi sang bước tiếp theo.
+
+\textbf{CPD1 -- oracle target:}
+\begin{lstlisting}
+PYTHONPATH=src python tools/run_d1_d2_diagnostics.py \
+  --config $CFG --observations $OBS --ground-truth $GT \
+  --base-run $BASE --output $OUT --stop-after CPD1
+\end{lstlisting}
+Kiểm tra \texttt{CPD1\_summary\_all\_rates.csv} và ít nhất một file \texttt{decisions.csv.gz}.
+
+\textbf{CPD2 -- exact-budget predictor:}
+\begin{lstlisting}
+PYTHONPATH=src python tools/run_d1_d2_diagnostics.py \
+  --config $CFG --observations $OBS --ground-truth $GT \
+  --base-run $BASE --output $OUT --resume --stop-after CPD2
+\end{lstlisting}
+Kiểm tra \texttt{CPD2\_summary\_all\_rates.csv}; cột \texttt{positive\_only} phải bằng \texttt{false}.
+
+\textbf{CPD3--CPD4 -- so sánh và quyết định:}
+\begin{lstlisting}
+PYTHONPATH=src python tools/run_d1_d2_diagnostics.py \
+  --config $CFG --observations $OBS --ground-truth $GT \
+  --base-run $BASE --output $OUT --resume
+\end{lstlisting}
+Mất điện hoặc dừng giữa rate sweep: chạy lại đúng lệnh với \texttt{--resume}. Mỗi rate D1 và D2 có checkpoint riêng.
+
+Nếu \texttt{CP4\_tu\_model.joblib} còn trong BASE, script dùng đúng model đó. Nếu file model bị thiếu trong gói chuyển máy, script tái huấn luyện xác định từ train/validation bằng config cũ. Nguồn model được ghi trong file chữ ký của CPD0.
+
+\section{CSV phải bàn giao}
+\begin{table}[h]
+\centering
+\caption{CSV cần giữ để ra quyết định và viết phần thảo luận.}
+\small
+\begin{tabular}{p{0.42\linewidth}p{0.51\linewidth}}
+\toprule
+CSV & Nội dung \\
+\midrule
+\texttt{CPD3\_primary\_140bps\_tracking.csv} & AMOTA, MOTA và metric bám tại 140 bit/s cho TU gốc, D1, D2 và baseline \\
+\texttt{CPD3\_primary\_paired\_CI.csv} & Paired CI theo sequence tại 140 bit/s \\
+\texttt{CPD3\_frontier\_paired\_CI.csv} & CI của normalized AMOTA/MOTA frontier theo achieved bitrate \\
+\texttt{CPD3\_frontier\_support\_by\_sequence.csv} & Khoảng bitrate chung của từng cặp method--baseline \\
+\texttt{CPD3\_budget\_utilization.csv} & Achieved bitrate/target rate của TU gốc, D1 và D2 \\
+\texttt{CPD3\_headroom\_recovery.csv} & Phần AMOTA headroom receiver-only $\rightarrow$ all-object được thu hồi \\
+\texttt{CPD4\_diagnostic\_decision.csv} & Kết luận D1, D2 và bước xử lý tiếp theo \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ngoài các bảng trên, giữ \texttt{decisions.csv.gz} và \texttt{trajectories.csv.gz} của từng rate để audit candidate đã chọn.
+
+\section{Cách đọc D1}
+So sánh D1 với uncertainty, innovation, KLD và ECD trên cùng communication load.
+\begin{itemize}
+\item Nếu D1 có frontier AMOTA cao hơn cả bốn baseline về point estimate và CI dương: utility target có khả năng tạo quyết định tốt; blocker chính nằm ở predictor/scheduler.
+\item Nếu point estimate D1 cao hơn nhưng CI còn chứa 0: target có tín hiệu nhưng số sequence chưa đủ để kết luận mạnh. Không tăng bootstrap để thay cho thêm dữ liệu độc lập.
+\item Nếu D1 không vượt ít nhất một baseline mạnh trên frontier: không ưu tiên tăng model complexity. Chuyển sang thiết kế lại utility, trước hết theo hậu quả bám nhiều frame.
+\end{itemize}
+
+\section{Cách đọc D2}
+So sánh D2 với TU-Update positive-only của BASE.
+\begin{itemize}
+\item Nếu D2 cải thiện frontier rõ: điều kiện score dương/calibration đang bỏ phí ngân sách. Sửa budget filling hoặc calibration trước.
+\item Nếu D2 gần như không đổi hoặc kém TU gốc: positive-only không phải blocker chính. Nếu D1 tốt, cần sửa feature/ranking predictor; nếu D1 cũng yếu, sửa utility target.
+\end{itemize}
+
+\section{Ma trận quyết định}
+\begin{table}[h]
+\centering
+\caption{Quy tắc quyết định sau D1--D2.}
+\small
+\begin{tabular}{p{0.22\linewidth}p{0.22\linewidth}p{0.49\linewidth}}
+\toprule
+D1 & D2 so với TU gốc & Hành động \\
+\midrule
+Không tốt & Bất kỳ & Thiết kế lại utility target; không tăng mạng dự đoán \\
+Tốt & Tốt hơn & Giữ target; sửa positive-only/calibration/budget filling \\
+Tốt & Không tốt hơn & Giữ target; cải thiện feature và khả năng xếp hạng của predictor \\
+Chưa đủ CI & Bất kỳ & Ghi là diagnostic underpowered; không tạo claim mới trên held-out cũ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Script ghi tự động trường \texttt{next\_action} trong CPD4 theo ma trận này. Đây là chỉ dẫn kỹ thuật, không phải statistical hypothesis test đã đăng ký trước.
+
+\section{Điểm kiểm tra bắt buộc}
+\begin{enumerate}
+\item CPD0: số sequence và split khớp BASE; packet = 208 bit; $\lambda_{\rm ID}$ khớp lượt chạy 1.
+\item CPD1: \texttt{uses\_ground\_truth\_online=true}; chỉ dùng trong D1.
+\item CPD2: \texttt{positive\_only=false}; model source được ghi trong signature.
+\item CPD3: primary rate = 140 bit/s; bootstrap = 2.000; comparator gồm uncertainty, innovation, KLD, ECD.
+\item CPD4: đọc \texttt{next\_action}; không sửa utility/rate trên cùng held-out rồi gọi là xác nhận mới.
+\item Cuối run phải có \texttt{DIAGNOSTICS\_COMPLETE.json} với \texttt{complete=true}.
+\end{enumerate}
+
+\section{Kết luận}
+D1 phân xử utility target; D2 phân xử positive-only budget use. Chỉ sau hai phép thử này mới quyết định sửa utility theo thời gian, sửa feature/predictor, hoặc sửa cơ chế dùng ngân sách. Không chạy thêm mô hình phức tạp trước khi CPD4 có kết luận.
+
+\end{document}
