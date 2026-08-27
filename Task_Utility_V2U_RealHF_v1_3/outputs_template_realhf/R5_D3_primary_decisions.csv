@@ -1,0 +1,1 @@
+policy,diagnostic_only,uses_ground_truth_online,sequence_id,frame_id,frame_candidate_index,selection_rank,selected,delivered,initial_marginal_utility,marginal_utility_at_selection,marginal_change_from_initial,rate_bps_target
