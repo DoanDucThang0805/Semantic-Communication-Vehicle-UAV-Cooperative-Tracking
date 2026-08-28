@@ -1,1 +1,0 @@
-policy,rate_bps_target,rmse_position_m,recall,precision,quality_score,bits_total,bitrate_bps,send_rate,delivery_rate,n_frames,n_candidates,n_sent,n_delivered,selected_score_sum,delivered_score_sum,packet_bits,AMOTA,AMOTP,sAMOTA,MOTA,MOTP,MT,ML,PT,IDS,FRAG,FP,FN,TP,Recall,Precision,best_threshold,n_gt_boxes,n_gt_trajectories,n_recall_operating_points

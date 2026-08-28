@@ -1,1 +1,0 @@
-policy,rate_bps_target,AMOTA,AMOTP,sAMOTA,MOTA,MOTP,MT,ML,PT,IDS,FRAG,FP,FN,TP,Recall,Precision,best_threshold,n_gt_boxes,n_gt_trajectories,n_recall_operating_points

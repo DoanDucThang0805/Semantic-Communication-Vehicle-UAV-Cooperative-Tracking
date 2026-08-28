@@ -1,4 +1,0 @@
--r requirements-lite.txt
-motmetrics>=1.4
-open3d>=0.18
-
