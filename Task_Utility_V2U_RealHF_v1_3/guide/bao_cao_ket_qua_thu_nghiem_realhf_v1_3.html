@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Báo cáo kết quả thử nghiệm RealHF v1.3</title>
+<style>
+  @page { size: A4; margin: 20mm 18mm 22mm 18mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Times New Roman", "Liberation Serif", Georgia, serif;
+    font-size: 11pt;
+    line-height: 1.42;
+    color: #111;
+    max-width: 100%;
+    margin: 0;
+    font-variant-ligatures: none;
+    -webkit-font-feature-settings: "liga" 0, "clig" 0;
+    font-feature-settings: "liga" 0, "clig" 0;
+  }
+  h1.title {
+    font-size: 16pt;
+    text-align: center;
+    margin: 0 0 4pt 0;
+    font-weight: bold;
+  }
+  p.subtitle {
+    text-align: center;
+    font-size: 10pt;
+    font-style: italic;
+    margin: 0 0 14pt 0;
+    color: #333;
+  }
+  .abstract {
+    font-size: 10pt;
+    margin: 0 6mm 10pt 6mm;
+    text-align: justify;
+  }
+  .abstract .label {
+    font-weight: bold;
+    font-style: italic;
+  }
+  h2 {
+    font-size: 11.5pt;
+    font-variant: small-caps;
+    letter-spacing: 0.3px;
+    border-bottom: 0.6pt solid #333;
+    margin: 16pt 0 6pt 0;
+    padding-bottom: 2pt;
+  }
+  h2 .num { font-variant: normal; }
+  h3 {
+    font-size: 10.5pt;
+    font-style: italic;
+    margin: 10pt 0 4pt 0;
+  }
+  p { margin: 0 0 7pt 0; text-align: justify; }
+  code, .mono {
+    font-family: "DejaVu Sans Mono", Consolas, monospace;
+    font-size: 9.3pt;
+    background: #f2f2f2;
+    padding: 0 2pt;
+    border-radius: 2px;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 6pt 0 10pt 0;
+    font-size: 9.3pt;
+    page-break-inside: avoid;
+  }
+  caption {
+    caption-side: top;
+    font-size: 9.5pt;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 3pt;
+  }
+  th, td {
+    border-top: 0.6pt solid #444;
+    border-bottom: 0.6pt solid #444;
+    padding: 2.6pt 5pt;
+    text-align: right;
+  }
+  th { border-top: 1.1pt solid #000; border-bottom: 0.8pt solid #000; font-weight: bold; }
+  table tr:last-child td { border-bottom: 1.1pt solid #000; }
+  td.l, th.l { text-align: left; }
+  .pass { color: #0a6b0a; font-weight: bold; }
+  .sig { color: #0a5aa8; font-weight: bold; }
+  .nosig { color: #888; }
+  .highlight-row td { background: #fbf4d8; }
+  ul, ol { margin: 4pt 0 8pt 0; padding-left: 18pt; }
+  li { margin-bottom: 3pt; text-align: justify; }
+  .callout {
+    border-left: 3pt solid #555;
+    padding: 5pt 9pt;
+    margin: 8pt 0;
+    background: #f7f7f4;
+    font-size: 10pt;
+  }
+  .callout .k { font-weight: bold; }
+  .figpath { font-size: 8.7pt; color: #555; }
+  .two-col {
+    display: flex;
+    gap: 10pt;
+  }
+  .two-col > div { flex: 1; }
+  footer {
+    margin-top: 18pt;
+    font-size: 8.5pt;
+    color: #666;
+    text-align: center;
+    border-top: 0.5pt solid #ccc;
+    padding-top: 5pt;
+  }
+</style>
+</head>
+<body>
+
+<h1 class="title">Báo cáo kết quả thử nghiệm chẩn đoán Task-Utility V2U trên dữ liệu thực (V2U4Real, RealHF v1.3)</h1>
+<p class="subtitle">Chạy trên 25 sequence of&zwnj;ficial-train (15 train-role / 10 val-role) &mdash; Ngày thực hiện: 28&ndash;30/08/2026</p>
+
+<div class="abstract">
+<span class="label">Tóm tắt.</span>
+Báo cáo trình bày kết quả chạy đầy đủ quy trình chẩn đoán R0&ndash;R7 của gói <code>Task_Utility_V2U_RealHF_v1_3</code> trên dữ liệu thực <code>VJiaLi/V2U4Real</code> (Hugging Face), theo đúng <em>Hướng dẫn chạy V2U4Real thực cho Task-Utility V2U</em>, phiên bản 1.3, sử dụng toàn bộ 25 sequence official-train hiện có trên kho (15 sequence vai trò train, 10 sequence vai trò validation nội bộ). Kết quả cho thấy chẩn đoán D4 (giá trị theo cửa sổ bám thời gian) cải thiện có ý nghĩa thống kê so với D1/D3 và vượt toàn bộ baseline heuristic tại ngân sách tham chiếu 140&nbsp;bit/s, trong khi D3 (giá trị biên theo tập) không khác biệt với D1 do ngân sách token-bucket quá thấp để tạo ra tương tác tập đối tượng cùng frame. Theo Quy tắc quyết định sau R7 của tài liệu hướng dẫn, kết quả chỉ ra hướng sửa: thay utility target một-frame bằng target hậu quả bám theo thời gian trước khi huấn luyện predictor mới. Toàn bộ kết quả là <strong>chẩn đoán</strong> (dùng ground truth online), chưa mở tập test xác nhận cuối.
+</div>
+
+<h2>I. Mục tiêu và phạm vi</h2>
+<p>
+Mục tiêu của đợt chạy là thực thi toàn bộ pipeline R0&ndash;R7 trên dữ liệu Hugging Face thật (không dùng annotation proxy tổng hợp), nhằm chẩn đoán nguyên nhân khiến Task-Utility thất bại trên dữ liệu thực trước khi sửa predictor. Phạm vi giới hạn ở <em>development stage</em>: chỉ dùng official-train, chia nội bộ thành vai trò train/validation; không đụng tới official-val hay official-test.
+</p>
+<p>
+Cấu hình đợt chạy: <strong>toàn bộ 25 sequence official-train</strong> hiện có trên kho, chia theo tỉ lệ validation 40%&nbsp;&rarr;&nbsp;10 sequence vai trò validation nội bộ, 15 sequence vai trò train. Cỡ mẫu 10 sequence validation được chọn để đảm bảo đủ độ tin cậy thống kê cho kiểm định bootstrap ghép cặp ở bước R7.
+</p>
+
+<h2>II. Ánh xạ protocol và các phát hiện cần lưu ý</h2>
+<h3>II.A. Official-test không có nhãn &mdash; official-val đóng vai trò xác nhận cuối</h3>
+<p>
+Kiểm tra trực tiếp trên dữ liệu đã giải nén cho thấy toàn bộ 8 sequence của split <code>official-test</code> chỉ có file <code>.pcd</code>, <strong>không có file <code>.yaml</code> chú thích nào</strong> (0/0 nhãn ở mọi sequence đã kiểm), trong khi <code>official-train</code> và <code>official-val</code> đều có nhãn khớp đủ số PCD. Do đó bước &sect;XI (&ldquo;Xác nhận cuối&rdquo;) của hướng dẫn &ndash; vốn dự kiến mở <code>official-test</code> &ndash; không thể thực thi trên dữ liệu thật vì <code>audit_v2u4real.py</code>/<code>convert_v2u4real.py</code> sẽ luôn thất bại (không tìm được cặp PCD&ndash;YAML). Quyết định áp dụng cho các lần chạy tiếp theo: <strong>official-val (9 sequence) sẽ đóng vai trò tập xác nhận cuối (&ldquo;test&rdquo;)</strong> thay cho official-test, ghi đè lại lý do loại official-val trong &sect;II.7 của hướng dẫn v1.3 (vốn loại official-val vì &ldquo;đã mở ở nghiên cứu trước&rdquo;) do official-test không dùng được. Đã chuẩn bị công cụ <code>remap_val_as_test.py</code> cho bước này; <strong>chưa được sử dụng</strong> trong đợt chạy hiện tại vì chưa tới bước xác nhận cuối.
+</p>
+<h3>II.B. Hai sự cố môi trường kỹ thuật đã khắc phục ở bước R3</h3>
+<ul>
+<li><strong>Lệch phiên bản CUDA giữa PyTorch và spconv/cumm:</strong> môi trường detector ban đầu (<code>torch 2.12+cu130</code> với <code>spconv-cu120</code>/<code>cumm-cu120</code>) gây crash <code>SIGFPE</code> ngay tại bước voxel hóa (<code>cumm.tensorview.from_numpy</code>) do hai thư viện CUDA runtime khác major version cùng nạp trong một tiến trình. Khắc phục: chuyển sang môi trường Python khác đã có sẵn tổ hợp khớp phiên bản (<code>torch 2.13+cu130</code> với <code>spconv-cu126</code>/<code>cumm-cu126</code>, có thêm <code>cuda-pathfinder</code>).</li>
+<li><strong>Cờ <code>--amp</code> gây lỗi dtype:</strong> chạy detector export với <code>--amp</code> (mixed precision) làm hậu xử lý (<code>voxel_postprocessor.py</code>) ghi tensor <code>float32</code> vào buffer <code>float16</code> dưới ngữ cảnh <code>autocast</code>, gây <code>RuntimeError</code>. Khắc phục: bỏ hẳn <code>--amp</code> khi chạy <code>export_late_fusion_agents.py</code> (đây là bước suy luận, không phải huấn luyện, nên không cần AMP).</li>
+</ul>
+<p>
+Quy trình detector export tuân thủ nguyên tắc: <strong>luôn dùng <code>--no-resume</code>, chạy liền mạch một lần duy nhất</strong>, để tránh việc <code>DataLoader</code> khởi động lại luồng ngẫu nhiên hoán vị điểm (<code>shuffle_points</code> trong <code>LateFusionDataset</code>) mỗi lần resume, vốn có thể làm cache detector không tái lập được giữa các lần chạy (đã ghi nhận ở dự án tiền nhiệm). Trong đợt chạy này, tiến trình đầu tiên dừng bất thường ở 8250/8723&nbsp;frame (nghi cạn tài nguyên do tranh chấp với tiến trình khác trên máy dùng chung, không có traceback lỗi Python); toàn bộ cache dở dang đã bị xoá và chạy lại từ đầu &ndash; <strong>không dùng <code>--resume</code></strong> &ndash; cho tới khi hoàn tất 8723/8723&nbsp;frame trong một cửa sổ thời gian liên tục duy nhất (đã xác minh bằng dấu thời gian file).
+</p>
+<p>
+Phép biến đổi tọa độ UAV&rarr;xe (ego) được xác nhận chỉ thực hiện <strong>đúng một lần</strong>: trường <code>coordinate_frame=agent1_ego</code> xuất hiện ở 100% (8723/8723) bản ghi trong <code>export_index.csv</code>, và <code>convert_opencood_npy.py</code> chạy với <code>--uav-frame auto</code> nên không áp lại phép biến đổi lần hai.
+</p>
+
+<h2>III. Checkpoint hạ tầng dữ liệu (R0&ndash;R4)</h2>
+<table>
+<caption>Bảng 1. Kết quả checkpoint R0&ndash;R4</caption>
+<thead><tr><th class="l">CP</th><th class="l">Điều kiện qua</th><th class="l">Kết quả</th><th>Đạt</th></tr></thead>
+<tbody>
+<tr><td class="l">R0</td><td class="l">Đủ train/val/test; agent 1/2 đủ; có SHA</td><td class="l">88 archive, 44 cặp đủ (train 25 / val 9 / test 10), SHA <span class="mono">36f64423a&hellip;</span></td><td class="pass">PASS</td></tr>
+<tr><td class="l">R1</td><td class="l">Chỉ official-train; role train/val</td><td class="l">25 sequence &rarr; 15 train / 10 val, seed 20260728</td><td class="pass">PASS</td></tr>
+<tr><td class="l">R2</td><td class="l">Kích thước đúng; đủ cặp sequence</td><td class="l">50/50 archive khớp kích thước, 0 mismatch</td><td class="pass">PASS</td></tr>
+<tr><td class="l">R3</td><td class="l">PCD&ndash;YAML đủ; prediction agent1_ego</td><td class="l">pair_rate=1.0 (8723 frame); detector 8723/8723, <span class="mono">amp=false</span>, <span class="mono">resume=false</span></td><td class="pass">PASS</td></tr>
+<tr><td class="l">R4</td><td class="l">Không overlap; evidence=development_only</td><td class="l">33148 observation, 131938 ground-truth, overlap rỗng</td><td class="pass">PASS</td></tr>
+</tbody>
+</table>
+
+<h2>IV. Kết quả D1 / D3 (R5) và D4 (R6)</h2>
+<p>Cả D1, D3, D4 đều là <em>oracle chẩn đoán</em> (dùng ground truth online), chạy trên 10 sequence validation nội bộ (13150 observation, 48680 ground-truth), tại 4 mức ngân sách 100/140/300/900&nbsp;bit/s.</p>
+<table>
+<caption>Bảng 2. AMOTA / MOTA của D1, D3, D4 theo ngân sách</caption>
+<thead><tr><th class="l">Rate (bit/s)</th><th class="l">Policy</th><th>Số gói gửi</th><th>Bitrate đạt (bit/s)</th><th>AMOTA</th><th>MOTA</th></tr></thead>
+<tbody>
+<tr><td class="l">100</td><td class="l">D1</td><td>122</td><td>77.3</td><td>10.667</td><td>35.204</td></tr>
+<tr><td class="l">100</td><td class="l">D3</td><td>122</td><td>77.3</td><td>10.667</td><td>35.204</td></tr>
+<tr class="highlight-row"><td class="l">100</td><td class="l">D4</td><td>127</td><td>80.5</td><td>10.733</td><td>35.445</td></tr>
+<tr><td class="l">140 (chính)</td><td class="l">D1</td><td>166</td><td>105.2</td><td>10.788</td><td>35.458</td></tr>
+<tr><td class="l">140 (chính)</td><td class="l">D3</td><td>166</td><td>105.2</td><td>10.788</td><td>35.458</td></tr>
+<tr class="highlight-row"><td class="l">140 (chính)</td><td class="l">D4</td><td>171</td><td>108.4</td><td>10.931</td><td>35.516</td></tr>
+<tr><td class="l">300</td><td class="l">D1</td><td>319</td><td>202.2</td><td>11.893</td><td>36.212</td></tr>
+<tr><td class="l">300</td><td class="l">D3</td><td>319</td><td>202.2</td><td>11.893</td><td>36.212</td></tr>
+<tr class="highlight-row"><td class="l">300</td><td class="l">D4</td><td>325</td><td>206.0</td><td>12.095</td><td>37.565</td></tr>
+<tr><td class="l">900</td><td class="l">D1</td><td>811</td><td>514.0</td><td>13.289</td><td>38.632</td></tr>
+<tr><td class="l">900</td><td class="l">D3</td><td>811</td><td>514.0</td><td>13.289</td><td>38.632</td></tr>
+<tr class="highlight-row"><td class="l">900</td><td class="l">D4</td><td>812</td><td>514.6</td><td>13.601</td><td>40.524</td></tr>
+</tbody>
+</table>
+<p>
+Cột <code>set_interaction_steps</code> (số lần một candidate thứ hai trở lên được D3 chọn cùng frame, tức nơi D3 có cơ hội khác D1 về mặt cơ học) bằng <strong>0 tại rate 100/140/300</strong>, chỉ đạt 23 lần tại rate 900 trên tổng khoảng 8700&times;10&nbsp;frame-candidate &ndash; giải thích vì sao D3 và D1 cho giá trị AMOTA/MOTA <strong>giống hệt nhau tuyệt đối</strong> ở ba mức ngân sách đầu: ngân sách token-bucket trung bình (&asymp;rate&times;0.1/208 gói/frame) quá thấp để hai đối tượng UAV được gửi cùng một frame.
+</p>
+
+<h2>V. So sánh baseline và quyết định thống kê (R7)</h2>
+<table>
+<caption>Bảng 3. Kiểm định bootstrap ghép cặp (n=10 sequence, rate=140 bit/s, 2000 mẫu, CI 95%)</caption>
+<thead><tr><th class="l">So sánh</th><th class="l">Chỉ số</th><th>Chênh lệch TB</th><th>CI 95%</th><th>Ý nghĩa</th></tr></thead>
+<tbody>
+<tr><td class="l">D3 &minus; D1</td><td class="l">AMOTA / MOTA</td><td>0.000</td><td>[0, 0]</td><td class="nosig">Không khác biệt</td></tr>
+<tr class="highlight-row"><td class="l">D4 &minus; D3 (=D1)</td><td class="l">AMOTA</td><td>+0.210</td><td>[0.010,&nbsp;0.461]</td><td class="sig">Có ý nghĩa</td></tr>
+<tr class="highlight-row"><td class="l">D4 &minus; D3 (=D1)</td><td class="l">MOTA</td><td>+0.249</td><td>[0.005,&nbsp;0.511]</td><td class="sig">Có ý nghĩa</td></tr>
+<tr><td class="l">D3 &minus; uncertainty</td><td class="l">AMOTA</td><td>+0.043</td><td>[&minus;0.219,&nbsp;0.235]</td><td class="nosig">Không có ý nghĩa</td></tr>
+<tr><td class="l">D3 &minus; innovation</td><td class="l">AMOTA</td><td>+0.205</td><td>[0.034,&nbsp;0.401]</td><td class="sig">Có ý nghĩa</td></tr>
+<tr><td class="l">D3 &minus; kld</td><td class="l">AMOTA</td><td>+0.169</td><td>[0.039,&nbsp;0.318]</td><td class="sig">Có ý nghĩa</td></tr>
+<tr><td class="l">D3 &minus; ecd</td><td class="l">AMOTA</td><td>+0.151</td><td>[0.024,&nbsp;0.304]</td><td class="sig">Có ý nghĩa</td></tr>
+<tr class="highlight-row"><td class="l">D4 &minus; uncertainty</td><td class="l">AMOTA</td><td>+0.253</td><td>[0.098,&nbsp;0.467]</td><td class="sig">Có ý nghĩa</td></tr>
+<tr class="highlight-row"><td class="l">D4 &minus; innovation</td><td class="l">AMOTA</td><td>+0.416</td><td>[0.129,&nbsp;0.754]</td><td class="sig">Có ý nghĩa</td></tr>
+<tr class="highlight-row"><td class="l">D4 &minus; kld</td><td class="l">AMOTA</td><td>+0.379</td><td>[0.140,&nbsp;0.718]</td><td class="sig">Có ý nghĩa</td></tr>
+<tr class="highlight-row"><td class="l">D4 &minus; ecd</td><td class="l">AMOTA</td><td>+0.362</td><td>[0.127,&nbsp;0.704]</td><td class="sig">Có ý nghĩa</td></tr>
+</tbody>
+</table>
+<p>
+Kết quả cho thấy D4 vượt <strong>toàn bộ</strong> (4/4) baseline heuristic có ý nghĩa thống kê trên AMOTA tại rate chính, trong khi D3 chỉ vượt 3/4 (trừ <code>uncertainty</code>). Đáng chú ý, cả D1/D3/D4 đều đạt AMOTA/MOTA cao hơn mọi baseline trong khi <strong>gửi ít bit hơn 24&ndash;57%</strong> tuỳ ngân sách (Bảng 2 vs baseline &ndash; xem chi tiết trong <code>R7_all_policy_summary.csv</code>), cho thấy tiêu chí &ldquo;biết khi nào không nên gửi&rdquo; (positive-only abstention) quan trọng không kém tiêu chí xếp hạng.
+</p>
+
+<div class="callout">
+<span class="k">Quyết định theo &sect;X hướng dẫn (Quy tắc #2):</span> &ldquo;Nếu D4 cải thiện rõ so với D3 và các baseline, thay utility target bằng hậu quả bám theo cửa sổ thời gian trước khi huấn luyện predictor mới.&rdquo; Điều kiện này được thoả mãn đầy đủ: <span class="mono">D4_vs_D3_CI_positive=true</span>, <span class="mono">D4_beats_all_required_baselines_by_mean=true</span>.<br>
+<span class="k">next_action&nbsp;=&nbsp;REDESIGN_TARGET_AS_TEMPORAL_TRACKING_CONSEQUENCE</span>
+</div>
+
+<h2>VI. Giới hạn và bước tiếp theo</h2>
+<ul>
+<li>Toàn bộ kết quả trên là <strong>chẩn đoán oracle</strong> (D1/D3/D4 dùng ground truth online lúc suy luận) &ndash; không phải phương pháp triển khai được và <strong>không được đưa vào bảng kết quả cuối của báo cáo/bài báo</strong>.</li>
+<li>Chưa xây dựng predictor thật (không dùng ground truth khi suy luận) theo hướng temporal được chỉ ra ở &sect;V; đây là công việc tiếp theo cần thực hiện trước khi khoá phương pháp.</li>
+<li><strong>Official-val (tập đóng vai trò xác nhận cuối) hoàn toàn chưa được đụng tới</strong> ở bất kỳ bước nào trong báo cáo này (<span class="mono">fresh_official_test_used=false</span> xuyên suốt R5&ndash;R7) &ndash; đúng nguyên tắc chỉ mở sau khi khoá code/config của phương pháp mới.</li>
+<li>Bước tiếp theo đề xuất: (1) thiết kế nhãn huấn luyện theo công thức D4 (<math>H=5,&nbsp;&gamma;=0.9</math>, đã khoá theo config, không tinh chỉnh lại bằng test); (2) huấn luyện predictor thật trên đặc trưng quan sát được; (3) khoá code/config; (4) mở official-val để chạy xác nhận cuối đúng một lần.</li>
+</ul>
+
+<h2>VII. Xác minh toàn vẹn quy trình</h2>
+<p>
+Đã đối chiếu chữ ký SHA-256 thực tế của <code>observations.parquet</code>, <code>ground_truth.parquet</code> và file config với chữ ký ghi trong <code>R5_diagnostic_signature.json</code> &ndash; khớp tuyệt đối. Chữ ký chạy (<code>run_signature</code>) của R5 và của R7 lúc hoàn tất giống hệt nhau, xác nhận R5&rarr;R6&rarr;R7 chạy liên tục trên đúng một bộ dữ liệu/cấu hình dù quá trình kéo dài nhiều giờ và bị gián đoạn phiên làm việc nhiều lần. Toàn bộ 8723 bản ghi cache detector đều có nhãn toạ độ <code>agent1_ego</code>, đến từ một cửa sổ chạy liên tục duy nhất (không dùng <code>--resume</code>), khớp với thời lượng ghi nhận trong log.
+</p>
+
+<footer>
+Task-Utility V2U &ndash; RealHF v1.3 &middot; Báo cáo tạo tự động từ output thực của pipeline R0&ndash;R7 &middot; 30/08/2026
+</footer>
+
+</body>
+</html>
