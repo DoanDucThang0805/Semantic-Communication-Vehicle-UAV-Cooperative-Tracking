@@ -1,0 +1,13 @@
+{
+  "complete": null,
+  "external_status": null,
+  "fresh_external_confirmation_pass": null,
+  "gamma": null,
+  "horizon_frames": null,
+  "interpretation": "Cross-fitted sequence-disjoint evidence can lock the deployable method. Only a dataset marked fresh can upgrade the status to confirmatory paper lock.",
+  "method_locked": null,
+  "packet_bits": null,
+  "run_signature": "61dbbd5c39b5526da6b9d88fceb5bcc8e9833a0a6b03a4d1650a5b4e2df81b02",
+  "selected_family": "random_forest",
+  "status": "METHOD_NOT_LOCKED"
+}

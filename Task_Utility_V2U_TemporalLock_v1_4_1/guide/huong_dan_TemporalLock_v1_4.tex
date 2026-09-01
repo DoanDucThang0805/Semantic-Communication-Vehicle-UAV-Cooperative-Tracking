@@ -1,0 +1,299 @@
+\documentclass[10pt,journal,onecolumn]{IEEEtran}
+\usepackage[utf8]{vietnam}
+\usepackage[T5]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,array,longtable}
+\usepackage{float}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{url}
+\geometry{top=17mm,bottom=19mm,left=18mm,right=18mm}
+\setlist{nosep,leftmargin=*}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,columns=fullflexible,showstringspaces=false}
+\hypersetup{hidelinks}
+\newcommand{\pass}{\textbf{PASS}}
+\newcommand{\fail}{\textbf{FAIL}}
+
+\title{Hướng dẫn khóa nhánh Temporal Task-Utility cho V2U4Real}
+\author{Tài liệu kỹ thuật tiếng Việt -- IEEE một cột -- phiên bản 1.4, 31/08/2026}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Tài liệu hướng dẫn chạy phiên bản 1.4 để chuyển kết quả D4 temporal oracle thành một chính sách có thể triển khai. Ground truth và các frame tương lai chỉ tạo nhãn ngoại tuyến; quyết định truyền trực tuyến chỉ dùng biến trạng thái có tại thời điểm hiện tại. Phiên bản giữ gói đối tượng 208 bit, receiver association Hungarian theo lô, $H=5$, $\gamma=0.9$, ngân sách tham chiếu 140 bit/s và bốn baseline uncertainty, innovation, KLD, ECD. Pipeline T0--T7 có checkpoint theo sequence, policy--rate, fold và kịch bản kênh; khi mất điện hoặc lỗi máy, chạy lại với \texttt{--resume} để tiếp tục phần chưa hoàn tất.
+\end{abstract}
+
+\begin{IEEEkeywords}
+truyền thông ngữ nghĩa, V2U4Real, Vehicle--UAV, giá trị nhiệm vụ theo thời gian, bám đa đối tượng, ngân sách tốc độ bit, đánh giá chéo theo sequence.
+\end{IEEEkeywords}
+
+\section{Mục tiêu và phần đã khóa}
+Kết quả v1.3 cho thấy D4 dùng hậu quả bám trong một cửa sổ ngắn tốt hơn utility một frame. Vì vậy v1.4 không tiếp tục sửa D3, không thay codec và không thay receiver tracker. Các giá trị sau được khóa trước khi huấn luyện predictor:
+\begin{itemize}
+\item gói object: 208 bit;
+\item cập nhật UAV: batch Hungarian;
+\item temporal horizon: $H=5$ frame;
+\item discount: $\gamma=0.9$;
+\item $\lambda_{FN}=\lambda_{FP}=\lambda_{loc}=1$, $\lambda_{ID}=0$;
+\item primary rate: 140 bit/s; reporting rates: 100, 300, 900 bit/s;
+\item baseline bắt buộc: uncertainty, innovation, KLD, ECD.
+\end{itemize}
+
+Temporal utility dùng cho nhãn ngoại tuyến là
+\begin{equation}
+ u^{(5)}_{t,j}=\sum_{h=0}^{4}\gamma^h
+ \left[\mathcal{L}^{(-j)}_{t+h}-\mathcal{L}^{(+j)}_{t+h}\right],\qquad \gamma=0.9.
+\end{equation}
+Biểu thức này điều khiển nhãn của từng cập nhật UAV bằng tổng giảm loss bám trong năm frame; hai nhánh nhận cùng quan sát ego tương lai và không nhận thêm gói UAV để cô lập hậu quả của gói tại thời điểm $t$.
+
+Loss bám dùng trong nhãn là
+\begin{equation}
+\mathcal{L}=\frac{FN+FP+\sum(1-\mathrm{IoU}_{3D})}{\max(1,N_{GT})}.
+\end{equation}
+Loss này giữ đúng kết luận v1.3 rằng tín hiệu IDS trong development data quá thưa để đặt trọng số trực tiếp vào target; IDS vẫn được tính trong evaluator AMOTA/MOTA.
+
+Online predictor học
+\begin{equation}
+\widehat{u}^{(5)}_{t,j}=f_{\theta}(\phi_{t,j}),
+\end{equation}
+trong đó $\phi_{t,j}$ chỉ chứa trạng thái receiver, innovation, uncertainty, motion và geometry có tại thời điểm quyết định; ground truth, object ID thật, future frame và oracle utility không được đưa vào feature.
+
+\section{Cấu trúc checkpoint}
+\begin{table}[H]
+\centering
+\caption{Checkpoint chính của v1.4.}
+\small
+\begin{tabular}{p{0.07\linewidth}p{0.27\linewidth}p{0.43\linewidth}p{0.17\linewidth}}
+\toprule
+CP & Nội dung & File cần kiểm tra & Điều kiện qua \\
+\midrule
+T0 & Audit input và chữ ký & \texttt{T0\_input\_audit.json}, \texttt{T0\_sequence\_manifest.csv}, \texttt{T0\_run\_signature.json} & Chỉ train/val; 208 bit; $H=5$; $\gamma=0.9$ \\
+T1 & Sinh temporal label theo sequence & \texttt{T1\_temporal\_labels.csv.gz}, \texttt{sequences/*.csv.gz}, \texttt{checkpoints/*.json} & Mọi sequence có checkpoint; không GT trong feature \\
+T2 & Huấn luyện/chọn predictor & \texttt{T2\_model\_selection.csv}, \texttt{temporal\_model\_selected.joblib}, \texttt{T2\_validation\_predictions.csv.gz} & Chỉ train fit; val chọn model \\
+T3 & Replay deployable trên val & \texttt{T3\_summary\_all\_rates.csv}, \texttt{T3\_sequence\_metrics\_all\_rates.csv} & Cùng 208 bit, token bucket, receiver \\
+T4 & CI, frontier, oracle gap & \texttt{T4\_primary\_paired\_CI.csv}, \texttt{T4\_frontier\_paired\_CI.csv}, \texttt{T4\_oracle\_headroom\_recovery.csv} & Paired theo sequence; D4 chỉ upper bound \\
+T5 & 5-fold cross-fit & \texttt{T5\_OOF\_predictor\_validity.json}, \texttt{T5\_OOF\_primary\_paired\_CI.csv}, \texttt{T5\_OOF\_frontier\_paired\_CI.csv} & Fold tách theo sequence; model family cố định \\
+T6 & Stress loss/deadline & \texttt{T6\_channel\_robustness.csv} & Chỉ stress test; không gọi channel-adaptive \\
+T7 & Quyết định khóa & \texttt{T7\_gate\_summary.csv}, \texttt{T7\_lock\_decision.json}, \texttt{TEMPORAL\_LOCK\_COMPLETE.json} & Gate được báo đúng; không tuning hậu nghiệm \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Cài đặt và kiểm thử}
+Giải nén gói mã nguồn, sau đó:
+\begin{lstlisting}
+cd Task_Utility_V2U_TemporalLock_v1_4
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-lite.txt
+
+PYTHONPATH=src python -m unittest discover -s tests -v
+\end{lstlisting}
+Bản phát hành đã được kiểm tra 27 unit tests. Nếu một test FAIL, không chạy dữ liệu thật trước khi xác định nguyên nhân.
+
+\section{Đầu vào khoa học}
+Nếu R0--R4 của v1.3 đã hoàn tất và hash không đổi, không chạy lại detector. Dùng trực tiếp:
+\begin{lstlisting}
+work_real/R4_protocol/observations.parquet
+work_real/R4_protocol/ground_truth.parquet
+\end{lstlisting}
+Hai bảng phải chứa 25 official-train sequence đã chia thành 15 train và 10 val. Official-val và official-test không được ghép vào development input của T0--T7.
+
+Nếu phải tạo lại R0--R4, dùng đúng quy trình Real-HF v1.3 trước đó; không thay revision Hugging Face, detector checkpoint hoặc coordinate convention giữa hai lần chạy.
+
+\section{Chạy T0--T2: sinh nhãn và khóa predictor}
+\subsection{T0: kiểm tra input}
+\begin{lstlisting}
+PYTHONPATH=src python tools/run_temporal_lock_pipeline.py \
+  --config configs/task_utility_temporal_lock_v1_4.yaml \
+  --observations work_real/R4_protocol/observations.parquet \
+  --ground-truth work_real/R4_protocol/ground_truth.parquet \
+  --output work_real/TEMPORAL_LOCK_v1_4 \
+  --stop-after T0
+\end{lstlisting}
+Kiểm tra \texttt{T0\_input\_audit.json}: \texttt{packet\_bits=208}, \texttt{horizon\_frames=5}, \texttt{gamma=0.9}, feature không dùng ground truth. Nếu input có role \texttt{test}, code dừng để tránh mở test trong development.
+
+\subsection{T1: tạo temporal label}
+\begin{lstlisting}
+PYTHONPATH=src python tools/run_temporal_lock_pipeline.py \
+  --config configs/task_utility_temporal_lock_v1_4.yaml \
+  --observations work_real/R4_protocol/observations.parquet \
+  --ground-truth work_real/R4_protocol/ground_truth.parquet \
+  --output work_real/TEMPORAL_LOCK_v1_4 \
+  --resume --stop-after T1
+\end{lstlisting}
+T1 là bước CPU nặng nhất vì mỗi candidate cần hai nhánh tracker trong năm frame. Mỗi sequence có file riêng trong \texttt{T1\_temporal\_labels/sequences/} và checkpoint riêng trong \texttt{checkpoints/}. Nếu mất điện, chạy lại cùng lệnh; sequence đã hoàn tất không được tính lại.
+
+Kiểm tra ba CSV:
+\begin{itemize}
+\item \texttt{T1\_label\_summary\_by\_split.csv}: số candidate, tỷ lệ utility dương/âm;
+\item \texttt{T1\_label\_quantiles.csv}: phân bố target theo train/val;
+\item \texttt{T1\_feature\_audit.csv}: tất cả feature phải có \texttt{uses\_ground\_truth=False}.
+\end{itemize}
+
+\subsection{T2: chọn predictor}
+\begin{lstlisting}
+PYTHONPATH=src python tools/run_temporal_lock_pipeline.py \
+  --config configs/task_utility_temporal_lock_v1_4.yaml \
+  --observations work_real/R4_protocol/observations.parquet \
+  --ground-truth work_real/R4_protocol/ground_truth.parquet \
+  --output work_real/TEMPORAL_LOCK_v1_4 \
+  --resume --stop-after T2
+\end{lstlisting}
+Hai họ model được đăng ký trước: Random Forest và Extra Trees. Cả hai chỉ fit trên role train. Model được chọn trên role val theo thứ tự: Spearman cao hơn, sau đó AUROC cao hơn, sau đó RMSE thấp hơn. AMOTA không được dùng để chọn model family.
+
+Kiểm tra \texttt{T2\_model\_selection.csv}. Gate predictor dùng Spearman $\geq0.20$ và AUROC $\geq0.62$. Nếu gate này FAIL, vẫn chạy T3--T5 để biết downstream effect nhưng không được kết luận predictor đã khóa.
+
+\section{Chạy T3--T4: kiểm tra chính sách triển khai}
+\subsection{T3: replay validation}
+\begin{lstlisting}
+PYTHONPATH=src python tools/run_temporal_lock_pipeline.py \
+  --config configs/task_utility_temporal_lock_v1_4.yaml \
+  --observations work_real/R4_protocol/observations.parquet \
+  --ground-truth work_real/R4_protocol/ground_truth.parquet \
+  --output work_real/TEMPORAL_LOCK_v1_4 \
+  --resume --stop-after T3
+\end{lstlisting}
+Mỗi policy--rate có checkpoint riêng. Khi lỗi ở một rate, chỉ cấu hình đó phải chạy lại. Tại 140 bit/s, decisions của \texttt{temporal\_tu} được giữ để audit score, selection và delivery.
+
+\subsection{T4: paired CI và oracle gap}
+\begin{lstlisting}
+PYTHONPATH=src python tools/run_temporal_lock_pipeline.py \
+  --config configs/task_utility_temporal_lock_v1_4.yaml \
+  --observations work_real/R4_protocol/observations.parquet \
+  --ground-truth work_real/R4_protocol/ground_truth.parquet \
+  --output work_real/TEMPORAL_LOCK_v1_4 \
+  --resume --stop-after T4
+\end{lstlisting}
+T4 chạy D4 oracle tại các reporting rate để đo upper bound, không đưa oracle vào bảng phương pháp triển khai. \texttt{T4\_oracle\_headroom\_recovery.csv} cho biết predictor thu hồi bao nhiêu phần lợi ích AMOTA mà temporal oracle tạo ra so với receiver-only.
+
+\section{T5: bằng chứng ngoài mẫu theo sequence}
+T5 dùng 5-fold cross-fitting trên toàn bộ 25 development sequences. Fold được tạo xác định từ sequence ID và seed; không random theo frame. Model family đã chọn ở T2 được giữ cố định, không chọn lại theo AMOTA trong từng fold.
+\begin{lstlisting}
+PYTHONPATH=src python tools/run_temporal_lock_pipeline.py \
+  --config configs/task_utility_temporal_lock_v1_4.yaml \
+  --observations work_real/R4_protocol/observations.parquet \
+  --ground-truth work_real/R4_protocol/ground_truth.parquet \
+  --output work_real/TEMPORAL_LOCK_v1_4 \
+  --resume --stop-after T5
+\end{lstlisting}
+
+Bốn file quyết định:
+\begin{itemize}
+\item \texttt{T5\_OOF\_predictor\_validity.json};
+\item \texttt{T5\_OOF\_primary\_paired\_CI.csv};
+\item \texttt{T5\_OOF\_frontier\_paired\_CI.csv};
+\item \texttt{T5\_OOF\_tracking\_metrics.csv}.
+\end{itemize}
+Tại 140 bit/s, AMOTA của \texttt{temporal\_tu} phải được so ghép cặp theo sequence với uncertainty, innovation, KLD và ECD. Tăng số bootstrap trên cùng sequence không thay thế cho hiệu ứng thực; nếu CI chứa 0 thì ghi FAIL.
+
+\section{T6--T7: stress test và đóng gói bài báo}
+\subsection{T6: packet loss và deadline}
+\begin{lstlisting}
+PYTHONPATH=src python tools/run_temporal_lock_pipeline.py \
+  --config configs/task_utility_temporal_lock_v1_4.yaml \
+  --observations work_real/R4_protocol/observations.parquet \
+  --ground-truth work_real/R4_protocol/ground_truth.parquet \
+  --output work_real/TEMPORAL_LOCK_v1_4 \
+  --resume --stop-after T6
+\end{lstlisting}
+Scheduler không dùng channel feature trong v1.4. Vì vậy T6 chỉ là stress test của cùng update set; không dùng thuật ngữ channel-adaptive.
+
+\subsection{T7: final model và gate}
+\begin{lstlisting}
+PYTHONPATH=src python tools/run_temporal_lock_pipeline.py \
+  --config configs/task_utility_temporal_lock_v1_4.yaml \
+  --observations work_real/R4_protocol/observations.parquet \
+  --ground-truth work_real/R4_protocol/ground_truth.parquet \
+  --output work_real/TEMPORAL_LOCK_v1_4 \
+  --resume
+\end{lstlisting}
+Khi hoàn tất, kiểm tra \texttt{TEMPORAL\_LOCK\_COMPLETE.json}. Không chỉ nhìn trường \texttt{complete}; phải đọc \texttt{status}.
+
+\begin{table}[H]
+\centering
+\caption{Cách diễn giải trạng thái cuối.}
+\small
+\begin{tabular}{p{0.37\linewidth}p{0.55\linewidth}}
+\toprule
+Status & Diễn giải \\
+\midrule
+\path{METHOD_NOT_LOCKED} & Predictor hoặc OOF tracking không qua gate; không sửa rate/model sau khi xem OOF để cứu kết quả. \\
+\path{METHOD_LOCKED_CROSSFIT_SUPPORTED_FINAL_CONFIRMATION_NOT_FRESH} & Phương pháp triển khai được hỗ trợ bởi cross-fit theo sequence; paper phải ghi đúng mức bằng chứng, chưa gọi fresh independent test. \\
+\path{PAPER_LOCKED_CONFIRMATORY} & Ngoài cross-fit, một tập external được khai báo \texttt{fresh} cũng qua primary và frontier CI. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Đánh giá external tùy chọn}
+Chỉ dùng khi có observations và ground truth chưa được mở trong quá trình phát triển. Ví dụ:
+\begin{lstlisting}
+PYTHONPATH=src python tools/run_temporal_lock_pipeline.py \
+  --config configs/task_utility_temporal_lock_v1_4.yaml \
+  --observations work_real/R4_protocol/observations.parquet \
+  --ground-truth work_real/R4_protocol/ground_truth.parquet \
+  --output work_real/TEMPORAL_LOCK_v1_4 \
+  --resume \
+  --external-observations /data/fresh/observations.parquet \
+  --external-ground-truth /data/fresh/ground_truth.parquet \
+  --external-status fresh
+\end{lstlisting}
+Nếu tập đã từng được xem ở các vòng RBA/D1/D2, bắt buộc đặt \texttt{--external-status previously\_seen}. Code vẫn xuất kết quả nhưng không nâng trạng thái lên confirmatory.
+
+\section{CSV cần lưu cho bài báo}
+Thư mục \texttt{T7\_paper\_lock/paper\_csv/} tự tạo các bảng sau:
+\begin{longtable}{p{0.42\linewidth}p{0.50\linewidth}}
+\toprule
+File & Nội dung dùng trong paper \\
+\midrule
+\endhead
+\texttt{Table\_TemporalPredictor\_Validation.csv} & Spearman, AUROC, RMSE và model family trên validation. \\
+\texttt{Table\_TemporalPredictor\_OOF.csv} & Độ dự đoán ngoài mẫu theo sequence. \\
+\texttt{Table\_Validation\_Primary\_CI.csv} & Paired AMOTA/MOTA tại 140 bit/s trên validation. \\
+\texttt{Table\_Validation\_Frontier\_CI.csv} & CI của quality--bandwidth frontier trên validation. \\
+\texttt{Table\_OOF\_Primary\_CI.csv} & Paired CI chính của cross-fit. \\
+\texttt{Table\_OOF\_Frontier\_CI.csv} & Frontier CI chính của cross-fit. \\
+\texttt{Table\_OOF\_Tracking\_Metrics.csv} & AMOTA, AMOTP, sAMOTA, MOTA, MOTP, MT, ML, IDS, FRAG theo rate. \\
+\texttt{Table\_Oracle\_Headroom.csv} & Khoảng cách learned predictor tới D4 oracle. \\
+\texttt{Table\_Channel\_Robustness.csv} & Delay/loss stress test. \\
+\texttt{Table\_Gates.csv} & Gate cuối và trạng thái khóa. \\
+\bottomrule
+\end{longtable}
+Ngoài các bảng paper, phải lưu toàn bộ \texttt{T1\_temporal\_labels/}, model \texttt{.joblib}, sequence metrics, decisions primary-rate và run signature để truy vết.
+
+\section{Tự khôi phục và lỗi thường gặp}
+\textbf{Mất điện ở T1:} chạy lại cùng lệnh với \texttt{--resume}. File sequence hoàn chỉnh có checkpoint đúng hash sẽ được bỏ qua. File tạm có tiền tố ``.'' không được coi là hoàn tất.
+
+\textbf{Sửa config/code sau khi đã chạy:} dùng thư mục output mới. Nếu signature đổi, checkpoint cũ không còn là cùng thí nghiệm.
+
+\textbf{T2 predictor FAIL:} không tăng số cây hoặc thêm feature sau khi đã xem OOF. Nếu cần một nghiên cứu mới, tạo config/version mới và coi kết quả hiện tại là bằng chứng development đã mở.
+
+\textbf{T5 primary CI dương nhưng frontier FAIL:} chỉ được kết luận lợi ích tại operating point đã khóa; không tuyên bố superiority trên toàn dải tốc độ bit.
+
+\textbf{Temporal policy dùng ít hơn budget:} đây có thể là do \texttt{score>0}. Không chuyển sang exact-budget sau khi xem kết quả nếu không mở một protocol mới.
+
+\textbf{External data không fresh:} đặt \texttt{previously\_seen}. Không đổi nhãn bằng tay để đạt trạng thái \path{PAPER_LOCKED_CONFIRMATORY}.
+
+\section{Quy tắc khóa bài}
+Được khóa đóng góp phương pháp khi T0--T2 hợp lệ và bằng chứng OOF cho thấy temporal predictor có khả năng dự đoán target, đồng thời AMOTA tại 140 bit/s và quality--bandwidth frontier có CI dương so với bốn baseline bắt buộc. Nếu chỉ validation PASS nhưng OOF FAIL, chưa khóa phương pháp. Nếu cross-fit PASS nhưng không có test chưa từng mở, bài phải mô tả đúng là sequence-disjoint cross-fitted evaluation. Chỉ dùng cụm ``independent confirmation'' khi external input thực sự chưa được sử dụng trong phát triển.
+
+\section{File bàn giao sau khi chạy}
+Khi gửi kết quả để kiểm tra, nén tối thiểu các thư mục/file:
+\begin{lstlisting}
+T2_temporal_predictor/
+T4_validation_analysis/
+T5_crossfit/
+T6_channel_stress/
+T7_paper_lock/
+T0_input_audit.json
+T0_run_signature.json
+TEMPORAL_LOCK_COMPLETE.json
+\end{lstlisting}
+Không cần gửi lại detector NPY nếu hash R4 và run signature đã có trong gói kết quả.
+
+\end{document}
