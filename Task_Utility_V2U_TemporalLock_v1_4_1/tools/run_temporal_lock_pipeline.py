@@ -7,6 +7,19 @@ import json
 import math
 import os
 import sys
+
+# Must run before numpy/scipy/sklearn are imported below: without this, each
+# process (the main one, and every T5/T6 ProcessPoolExecutor worker) lets
+# BLAS spawn one thread per visible core on its own, so REPLAY_WORKERS worker
+# processes multiply into REPLAY_WORKERS x nproc OS threads fighting for the
+# same cores -- oversubscription that makes the "parallel" run slower than
+# serial, not faster. Pin every worker to single-threaded BLAS instead; the
+# real parallelism comes from the process pool, not from each process's own
+# linear-algebra calls (mostly small per-frame Kalman-filter math here, which
+# gains little from multithreading anyway).
+for _env in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+    os.environ.setdefault(_env, "1")
+
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
