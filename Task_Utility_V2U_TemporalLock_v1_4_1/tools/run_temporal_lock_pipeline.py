@@ -5,7 +5,9 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import sys
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
 import joblib
@@ -34,6 +36,14 @@ from rba_v2u.temporal_learning import (
     fit_temporal_family,
 )
 from rba_v2u.tracking_evaluation import TrackingEvalConfig, evaluate_tracking
+
+# v1.4.1 perf addition: independent (policy, rate) replay checkpoints in T5's
+# baseline loop and T6's channel sweep are pure functions of their own
+# arguments (each writes to a distinct keyed file set), so they are safe to
+# fan out across worker processes. Kept conservative on this shared machine
+# -- leaves headroom for other users' jobs -- and overridable via env var
+# for a one-off run without editing the file.
+REPLAY_WORKERS = int(os.environ.get("TEMPORAL_LOCK_REPLAY_WORKERS", "6"))
 
 
 def sha256_file(path: Path) -> str:
@@ -624,12 +634,18 @@ def main() -> None:
         oof_pred_rows.append(tmp)
         fobs = obs[obs.sequence_id.astype(str).isin(fold_seq)].copy()
         fgt = gt[gt.sequence_id.astype(str).isin(fold_seq)].copy()
-        for rate in rates:
-            s, q, tr = run_policy_checkpoint(
-                "temporal_tu", rate, fobs, fgt, cfg, codec, ecfg, fdir / "replay", fsig,
-                args.resume, model=fmodel, features=features,
-            )
-            learned_seq_rows.append(q); learned_track_by_rate[rate].append(tr)
+        with ProcessPoolExecutor(max_workers=min(REPLAY_WORKERS, len(rates))) as ex:
+            futures = {
+                ex.submit(
+                    run_policy_checkpoint, "temporal_tu", rate, fobs, fgt, cfg, codec, ecfg,
+                    fdir / "replay", fsig, args.resume, fmodel, features,
+                ): rate
+                for rate in rates
+            }
+            for fut in as_completed(futures):
+                rate = futures[fut]
+                s, q, tr = fut.result()
+                learned_seq_rows.append(q); learned_track_by_rate[rate].append(tr)
         save_stage(fcp, fsig, [fmodel_path], {"fold": fold, "complete": True})
     write_csv(pd.DataFrame(fold_reports), t5 / "T5_fold_model_reports.csv")
     oof_predictions = pd.concat(oof_pred_rows, ignore_index=True)
@@ -640,9 +656,14 @@ def main() -> None:
     # Baselines need no fold-specific model; run once over all development sequences.
     baseline_seq_rows = []
     bdir = t5 / "baselines_all_sequences"
-    for rate in rates:
-        for policy in competitors:
-            s, q, _ = run_policy_checkpoint(policy, rate, obs, gt, cfg, codec, ecfg, bdir, global_sig, args.resume)
+    baseline_tasks = [(rate, policy) for rate in rates for policy in competitors]
+    with ProcessPoolExecutor(max_workers=REPLAY_WORKERS) as ex:
+        futures = {
+            ex.submit(run_policy_checkpoint, policy, rate, obs, gt, cfg, codec, ecfg, bdir, global_sig, args.resume): (rate, policy)
+            for rate, policy in baseline_tasks
+        }
+        for fut in as_completed(futures):
+            s, q, _ = fut.result()
             baseline_seq_rows.append(q)
     learned_seq = pd.concat(learned_seq_rows, ignore_index=True)
     baseline_seq = pd.concat(baseline_seq_rows, ignore_index=True)
@@ -674,15 +695,25 @@ def main() -> None:
     # T6: channel stress of the locked validation model; scheduler is unchanged.
     t6 = out / "T6_channel_stress"; t6.mkdir(exist_ok=True)
     channel_rows, channel_seq_rows = [], []
-    for delay in cfg["channel"]["delay_sweep_ms"]:
-        for loss in cfg["channel"]["packet_loss_sweep"]:
+    channel_scenarios = [
+        (delay, loss)
+        for delay in cfg["channel"]["delay_sweep_ms"]
+        for loss in cfg["channel"]["packet_loss_sweep"]
+    ]
+    with ProcessPoolExecutor(max_workers=min(REPLAY_WORKERS, len(channel_scenarios))) as ex:
+        futures = {}
+        for delay, loss in channel_scenarios:
             sobs = val_obs.copy(); sobs["delay_ms"] = float(delay); sobs["p_loss"] = float(loss)
             scenario = f"delay{int(delay)}_loss{str(loss).replace('.', 'p')}"
             ssig = hashlib.sha256(f"{global_sig}|channel|{delay}|{loss}".encode()).hexdigest()
-            s, q, _ = run_policy_checkpoint(
-                "temporal_tu", primary, sobs, val_gt, cfg, codec, ecfg, t6 / scenario, ssig,
-                args.resume, model=model, features=features,
+            fut = ex.submit(
+                run_policy_checkpoint, "temporal_tu", primary, sobs, val_gt, cfg, codec, ecfg,
+                t6 / scenario, ssig, args.resume, model, features,
             )
+            futures[fut] = (delay, loss)
+        for fut in as_completed(futures):
+            delay, loss = futures[fut]
+            s, q, _ = fut.result()
             channel_rows.append({"delay_ms": delay, "p_loss": loss, **s})
             q["delay_ms"] = delay; q["p_loss"] = loss; channel_seq_rows.append(q)
     write_csv(pd.DataFrame(channel_rows), t6 / "T6_channel_robustness.csv")
