@@ -275,3 +275,32 @@ class CVTracker:
             }
             for t in self.tracks
         ]
+
+
+def frame_context_features(row: dict, helpers: list[dict]) -> dict:
+    """Sender-side scene-context features for one candidate within its frame.
+
+    v1.4.1 addition: motivated by an outlier sequence in the v1.4 OOF replay
+    (2025-07-17-17-07_2, primary rate 140bps) whose candidates were unusually
+    sparse (~7 GT objects/frame vs ~15 average) and close range (~3m vs ~8m
+    average) -- a regime the per-candidate-only v1.4 features could not
+    distinguish from a typical crowded, far-range frame. These two features
+    let the model condition its ranking on how crowded the current frame is
+    and how this candidate's range compares to its frame-mates, using only
+    the raw detector observations already visible to the sender when it
+    ranks candidates -- no ground truth, object ID, future frame, or oracle
+    utility enters here.
+    """
+    count = len(helpers)
+    this_distance = float(row["agent_distance_m"])
+    if count <= 1:
+        percentile = 0.5
+    else:
+        distances = [float(h["agent_distance_m"]) for h in helpers]
+        closer = sum(1 for d in distances if d < this_distance)
+        tied = sum(1 for d in distances if d == this_distance)
+        percentile = (closer + 0.5 * tied) / count
+    return {
+        "frame_candidate_count": float(count),
+        "candidate_distance_percentile_in_frame": float(percentile),
+    }

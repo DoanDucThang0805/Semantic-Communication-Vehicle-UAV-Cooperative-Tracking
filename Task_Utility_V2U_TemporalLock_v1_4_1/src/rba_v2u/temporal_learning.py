@@ -16,6 +16,7 @@ from .experiment import _evaluation_ground_truth, _evaluation_tracks
 from .schema import assert_no_policy_leakage
 from .task_experiment import apply_external_updates, codec_roundtrip_candidate, make_tracker
 from .task_utility import TaskUtilityWeights, frame_tracking_components, task_loss
+from .tracker import frame_context_features
 
 
 # The temporal predictor is intentionally restricted to quantities available at
@@ -48,6 +49,8 @@ TEMPORAL_FEATURE_COLUMNS = [
     "candidate_yaw_sin",
     "candidate_yaw_cos",
     "sender_receiver_distance",
+    "frame_candidate_count",
+    "candidate_distance_percentile_in_frame",
 ]
 
 
@@ -167,6 +170,7 @@ def build_temporal_labels_for_sequence(
         helpers = [r._asdict() for r in frame[frame.agent_id == 2].itertuples(index=False)]
         for local_idx, row in enumerate(helpers):
             features = tracker.feature_for(row, codec.payload_bits / 1200.0)
+            features.update(frame_context_features(row, helpers))
             utility = temporal_candidate_utility(
                 tracker=tracker,
                 row=row,

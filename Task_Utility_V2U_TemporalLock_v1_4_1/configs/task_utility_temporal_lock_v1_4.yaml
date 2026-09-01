@@ -164,15 +164,15 @@ temporal_predictor:
   calibration_bins: 10
   random_forest:
     n_estimators: 200
-    max_depth: 12
-    min_samples_leaf: 10
-    max_features: 0.8
+    max_depth: 7
+    min_samples_leaf: 40
+    max_features: 0.6
     n_jobs: 2
   extra_trees:
     n_estimators: 200
-    max_depth: 12
-    min_samples_leaf: 10
-    max_features: 0.8
+    max_depth: 7
+    min_samples_leaf: 40
+    max_features: 0.6
     n_jobs: 2
 temporal_lock:
   semantic_rate_sweep_bps:

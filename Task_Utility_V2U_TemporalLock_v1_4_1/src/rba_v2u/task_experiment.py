@@ -26,7 +26,7 @@ from .task_utility import (
     task_loss,
     utility_from_gain_components,
 )
-from .tracker import CVTracker
+from .tracker import CVTracker, frame_context_features
 
 
 
@@ -432,6 +432,7 @@ def replay_budget_policy(
                 scored = []
                 for local_idx, row in enumerate(helpers):
                     feat = tracker.feature_for(row, packet_bits / 1200.0)
+                    feat.update(frame_context_features(row, helpers))
                     score = _rank_score(
                         policy,
                         tracker,
