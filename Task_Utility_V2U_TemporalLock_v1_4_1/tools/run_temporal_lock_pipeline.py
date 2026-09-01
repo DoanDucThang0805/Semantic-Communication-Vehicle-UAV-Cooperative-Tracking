@@ -56,7 +56,7 @@ from rba_v2u.tracking_evaluation import TrackingEvalConfig, evaluate_tracking
 # fan out across worker processes. Kept conservative on this shared machine
 # -- leaves headroom for other users' jobs -- and overridable via env var
 # for a one-off run without editing the file.
-REPLAY_WORKERS = int(os.environ.get("TEMPORAL_LOCK_REPLAY_WORKERS", "6"))
+REPLAY_WORKERS = int(os.environ.get("TEMPORAL_LOCK_REPLAY_WORKERS", "3"))
 
 
 def sha256_file(path: Path) -> str:
