@@ -1,0 +1,1 @@
+policy,diagnostic_only,uses_ground_truth_online,sequence_id,frame_id,frame_candidate_index,selected,delivered,selection_rank,temporal_utility,horizon_frames,gamma,rate_bps_target
