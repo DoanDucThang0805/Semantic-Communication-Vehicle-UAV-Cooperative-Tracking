@@ -1,0 +1,208 @@
+seed: 20260728
+data_mode: detector_export
+dataset:
+  receiver_agent: 1
+  sender_agent: 2
+  lidar: ouster
+  frame_dt: 0.1
+  evaluation_range_xy:
+  - -15.0
+  - -80.0
+  - 100.0
+  - 80.0
+channel:
+  message_deadline_ms: 120
+  default_snr_db: 10.0
+  default_packet_loss: 0.0
+  default_delay_ms: 20.0
+  delay_sweep_ms:
+  - 0
+  - 100
+  - 300
+  - 500
+  - 1000
+  packet_loss_sweep:
+  - 0.0
+  - 0.1
+  - 0.3
+codec:
+  position_range_m: 128.0
+  velocity_range_mps: 40.0
+  dimension_range_m: 20.0
+  position_bits: 16
+  velocity_bits: 12
+  dimension_bits: 12
+  yaw_bits: 12
+  confidence_bits: 8
+  covariance_bits: 8
+  class_bits: 3
+  sender_track_id_bits: 24
+  header_bits: 32
+tracker:
+  external_update_mode: batch_hungarian
+  process_accel_std: 1.2
+  initial_position_std: 4.0
+  initial_velocity_std: 3.0
+  association_center_threshold_m: 5.0
+  max_missed_frames: 8
+  velocity_loss_weight: 0.25
+tracking_evaluation:
+  gt_classes:
+  - car
+  - truck
+  prediction_classes:
+  - vehicle
+  - car
+  - truck
+  min_iou: 0.25
+  recall_sample_points: 41
+  evaluation_range_xy:
+  - -15.0
+  - -80.0
+  - 100.0
+  - 80.0
+utility_model:
+  n_estimators: 80
+  max_depth: 9
+  min_samples_leaf: 15
+  n_jobs: 2
+selection:
+  quality_tolerance: 0.05
+  target_send_rates:
+  - 0.1
+  - 0.2
+  - 0.3
+  - 0.4
+  - 0.5
+  - 0.65
+  - 0.8
+  minimum_cooperation_gain: 0.02
+  minimum_oracle_bit_saving: 0.15
+  minimum_learned_bit_saving: 0.1
+  minimum_spearman: 0.2
+  minimum_auroc: 0.62
+statistics:
+  bootstrap_samples: 2000
+  confidence_level: 0.95
+runtime:
+  run_channel_sweep: true
+task_utility:
+  lambda_fn: 1.0
+  lambda_fp: 1.0
+  lambda_localization: 1.0
+  id_weight_grid:
+  - 0.0
+  - 0.25
+  - 0.5
+  - 1.0
+  - 2.0
+  beneficial_threshold: 0.0
+  calibration_rate_bps: 140
+  calibration_metric: AMOTA
+  calibration_bins: 10
+  semantic_rate_sweep_bps:
+  - 80
+  - 100
+  - 120
+  - 140
+  - 160
+  - 200
+  - 250
+  - 300
+  - 400
+  - 600
+  - 900
+  - 1300
+  - 1800
+  - 2200
+  primary_rate_bps: 140
+  report_operating_points_bps:
+  - 100
+  - 300
+  - 900
+  token_bucket:
+    capacity_packets: 4
+    initial_fraction: 0.0
+  rank_policies:
+  - tu_update
+  - legacy_position
+  - uncertainty
+  - innovation
+  - confidence
+  - kld
+  - ecd
+  - random
+  - periodic
+  minimum_spearman: 0.2
+  minimum_auroc: 0.62
+  primary_competitors:
+  - uncertainty
+  - innovation
+  - kld
+  - ecd
+real_hf:
+  repo_id: VJiaLi/V2U4Real
+  source_layout: <split>/<sequence>__agent-{1,2}.tar.zst
+  pin_resolved_revision: true
+  scientific_input_mode: detector_export
+  exclude_official_val_from_fresh_confirmation: true
+temporal_utility:
+  horizon_frames: 5
+  gamma: 0.9
+  lambda_fn: 1.0
+  lambda_fp: 1.0
+  lambda_id: 0.0
+  lambda_localization: 1.0
+  label_rollin: receiver_only
+  future_uav_updates: disabled
+  packet_bits: 208
+temporal_predictor:
+  candidate_families:
+  - random_forest
+  - extra_trees
+  selection_rule: validation_spearman_then_auroc_then_rmse
+  calibration_bins: 10
+  random_forest:
+    n_estimators: 200
+    max_depth: 7
+    min_samples_leaf: 40
+    max_features: 0.6
+    n_jobs: 2
+  extra_trees:
+    n_estimators: 200
+    max_depth: 7
+    min_samples_leaf: 40
+    max_features: 0.6
+    n_jobs: 2
+temporal_lock:
+  semantic_rate_sweep_bps:
+  - 80
+  - 100
+  - 120
+  - 140
+  - 160
+  - 200
+  - 250
+  - 300
+  - 400
+  - 600
+  - 900
+  - 1300
+  - 1800
+  - 2200
+  primary_rate_bps: 140
+  report_operating_points_bps:
+  - 100
+  - 300
+  - 900
+  primary_competitors:
+  - uncertainty
+  - innovation
+  - kld
+  - ecd
+  minimum_spearman: 0.2
+  minimum_auroc: 0.62
+  crossfit_folds: 5
+  evidence_rule: Method lock requires sequence-disjoint OOF predictor validity plus
+    positive AMOTA confidence intervals at the primary budget and across achieved
+    frontiers. Fresh external data are required for confirmatory paper lock.

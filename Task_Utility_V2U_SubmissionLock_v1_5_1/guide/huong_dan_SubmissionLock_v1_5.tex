@@ -1,0 +1,204 @@
+\documentclass[10pt,journal,onecolumn]{IEEEtran}
+\usepackage[utf8]{vietnam}
+\usepackage[T5]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,array,longtable}
+\usepackage{float}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\geometry{top=17mm,bottom=19mm,left=18mm,right=18mm}
+\setlist{nosep,leftmargin=*}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,columns=fullflexible,showstringspaces=false}
+\hypersetup{hidelinks}
+\newcommand{\pass}{\textbf{PASS}}
+\newcommand{\fail}{\textbf{FAIL}}
+
+\title{Hướng dẫn chạy Submission Lock v1.5 cho Temporal Task-Utility trên V2U4Real}
+\author{Tài liệu kỹ thuật tiếng Việt -- IEEE một cột -- phiên bản 1.5, 06/09/2026}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Tài liệu hướng dẫn vòng chạy cuối trước khi khóa bài báo. Phiên bản 1.5 giữ nguyên protocol khoa học của v1.4: dữ liệu V2U4Real đã audit, gói đối tượng 208 bit, cập nhật receiver bằng batch Hungarian, temporal target $H=5$, $\gamma=0.9$, primary rate 140 bit/s, bốn baseline uncertainty/innovation/KLD/ECD, AMOTA/MOTA và 2000 paired bootstrap theo sequence. Chỉ predictor được sửa để giảm phụ thuộc hình học tuyệt đối và giảm sai lệch tổng quát hóa giữa sequence. Kiến trúc predictor được đóng băng trước khi chạy; không hạ gate, đổi rate hoặc chọn lại model sau khi xem kết quả. Pipeline T0--T7 có checkpoint theo sequence, fold, policy--rate và kịch bản kênh; chạy lại với \texttt{--resume} để tiếp tục sau mất điện hoặc lỗi máy.
+\end{abstract}
+
+\begin{IEEEkeywords}
+truyền thông ngữ nghĩa, V2U4Real, Vehicle--UAV, temporal task utility, bám đa đối tượng, ngân sách tốc độ bit, đánh giá chéo theo sequence.
+\end{IEEEkeywords}
+
+\section{Mục tiêu vòng chạy cuối}
+Kết quả v1.4 cho thấy temporal target có tín hiệu đúng nhưng predictor chưa qua protocol khóa: OOF Spearman đạt 0.268, OOF AUROC đạt 0.597 trong khi ngưỡng là 0.62; paired AMOTA CI tại 140 bit/s chưa dương với bốn baseline. Ngược lại, achieved-bitrate AMOTA frontier có CI dương với cả uncertainty, innovation, KLD và ECD. Feature importance còn phụ thuộc mạnh vào \texttt{candidate\_y} và hình học scene. Vì vậy v1.5 chỉ sửa predictor, không sửa target, tracker, codec hoặc metric.
+
+Các tham số sau được khóa:
+\begin{itemize}
+\item object packet: 208 bit;
+\item receiver update: batch Hungarian;
+\item temporal target: $H=5$, $\gamma=0.9$;
+\item $\lambda_{FN}=\lambda_{FP}=\lambda_{loc}=1$, $\lambda_{ID}=0$;
+\item rate grid: 80--2200 bit/s như v1.4; primary rate 140 bit/s;
+\item baseline bắt buộc: uncertainty, innovation, KLD, ECD;
+\item bootstrap: 2000 lần theo sequence, mức tin cậy 95\%;
+\item gate predictor: Spearman $\geq0.20$, AUROC $\geq0.62$.
+\end{itemize}
+
+Temporal target vẫn là
+\begin{equation}
+ u^{(5)}_{t,j}=\sum_{h=0}^{4}0.9^h
+ \left[\mathcal{L}^{(-j)}_{t+h}-\mathcal{L}^{(+j)}_{t+h}\right].
+\end{equation}
+Biểu thức này đo hậu quả bám tích lũy của một cập nhật UAV trong năm frame; ground truth và frame tương lai chỉ tạo nhãn ngoại tuyến.
+
+\section{Predictor v1.5 được đóng băng}
+V1.5 loại ba tọa độ scene tuyệt đối \texttt{candidate\_x/y/z}. Các biến còn lại gồm uncertainty phía thu, track age/missed, innovation/NIS, association distance, confidence và uncertainty phía gửi, vận tốc, kích thước đối tượng, yaw, candidate range và khoảng cách Vehicle--UAV. Tất cả đều có tại thời điểm quyết định truyền.
+
+Mỗi sequence có tổng trọng số huấn luyện bằng nhau. Cách này ngăn sequence dài chi phối tiêu chuẩn chia cây. Predictor hai phần ước lượng
+\begin{equation}
+ \widehat{u}_{t,j}=
+ p_{t,j}\widehat{m}^{+}_{t,j}
+ -(1-p_{t,j})\widehat{m}^{-}_{t,j},
+\end{equation}
+trong đó $p_{t,j}=\Pr(u^{(5)}_{t,j}>0\mid\phi_{t,j})$, còn $\widehat{m}^{+}$ và $\widehat{m}^{-}$ là độ lớn lợi ích và tác hại dự đoán. Ba thành phần dùng Extra Trees với cấu hình cố định trong \texttt{task\_utility\_submission\_lock\_v1\_5.yaml}. Không có model-family selection và không dùng AMOTA để fit/chọn predictor.
+
+Online scheduler vẫn dùng top-$K$ predicted utility dương dưới token bucket 208 bit. Vì vậy v1.5 không thay định nghĩa scheduler sau khi đã xem kết quả v1.4.
+
+\section{Checkpoint và file cần kiểm tra}
+\begin{table}[H]
+\centering
+\caption{Checkpoint chính của Submission Lock v1.5.}
+\small
+\begin{tabular}{p{0.055\linewidth}p{0.25\linewidth}p{0.49\linewidth}p{0.16\linewidth}}
+\toprule
+CP & Nội dung & File bắt buộc & Điều kiện qua \\
+\midrule
+T0 & Audit input/protocol & \texttt{T0\_input\_audit.json}, \texttt{T0\_sequence\_manifest.csv}, \texttt{T0\_run\_signature.json} & 208 bit; $H=5$; $\gamma=0.9$; chỉ train/val \\
+T1 & Temporal label & \texttt{T1\_temporal\_labels.csv.gz}, \texttt{T1\_feature\_audit.csv}, \texttt{T1\_label\_summary\_by\_split.csv} & Đúng target; có thể reuse sau audit \\
+T2 & Predictor cố định & \texttt{T2\_validation\_metrics.csv}, \texttt{T2\_validation\_sequence\_validity.csv}, \texttt{T2\_validation\_calibration.csv}, \texttt{T2\_feature\_importance.csv} & Không model selection; không absolute $x,y,z$ \\
+T3 & Validation replay & \texttt{T3\_summary\_all\_rates.csv}, \texttt{T3\_sequence\_metrics\_all\_rates.csv} & Cùng receiver, packet, rate grid \\
+T4 & Validation CI/oracle gap & \texttt{T4\_primary\_paired\_CI.csv}, \texttt{T4\_frontier\_paired\_CI.csv}, \texttt{T4\_oracle\_headroom\_recovery.csv} & D4 chỉ upper bound \\
+T5 & 5-fold OOF & \texttt{T5\_OOF\_predictor\_validity.json}, \texttt{T5\_OOF\_primary\_paired\_CI.csv}, \texttt{T5\_OOF\_frontier\_paired\_CI.csv}, \texttt{T5\_OOF\_tracking\_metrics.csv} & Gate khóa phương pháp \\
+T6 & Loss/deadline stress & \texttt{T6\_channel\_robustness.csv} & Chỉ robustness; không channel-adaptive \\
+T7 & Khóa và đóng gói & \texttt{T7\_gate\_summary.csv}, \texttt{T7\_lock\_decision.json}, \texttt{TEMPORAL\_LOCK\_COMPLETE.json} & Không tuning hậu nghiệm \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Cài đặt và kiểm thử}
+\begin{lstlisting}
+cd Task_Utility_V2U_SubmissionLock_v1_5
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-lite.txt
+
+PYTHONPATH=src python -m unittest discover -s tests -v
+\end{lstlisting}
+Bản phát hành đã kiểm tra 31/31 unit tests. Micro pipeline T0--T7 và \texttt{--resume} đều chạy hoàn tất. Fixture chỉ xác nhận phần mềm, không phải kết quả khoa học.
+
+\section{Đầu vào}
+Nếu R4 của Real-HF v1.3 không đổi, dùng trực tiếp:
+\begin{lstlisting}
+OBS=work_real/R4_protocol/observations.parquet
+GT=work_real/R4_protocol/ground_truth.parquet
+OUT=work_real/SUBMISSION_LOCK_v1_5
+\end{lstlisting}
+Không chạy lại detector nếu hash R4 vẫn đúng. Development input chỉ gồm 25 official-train sequence đã chia 15 train + 10 val. Không ghép official-val hoặc official-test vào T0--T7.
+
+Nếu đã giữ bảng temporal labels v1.4, đặt:
+\begin{lstlisting}
+LABELS=work_real/TEMPORAL_LOCK_v1_4/T1_temporal_labels/
+       T1_temporal_labels.csv.gz
+\end{lstlisting}
+V1.5 chỉ chấp nhận reuse khi bảng có đúng $H=5$, $\gamma=0.9$, 208 bit, đầy đủ feature, cùng sequence và cùng split. Nếu không có file này, bỏ tham số \texttt{--temporal-labels}; T1 sẽ tính lại từng sequence.
+
+\section{Chạy theo từng checkpoint}
+\subsection{T0--T2: audit, nhãn và predictor}
+\begin{lstlisting}
+PYTHONPATH=src python tools/run_submission_lock_pipeline.py \
+  --config configs/task_utility_submission_lock_v1_5.yaml \
+  --observations "$OBS" --ground-truth "$GT" \
+  --temporal-labels "$LABELS" \
+  --output "$OUT" --stop-after T2
+\end{lstlisting}
+Nếu không reuse labels, bỏ dòng \texttt{--temporal-labels}. Kiểm tra:
+\begin{itemize}
+\item \texttt{T1\_feature\_audit.csv}: \texttt{candidate\_x/y/z} phải có \texttt{used\_by\_v1\_5=False};
+\item \texttt{T2\_validation\_metrics.csv}: chỉ một model \texttt{temporal\_hurdle\_extra\_trees\_v1\_5};
+\item \texttt{T2\_validation\_sequence\_validity.csv}: không che sequence có AUROC/Spearman thấp;
+\item \texttt{T2\_validation\_calibration.csv}: báo cả mean predicted utility và beneficial probability.
+\end{itemize}
+Không đổi tham số nếu T2 chưa đẹp; quyết định cuối dựa T5 OOF.
+
+\subsection{T3--T5: replay và gate ngoài mẫu}
+\begin{lstlisting}
+PYTHONPATH=src python tools/run_submission_lock_pipeline.py \
+  --config configs/task_utility_submission_lock_v1_5.yaml \
+  --observations "$OBS" --ground-truth "$GT" \
+  --temporal-labels "$LABELS" \
+  --output "$OUT" --resume --stop-after T5
+\end{lstlisting}
+T5 là checkpoint quyết định. Mỗi fold có model và checkpoint riêng. Baseline được chạy trên cùng 208-bit packet, cùng rate grid, cùng receiver và cùng evaluator.
+
+Kiểm tra các bảng sau:
+\begin{itemize}
+\item \texttt{T5\_OOF\_predictor\_validity.json}: Spearman và AUROC;
+\item \texttt{T5\_OOF\_sequence\_predictor\_validity.csv}: độ ổn định theo sequence;
+\item \texttt{T5\_OOF\_primary\_paired\_CI.csv}: AMOTA/MOTA tại 140 bit/s;
+\item \texttt{T5\_OOF\_frontier\_paired\_CI.csv}: normalized achieved-bitrate frontier;
+\item \texttt{T5\_OOF\_frontier\_support\_by\_sequence.csv}: miền bitrate chung;
+\item \texttt{T5\_OOF\_tracking\_metrics.csv}: AMOTA, AMOTP, sAMOTA, MOTA, MOTP, MT, ML, IDS, FRAG, FP, FN;
+\item \texttt{T5\_OOF\_budget\_utilization.csv}: bitrate thực/target.
+\end{itemize}
+
+\subsection{T6--T7: chỉ chạy sau khi T5 được giữ nguyên}
+\begin{lstlisting}
+PYTHONPATH=src python tools/run_submission_lock_pipeline.py \
+  --config configs/task_utility_submission_lock_v1_5.yaml \
+  --observations "$OBS" --ground-truth "$GT" \
+  --temporal-labels "$LABELS" \
+  --output "$OUT" --resume --stop-after T7
+\end{lstlisting}
+T6 giữ scheduler cố định và chỉ thay loss/deadline. T7 fit final development model sau OOF, xuất paper CSV và trạng thái khóa.
+
+\section{Gate khóa để nộp}
+Không thay các điều kiện sau sau khi xem v1.5:
+\begin{enumerate}
+\item OOF Spearman $\geq0.20$ và OOF AUROC $\geq0.62$.
+\item Tại 140 bit/s, 95\% CI của $\Delta$AMOTA = Temporal-TU $-$ baseline phải có \texttt{ci\_low>0} với cả uncertainty, innovation, KLD, ECD.
+\item Trên achieved-bitrate AMOTA frontier, \texttt{ci\_low>0} với cả bốn baseline.
+\end{enumerate}
+
+Nếu cả ba điều kiện qua, trạng thái là \texttt{SUBMISSION\_READY\_CROSSFIT\_SUPPORTED\_NO\_FRESH\_CONFIRMATION}. Bài được phép trình bày bằng chứng 5-fold sequence-disjoint trên 25 development sequences; không gọi đây là independent fresh test. Nếu có tập dữ liệu thực sự chưa từng mở và qua cùng primary/frontier gate, trạng thái nâng thành \texttt{PAPER\_LOCKED\_CONFIRMATORY}.
+
+Nếu primary gate FAIL nhưng frontier PASS, code ghi \texttt{FRONTIER\_ONLY\_EVIDENCE\_NOT\_LOCKED\_PROTOCOL}. Không đổi 140 bit/s sang rate khác để cứu kết quả. Nếu predictor hoặc frontier FAIL, ghi \texttt{METHOD\_NOT\_LOCKED}; không hạ AUROC 0.62 và không sửa model dựa trên OOF v1.5.
+
+\section{Khôi phục sau mất điện hoặc lỗi máy}
+Mọi lần chạy lại phải giữ nguyên config, observations, ground truth và code. Dùng cùng lệnh với \texttt{--resume}. Chữ ký SHA-256 gồm config, hai bảng đầu vào và code; thay một thành phần sẽ làm checkpoint cũ không hợp lệ.
+
+T1 checkpoint theo sequence; T3/T5 checkpoint theo policy--rate và fold; T6 checkpoint theo kịch bản loss/deadline. File CSV/JSON được ghi vào file tạm rồi đổi tên nguyên tử. Không xóa file checkpoint riêng lẻ để ép tính lại một kết quả đã xem.
+
+\section{CSV cần gửi và đóng gói}
+Sau khi T7 hoàn tất:
+\begin{lstlisting}
+python tools/collect_submission_artifacts.py \
+  --run-root "$OUT" \
+  --output work_real/SUBMISSION_LOCK_v1_5_SEND
+\end{lstlisting}
+Script kiểm tra các artifact bắt buộc, tạo \texttt{ARTIFACT\_MANIFEST.json}, SHA-256 từng file và ZIP gọn để gửi kiểm tra. Tối thiểu phải giữ:
+\begin{itemize}
+\item T2 validation metrics, calibration, per-sequence validity, feature importance;
+\item T4 primary/frontier CI và oracle headroom;
+\item T5 fold reports, OOF predictor validity, OOF per-sequence validity, OOF calibration;
+\item T5 primary CI, frontier CI, frontier support, tracking metrics, budget utilization;
+\item T6 channel robustness;
+\item T7 gate summary, lock decision và \texttt{TEMPORAL\_LOCK\_COMPLETE.json}.
+\end{itemize}
+Không sửa CSV bằng Excel trước khi archive. Hình/bảng trong manuscript phải truy nguyên được tới các CSV trong \texttt{T7\_paper\_lock/paper\_csv/}.
+
+\section{Quy tắc kết luận}
+V1.5 là vòng predictor cuối theo protocol đã khóa. Kết quả thuận lợi cho phép khóa phương pháp; kết quả không thuận lợi phải được giữ nguyên. Không tăng số cây, đổi feature, đổi threshold, đổi primary rate hoặc chọn lại operating point sau khi đọc T5. Cách làm này bảo đảm kết luận của bài báo tỷ lệ với bằng chứng ngoài mẫu theo sequence và tránh tối ưu hậu nghiệm trên cùng V2U4Real development set.
+
+\end{document}
