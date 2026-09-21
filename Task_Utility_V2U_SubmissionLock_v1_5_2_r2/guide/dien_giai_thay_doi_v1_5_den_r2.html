@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<title>Diễn giải thay đổi từ v1.5 đến v1.5.2-r2 — Temporal Task-Utility</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; color: #203047; background: #e9edf1; font-family: 'Noto Sans', sans-serif; font-size: 10.5pt; line-height: 1.5; }
+.page { width: 210mm; height: 297mm; padding: 16mm 18mm 18mm; background: white; position: relative; break-after: page; overflow: hidden; }
+.page:last-child { break-after: auto; }
+.eyebrow { color: #147b82; text-transform: uppercase; letter-spacing: 1.4px; font-size: 8.3pt; font-weight: 700; margin-bottom: 9mm; }
+h1 { font-size: 28pt; line-height: 1.2; letter-spacing: -.6px; color: #15334b; margin: 0 0 5mm; }
+h2 { font-size: 21pt; line-height: 1.25; color: #15334b; margin: 0 0 5mm; }
+h3 { font-size: 12pt; color: #147b82; margin: 5mm 0 2mm; }
+p { margin: 0 0 3mm; }
+.lead { font-size: 12pt; line-height: 1.55; color: #466073; margin-bottom: 5mm; }
+.meta { font-size: 9pt; color: #637585; }
+.box { background: #edf6f5; border-left: 3px solid #16848b; padding: 3.5mm 4mm; margin: 4mm 0; }
+.note { background: #fff5e4; border-left: 3px solid #cb963c; padding: 3.5mm 4mm; margin: 4mm 0; }
+.small { font-size: 9pt; line-height: 1.5; }
+table { width: 100%; border-collapse: collapse; margin: 3mm 0 4mm; font-size: 9.2pt; line-height: 1.45; }
+th { text-align: left; color: white; background: #21485f; font-weight: 600; padding: 2.6mm; }
+td { padding: 2.5mm; vertical-align: top; border-bottom: 1px solid #dce4e9; }
+tr:nth-child(even) td { background: #f5f8fa; }
+.compare td:first-child { width: 25%; font-weight: 600; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+.card { border: 1px solid #d5e2e8; padding: 4mm; border-radius: 2mm; }
+.card h3 { margin-top: 0; }
+.formula { font-family: 'Noto Sans', sans-serif; font-size: 14pt; text-align: center; padding: 3mm; color: #15334b; background: #f0f5f8; margin: 3mm 0; }
+.arrow { text-align: center; color: #147b82; font-size: 17pt; line-height: 1.3; margin: 1mm; }
+.flow { text-align: center; border: 1px solid #bdd6dc; border-radius: 2mm; background: #f2f8f9; padding: 2.5mm; }
+.steps { counter-reset: item; }
+.step { position: relative; padding-left: 9mm; margin: 3mm 0; }
+.step:before { counter-increment: item; content: counter(item); position: absolute; left: 0; top: 0; color: white; background: #147b82; border-radius: 50%; width: 6mm; height: 6mm; text-align: center; font-size: 9pt; line-height: 6mm; }
+.footer { position: absolute; bottom: 9mm; left: 18mm; right: 18mm; border-top: 1px solid #d5e2e8; padding-top: 2.5mm; display: flex; justify-content: space-between; color: #738391; font-size: 8pt; }
+.tag { display: inline-block; padding: 1mm 2mm; background: #edf6f5; color: #116970; font-size: 8.5pt; margin-bottom: 2mm; font-weight: 700; }
+.sources { font-size: 8pt; line-height: 1.35; color: #5d7180; }
+.evidence h3 { margin-top: 3mm; }
+.eq { position: relative; background: #f2f6f9; padding: 2mm 9mm 2mm 2mm; margin: 2.5mm 0; text-align: center; font-family: 'Noto Serif', serif; font-size: 10.6pt; line-height: 1.5; }
+.eq .num { position: absolute; right: 2mm; top: 50%; transform: translateY(-50%); font: 8.5pt 'Noto Sans', sans-serif; color: #637585; }
+.frac { display: inline-flex; vertical-align: middle; flex-direction: column; text-align: center; line-height: 1.45; margin: 0 2px; }
+.frac > :first-child { border-bottom: 1px solid #203047; padding: 0 3px 1px; }
+.frac > :last-child { padding: 1px 3px 0; }
+.math { font-family: 'Noto Serif', serif; }
+.technical p { font-size: 9.5pt; line-height: 1.43; }
+.technical h3 { margin-top: 3mm; font-size: 11.5pt; }
+.technical h2 { font-size: 19.5pt; margin-bottom: 4mm; }
+.technical .eyebrow { margin-bottom: 6mm; }
+.technical .small { font-size: 8.8pt; }
+.technical table { font-size: 8.8pt; }
+strong { font-weight: 700; }
+@media screen { .page { margin: 8mm auto; box-shadow: 0 1px 12px #ccd5dd; } }
+@media print { body { background: white; } .page { margin: 0; } }
+</style></head><body>
+
+<section class="page">
+<div class="eyebrow">Báo cáo giải thích phương pháp · 10/09/2026</div>
+<h1>Từ v1.5 đến v1.5.2-r2<br>Thay đổi gì và vì sao?</h1>
+<p class="lead">Temporal Task-Utility trên V2U4Real<br>Giải thích trực quan và công thức phương pháp đối chiếu.</p>
+<div class="box"><strong>Ý chính:</strong> r2 thay đổi cách model ML ước lượng “gửi đối tượng này có ích bao nhiêu cho tracking?”. Bản này kết hợp hai cách dự đoán utility, xử lý riêng trường hợp không tạo lợi ích hoặc tác hại, rồi học mức điều chỉnh độ lớn dự đoán từ dữ liệu huấn luyện.</div>
+<h3>Bài toán đang giải quyết</h3>
+<p>UAV phát hiện nhiều đối tượng nhưng không đủ băng thông để gửi tất cả. Với mỗi đối tượng, model ước lượng <strong>utility</strong>: mức giảm lỗi bám đối tượng nếu gửi cập nhật đó. Điểm dương biểu thị lợi ích, điểm âm biểu thị tác hại; scheduler ưu tiên các điểm dương cao trong ngân sách cho phép.</p>
+<h3>Bản đồ thay đổi</h3>
+<table class="compare"><thead><tr><th>Thành phần</th><th>v1.5</th><th>v1.5.2-r2</th></tr></thead><tbody>
+<tr><td>Dấu của utility</td><td>Phân loại có lợi / không có lợi.</td><td>Tách ba trạng thái: âm, bằng 0, dương.</td></tr>
+<tr><td>Thông tin đầu vào</td><td>Một bộ 23 đặc trưng.</td><td>Hai bộ: 23 đặc trưng cũ và 34 đặc trưng có thêm quan hệ giữa hai box.</td></tr>
+<tr><td>Độ lớn utility</td><td>Học trên thang log rồi biến đổi ngược.</td><td>Kết hợp nhánh log với nhánh trung bình theo đơn vị utility gốc.</td></tr>
+<tr><td>Điểm quyết định</td><td>Một predictor.</td><td>Trộn hai nhánh 50/50; thêm hệ số điều chỉnh học trong train.</td></tr>
+<tr><td>Kiểm tra quá trình học</td><td>Kiểm tra train/val và OOF.</td><td>Bổ sung thông tin từng nhánh và các fold nội bộ dùng học hệ số.</td></tr>
+</tbody></table>
+<p class="small"><strong>Phạm vi so sánh:</strong> r2 là viết tắt của v1.5.2-r2. Các sửa đổi từ v1.5.1 và v1.5.2 được tính vào phần thay đổi tích lũy so với v1.5; riêng cơ chế điều chỉnh độ lớn là bổ sung của r2.</p>
+<div class="note small"><strong>Cách đọc:</strong> trang 1–5 giải thích thay đổi; trang 6 đối chiếu bằng chứng và hạn chế; <strong>trang 7–10 trình bày công thức toán</strong> của v1.5 và r2. Mục tiêu thiết kế không phải bảo đảm hiệu quả.</div>
+<div class="footer"><span>Temporal Task-Utility · So sánh v1.5 → r2</span><span>1 / 10</span></div>
+</section>
+
+<section class="page">
+<div class="eyebrow">Thay đổi 01–02 · Dấu và độ lớn utility</div>
+<h2>Phân biệt “không giúp ích”<br>với “gây hại”</h2>
+<p>Model cần trả lời hai câu hỏi: cập nhật có lợi hay có hại, và mức lợi/hại lớn đến đâu. r2 sửa cả cách biểu diễn trạng thái lẫn cách ước lượng độ lớn.</p>
+<h3>01. Tách riêng utility bằng 0</h3>
+<p>v1.5 dùng xác suất có lợi <em>p</em>, rồi xem phần còn lại <em>1 − p</em> như xác suất gây hại khi tính điểm. Nhưng “không có lợi” còn bao gồm cập nhật <strong>không làm thay đổi lỗi</strong>. Trường hợp này không nên bị trừ cùng độ lớn tác hại như mẫu âm.</p>
+<div class="two">
+<div class="card"><h3>v1.5</h3><p class="small">Điểm = xác suất có lợi × lợi ích<br>− xác suất không có lợi × tác hại.</p><p class="small">Nhóm utility bằng 0 bị gộp vào phần “không có lợi” khi tính xác suất.</p></div>
+<div class="card"><h3>r2</h3><p class="small">Điểm = xác suất dương × lợi ích<br>− xác suất âm × tác hại.</p><p class="small">Xác suất bằng 0 được mô hình hóa riêng và đóng góp 0 vào điểm.</p></div>
+</div>
+<div class="box small"><strong>Ví dụ minh họa, không phải số đo:</strong> giả sử xác suất dương / bằng 0 / âm là 0,4 / 0,5 / 0,1; độ lớn lợi và hại đều bằng 1. Công thức cũ cho 0,4 − 0,6 = <strong>−0,2</strong>; công thức mới cho 0,4 − 0,1 = <strong>+0,3</strong>. Chỉ khác cách tính đã có thể đổi quyết định gửi. Khi huấn luyện thực tế, xác suất dự đoán giữa hai bản cũng có thể khác nhau.</div>
+<h3>02. Bổ sung độ lớn theo đơn vị utility gốc</h3>
+<p>v1.5 học độ lớn sau biến đổi log để giảm ảnh hưởng của giá trị rất lớn. Khi lấy trung bình trên thang log rồi biến đổi ngược, kết quả <strong>không tương đương trung bình utility gốc</strong>. Vì vậy, cách đó có thể làm giảm độ lớn dự đoán.</p>
+<p>r2 giữ cách log trong nhánh thứ nhất. Nhánh thứ hai vẫn dùng cây được học với mục tiêu log, nhưng giá trị tại mỗi lá được tính lại bằng <strong>trung bình có trọng số của utility gốc</strong>. Điểm của nhánh này bám sát ý nghĩa trung bình theo đơn vị ban đầu hơn.</p>
+<div class="note small"><strong>Ví dụ minh họa:</strong> hai độ lớn 1 và 9 có trung bình số học là 5. Nếu lấy trung bình log(1 + u) rồi đổi ngược, giá trị xấp xỉ 3,47. Đây là lý do bổ sung nhánh trung bình gốc; không chứng minh nhánh này luôn dự đoán hoặc xếp hạng tốt hơn.</div>
+<p class="small">Hai sửa đổi trên được kế thừa qua v1.5.1/v1.5.2. Nhánh log trong r2 đã được sửa xử lý utility bằng 0, nên không phải bản sao nguyên trạng của model v1.5.</p>
+<div class="footer"><span>Temporal Task-Utility · Tách trạng thái và sửa ước lượng độ lớn</span><span>2 / 10</span></div>
+</section>
+
+<section class="page">
+<div class="eyebrow">Thay đổi 03 · Thêm thông tin và phối hợp hai nhánh</div>
+<h2>Nhìn cả đối tượng UAV<br>và mức đồng thuận với receiver</h2>
+<p>23 đặc trưng của v1.5 mô tả độ bất định, độ tin cậy, trạng thái track, sai lệch đo, vận tốc, kích thước và khoảng cách tương đối. r2 bổ sung <strong>11 đặc trưng</strong> để biết box UAV có nhất quán với box tracker phía xe hay không.</p>
+<table><thead><tr><th>Nhóm bổ sung</th><th>Thông tin cụ thể</th><th>Ý nghĩa trực quan</th></tr></thead><tbody>
+<tr><td>Độ tin cậy (2)</td><td>Confidence receiver; chênh lệch confidence.</td><td>Phía nào đang tự tin hơn?</td></tr>
+<tr><td>Hình học box (6)</td><td>Độ chồng lấp 3D; chênh lệch vị trí theo chiều cao; tỷ lệ dài/rộng/cao; độ đồng thuận góc yaw.</td><td>Hai bên có mô tả cùng hình dạng và vị trí không?</td></tr>
+<tr><td>Sai lệch và bất định (3)</td><td>Sai lệch dọc/ngang theo hướng track; tỷ lệ phương sai vị trí.</td><td>Lệch theo hướng nào và độ tin cậy tương đối ra sao?</td></tr>
+</tbody></table>
+<p class="small">Các phép so sánh box dùng <strong>hai ước lượng</strong> từ UAV và tracker, không dùng box ground truth. Ba tọa độ scene tuyệt đối x/y/z tiếp tục bị loại khỏi bộ đặc trưng ML trực tiếp.</p>
+<h3>Hai nhánh cùng học, một điểm duy nhất để gửi</h3>
+<div class="flow"><strong>Cùng dữ liệu huấn luyện và cùng nhãn utility</strong></div>
+<div class="arrow">↓</div>
+<div class="two">
+<div class="card"><span class="tag">NHÁNH A · 23 ĐẶC TRƯNG</span><p><strong>Robust core</strong></p><p class="small">Ước lượng độ lớn trên thang log rồi biến đổi ngược. Giữ một cách dự đoán có thể bớt nhạy với các độ lớn cực đoan.</p></div>
+<div class="card"><span class="tag">NHÁNH B · 34 ĐẶC TRƯNG</span><p><strong>Arithmetic box</strong></p><p class="small">Thêm quan hệ box; dùng trung bình có trọng số theo đơn vị utility gốc tại lá cây.</p></div>
+</div>
+<div class="arrow">↓</div>
+<div class="formula">L = 0,5 × điểm A + 0,5 × điểm B</div>
+<p><strong>Tỷ lệ 50/50 được cố định trước lượt chạy.</strong> Không chọn nhánh theo sequence, bitrate hoặc theo kết quả nào tốt hơn. Hai nhánh được huấn luyện lại trong từng tập train; không ghép các bảng kết quả tốt của phiên bản cũ thành một kết quả mới.</p>
+<p class="small">Mỗi bộ cây thành phần vẫn dùng 400 cây, độ sâu tối đa 10, tối thiểu 20 mẫu/lá và tỷ lệ đặc trưng 0,65. Có thêm nhánh nên tổng mô hình lớn hơn, chi phí học và inference tăng. Đây là đánh đổi cho việc kết hợp hai cách ước lượng.</p>
+<div class="footer"><span>Temporal Task-Utility · 23/34 đặc trưng và phối hợp 50/50</span><span>3 / 10</span></div>
+</section>
+
+<section class="page">
+<div class="eyebrow">Thay đổi 04 · Phần bổ sung riêng của r2</div>
+<h2>Học mức điều chỉnh độ lớn<br>chỉ bên trong tập train</h2>
+<p>Điểm kết hợp <strong>L</strong> có thể dự đoán độ lớn lợi/hại quá mạnh khi chuyển sang sequence khác. r2 bổ sung một điểm tham chiếu <strong>G</strong>, dùng xác suất dương/âm của đối tượng hiện tại nhưng thay độ lớn cục bộ bằng độ lớn trung bình học từ train.</p>
+<div class="formula">G = p<sub>+</sub> × μ<sub>+</sub> − p<sub>−</sub> × μ<sub>−</sub><br>S = β × L + (1 − β) × G</div>
+<p class="small">p<sub>+</sub>, p<sub>−</sub>: xác suất utility dương/âm dự đoán; μ<sub>+</sub>, μ<sub>−</sub>: trung bình lợi/hại có trọng số từ train; <strong>S</strong>: điểm cuối; <strong>0 ≤ β ≤ 1</strong>. G vẫn thay đổi theo xác suất của từng đối tượng, không phải một hằng số chung.</p>
+<div class="two">
+<div class="card small"><strong>β = 1:</strong> giữ nguyên điểm L.<br><strong>β = 0:</strong> dùng hoàn toàn điểm G.<br><strong>0 &lt; β &lt; 1:</strong> kết hợp cả hai.</div>
+<div class="card small"><strong>Ví dụ minh họa:</strong> L = 0,8; G = 0,2; β = 0,6 thì S = 0,56. β là hệ số học chung cho model, không được chọn riêng cho từng mẫu test.</div>
+</div>
+<h3>β được học như thế nào?</h3>
+<div class="steps">
+<div class="step">Chỉ lấy các sequence thuộc <strong>tập train của model đang học</strong>, chia thành 3 fold nội bộ theo sequence.</div>
+<div class="step">Luân phiên học hai nhánh trên 2 phần và dự đoán L, G cho phần còn lại. Các trung bình μ cũng chỉ lấy từ phần đang huấn luyện.</div>
+<div class="step">Ghép dự đoán nội bộ để học β bằng sai số utility bình phương có trọng số; thêm mức phạt cố định hướng β về 1. Mỗi sequence có tổng trọng số bằng nhau.</div>
+<div class="step">Học lại hai nhánh trên toàn bộ tập train hiện tại, lưu β và μ. Khi đánh giá val/test chỉ nạp model và dự đoán, không học β từ kết quả đánh giá.</div>
+</div>
+<div class="box small"><strong>Hai tầng fold khác nhau:</strong> 5 fold bên ngoài dùng đánh giá OOF; 3 fold bên trong chỉ dùng học β. Ví dụ, ở một lượt OOF, 20 sequence được chia nội bộ để học; 5 sequence được chấm bên ngoài không tham gia bất kỳ bước fit nào của model đó.</div>
+<div class="note small"><strong>Điều thực tế đã học:</strong> β ở T2 ≈ 0,6165; tại 5 fold ngoài lần lượt là 1,0000 / 1,0000 / 0,8720 / 1,0000 / 0,9994. <strong>Model cuối T7 có β = 1.</strong> Vì vậy bước điều chỉnh không đổi điểm của model cuối so với hai nhánh trước điều chỉnh. Không thể nói r2 luôn làm giảm độ lớn, hoặc mọi cải thiện đều do cơ chế này.</div>
+<div class="footer"><span>Temporal Task-Utility · Điều chỉnh độ lớn từ 3 fold nội bộ</span><span>4 / 10</span></div>
+</section>
+
+<section class="page">
+<div class="eyebrow">Thiết kế đánh giá · Những phần kế thừa</div>
+<h2>Giữ bài toán và thước đo;<br>bổ sung kiểm tra quá trình học</h2>
+<p>Thay đổi predictor không đi kèm hạ ngưỡng PASS hoặc thay mức băng thông để chọn kết quả thuận lợi. Quy trình dữ liệu development vẫn theo hướng dẫn v1.5.</p>
+<table><thead><tr><th>Bước chạy</th><th>Dữ liệu dùng học</th><th>Dữ liệu được đánh giá</th></tr></thead><tbody>
+<tr><td>T0–T1: audit, nhãn</td><td colspan="2">25 official-train sequence, chia cố định 15 role train + 10 role val. Nhãn temporal tạo offline.</td></tr>
+<tr><td>T2: predictor</td><td>15 sequence train.</td><td>10 sequence val.</td></tr>
+<tr><td>T3–T4: tracking, CI, oracle</td><td>Giữ model T2.</td><td>10 sequence val; oracle chỉ tham chiếu.</td></tr>
+<tr><td>T5: OOF 5 fold</td><td>Mỗi lượt học 20/25 sequence.</td><td>5 sequence còn lại; lặp đủ 5 lượt.</td></tr>
+<tr><td>T6: stress kênh truyền</td><td>Giữ model T2.</td><td>10 sequence val, đổi độ trễ/mất gói.</td></tr>
+<tr><td>T7: model cuối</td><td>Học trên toàn bộ 25 sequence.</td><td>Đóng gói; test ngoài thực hiện riêng.</td></tr>
+</tbody></table>
+<h3>Những tham số chính giữ nguyên</h3>
+<p>Gói đối tượng <strong>208 bit</strong>; cập nhật receiver bằng <strong>batch Hungarian</strong>; target <strong>H = 5, γ = 0,9</strong>; trọng số FN/FP/localization bằng 1, ID bằng 0; scheduler ưu tiên utility dương trong token bucket.</p>
+<p><strong>14 mức 80–2200 bit/s</strong>, primary <strong>140 bit/s</strong>; bốn baseline uncertainty, innovation, KLD, ECD; metric AMOTA/MOTA; <strong>2.000 paired bootstrap theo sequence, CI 95%</strong>. Gate predictor vẫn Spearman ≥ 0,20 và AUROC của điểm utility ≥ 0,62.</p>
+<h3>Vệ sinh dữ liệu và khả năng kiểm tra</h3>
+<p>Hai bản đều dùng trọng số cân bằng theo sequence và điền dữ liệu thiếu từ thống kê của train. r2 kế thừa sửa các trường hợp model phải dùng giá trị dự phòng: trung bình dự phòng có trọng số, trạng thái model cũ được xóa khi fit lại. Tham số tiền xử lý không học từ val/test.</p>
+<p class="small">Không dùng StandardScaler để chuẩn hóa X về trung bình 0, phương sai 1; các model là cây. Biến đổi log ở đây áp dụng cho <strong>độ lớn nhãn utility</strong>, khác với chuẩn hóa tất cả đặc trưng đầu vào.</p>
+<p class="small">r2 bổ sung bảng chẩn đoán từng nhánh, danh sách train/held-out của các fold nội bộ, β và các trung bình μ; kiểm tra chữ ký code/config/dữ liệu và hash checkpoint. Bảng từng nhánh phục vụ giải thích, không dùng tự chọn nhánh thắng sau khi xem kết quả.</p>
+<div class="footer"><span>Temporal Task-Utility · Phân biệt bước chạy và tiêu chí đánh giá</span><span>5 / 10</span></div>
+</section>
+
+<section class="page evidence">
+<div class="eyebrow">Bằng chứng và giới hạn · Chốt nội dung ngày 10/09/2026</div>
+<h2>Đã cải thiện điều gì,<br>và chưa thể kết luận điều gì?</h2>
+<p class="small">Bảng dưới là kết quả OOF trên cùng 25 sequence development. OOF nghĩa là mỗi sequence được chấm bằng model không học từ chính sequence đó trong lượt tương ứng.</p>
+<table><thead><tr><th>Chỉ số OOF</th><th>v1.5</th><th>r2</th><th>Diễn giải</th></tr></thead><tbody>
+<tr><td>Spearman ↑</td><td>0,2946</td><td>0,3063</td><td>Tương quan thứ hạng tăng.</td></tr>
+<tr><td>AUROC điểm utility ↑</td><td>0,6150</td><td>0,6233</td><td>r2 vượt ngưỡng 0,62.</td></tr>
+<tr><td>MAE ↓</td><td>0,1536</td><td>0,1616</td><td>Sai số tuyệt đối trung bình tăng.</td></tr>
+<tr><td>RMSE ↓</td><td>0,4021</td><td>0,4016</td><td>Giảm nhẹ.</td></tr>
+<tr><td>Primary: CI ΔAMOTA dương</td><td>3/4 baseline</td><td>4/4 baseline</td><td>Cả hai dùng 25 sequence.</td></tr>
+<tr><td>Frontier: CI ΔAMOTA dương</td><td>4/4 baseline</td><td>4/4 baseline</td><td>Cả hai tính trên 24 sequence.</td></tr>
+</tbody></table>
+<p class="small">“CI dương” là cận dưới CI 95% của chênh lệch AMOTA so với baseline lớn hơn 0. Frontier chỉ tích phân trên miền bitrate đạt được chung; một sequence không có khoảng chung dương bị loại và được báo rõ. AUROC ở gate dùng <strong>điểm utility</strong>, không thay bằng AUROC của xác suất phân loại.</p>
+<div class="box small"><strong>Kết luận phù hợp với số liệu:</strong> r2 đạt ba điều kiện số học OOF ở Mục VII của PDF v1.5, nhưng không cải thiện mọi chỉ số. Code r2 vẫn giữ thêm điều kiện T2 validation nên trạng thái tổng hiện là <strong>METHOD_NOT_LOCKED</strong>. Điều kiện bổ sung này không đồng nhất với ba gate OOF của PDF; không sửa trạng thái cũ để báo PASS.</div>
+<h3>Ba giới hạn cần giữ trong báo cáo khoa học</h3>
+<p class="small"><strong>1. Dữ liệu đã được xem qua nhiều phiên bản.</strong> r2 là vòng phát triển tiếp dựa trên v1.5/v1.5.1, không phải lượt xác nhận nguyên trạng của predictor v1.5 đã khóa. OOF không xóa được ảnh hưởng của việc dùng các kết quả cũ để định hướng thiết kế. Chưa có ablation đầy đủ chứng minh đóng góp riêng của từng sửa đổi.</p>
+<p class="small"><strong>2. Tiền xử lý vận tốc còn dùng thông tin tương lai.</strong> Bộ chuyển đổi kế thừa tính sai phân bằng <em>np.gradient</em>, có thể dùng detection ở frame kế tiếp. Điều này chưa đáp ứng yêu cầu đặc trưng chỉ có tại thời điểm quyết định. Cần một lượt riêng sửa vận tốc chỉ dùng quá khứ và huấn luyện/đánh giá lại trước khi khẳng định tính nhân quả online.</p>
+<p class="small"><strong>3. Test bổ sung chưa có kết luận tracking cuối tại thời điểm soạn.</strong> Model cuối r2 đang được đánh giá trên 9 sequence official-val có role test, không fit lại. Predictor test có Spearman 0,2417 và AUROC utility 0,5819: chưa qua cùng ngưỡng predictor. Tập này cũng đã từng được xem, phải ghi <em>previously_seen</em>; không gọi fresh independent confirmation.</p>
+<h3>Nguồn đối chiếu</h3>
+<p class="sources">[1] Hướng dẫn Submission Lock v1.5, 06/09/2026, Mục I–III, V–VII, X.<br>
+[2] Hồ sơ thiết kế DESIGN_V1.5.2.md và DESIGN_R2.md; cấu hình và triển khai predictor của v1.5/r2.<br>
+[3] Kết quả T5 của hai bản: OOF_predictor_validity, OOF_primary_paired_CI, OOF_frontier_paired_CI; audit hệ số T2, từng fold và model cuối T7.<br>
+[4] EXTERNAL_TEST_PROTOCOL.md và external_predictor_metrics.csv của lượt test r2.</p>
+<div class="footer"><span>Temporal Task-Utility · Báo cáo thay đổi, không thay thế xác nhận độc lập</span><span>6 / 10</span></div>
+</section>
+
+<section class="page technical">
+<div class="eyebrow">Công thức phương pháp · A. Nền tảng và v1.5</div>
+<h2>Định nghĩa bài toán<br>và predictor gốc</h2>
+<p>Một mẫu i tương ứng với ứng viên đối tượng j tại frame t. Ký hiệu φ<sub>i</sub> là vector đặc trưng; y<sub>i</sub> là nhãn utility; s(i) là sequence chứa mẫu. Mọi tổng và thống kê huấn luyện dưới đây chỉ lấy trong tập train hiện tại D, không mặc định là cả 25 sequence.</p>
+<h3>A1. Nhãn utility — giữ nguyên</h3>
+<div class="eq">y<sub>i</sub> = u<sub>t,j</sub><sup>(5)</sup> = ∑<sub>h=0</sub><sup>4</sup> 0,9<sup>h</sup> [ ℒ<sub>t+h</sub><sup>(−j)</sup> − ℒ<sub>t+h</sub><sup>(+j)</sup> ]<span class="num">(1)</span></div>
+<p>ℒ<sup>(−j)</sup> và ℒ<sup>(+j)</sup> là lỗi tracking trong hai nhánh không nhận / nhận cập nhật j, với quy trình rollout giống nhau. Trọng số FN, FP, localization bằng 1, ID bằng 0. Ground truth và cửa sổ tương lai phục vụ tạo y offline; định nghĩa y không đổi ở r2.</p>
+<h3>A2. Trọng số và tiền xử lý — giữ nguyên nguyên tắc</h3>
+<div class="eq">w<sub>i</sub> = <span class="frac"><span>N</span><span>S · n<sub>s(i)</sub></span></span>, &nbsp; ∑<sub>i:s(i)=s</sub> w<sub>i</sub> = N/S<br>a<sub>±</sub> = max{ median<sub>i∈I<sub>±</sub></sub> |y<sub>i</sub>|, 10<sup>−3</sup> }, &nbsp; z<sub>i</sub><sup>±</sup> = log(1 + |y<sub>i</sub>|/a<sub>±</sub>)<span class="num">(2)</span></div>
+<p>N là số mẫu, S là số sequence, n<sub>s</sub> là số mẫu của sequence s; I<sub>+</sub> = {i:y<sub>i</sub>&gt;0}, I<sub>−</sub> = {i:y<sub>i</sub>&lt;0}. Mỗi sequence có cùng tổng trọng số. Median dùng cho a<sub>±</sub> là median thông thường trên nhóm tương ứng; nếu nhóm rỗng thì a<sub>±</sub>=10<sup>−3</sup>.</p>
+<p>Với đặc trưng thiếu hoặc không hữu hạn, thay bằng median của đặc trưng đó trên D; dùng 0 nếu cả cột không có giá trị hữu hạn. Lưu các median để dùng nguyên trạng lúc predict. Không chuẩn hóa X bằng StandardScaler.</p>
+<h3>A3. Công thức v1.5 — điểm xuất phát để so sánh</h3>
+<div class="eq">p(φ) ≈ Pr(y &gt; 0 | φ), &nbsp; m<sub>±</sub><sup>log</sup>(φ) = a<sub>±</sub>{exp[max(f<sub>±</sub>(φ), 0)] − 1}<br>û<sub>1.5</sub>(φ) = p(φ)m<sub>+</sub><sup>log</sup>(φ) − [1 − p(φ)]m<sub>−</sub><sup>log</sup>(φ)<span class="num">(3)</span></div>
+<p>Classifier Extra Trees học nhãn 1[y&gt;0] trên 23 đặc trưng; f<sub>+</sub>, f<sub>−</sub> là đầu ra trung bình của các cây hồi quy học z<sup>+</sup>, z<sup>−</sup> với trọng số w. Hai điểm cần sửa: <strong>1−p bao gồm cả y=0</strong>; và exp(trung bình log) không phải trung bình utility gốc.</p>
+<h3>A4. Quy tắc gửi — giữ nguyên, chỉ thay điểm û</h3>
+<div class="eq">K<sub>t</sub> = ⌊B<sub>t</sub>/208⌋, &nbsp; A<sub>t</sub> = TopK<sub>K<sub>t</sub></sub>{j : û<sub>t,j</sub> &gt; 0}<span class="num">(4)</span></div>
+<p class="small">B<sub>t</sub> là số bit khả dụng sau khi nạp token theo bitrate; chọn tối đa K<sub>t</sub> điểm dương lớn nhất. Dung lượng bucket, kích thước gói và các mức bitrate không đổi. Ký hiệu TopK ở đây xếp theo û.</p>
+<div class="footer"><span>Phương pháp toán · Phương trình (1)–(4)</span><span>7 / 10</span></div>
+</section>
+
+<section class="page technical">
+<div class="eyebrow">Công thức phương pháp · B. Sửa trạng thái và độ lớn</div>
+<h2>Từ hai nhóm sang ba trạng thái;<br>hai cách dự đoán magnitude</h2>
+<h3>B1. Xác suất ba trạng thái — thay công thức (3)</h3>
+<div class="eq">c<sub>i</sub> = sign(y<sub>i</sub>) ∈ {−1, 0, +1}<br>p<sub>k,c</sub>(φ<sub>k</sub>) ≈ Pr(c<sub>i</sub>=c | φ<sub>k</sub>), &nbsp; ∑<sub>c∈{−1,0,+1}</sub> p<sub>k,c</sub> = 1<br>û<sub>k</sub> = p<sub>k,+</sub>m<sub>k,+</sub> − p<sub>k,−</sub>m<sub>k,−</sub>, &nbsp; k∈{A,B}<span class="num">(5)</span></div>
+<p>Mỗi nhánh có classifier riêng, cùng học nhãn âm/0/dương. p<sub>k,0</sub> đóng góp đúng 0; xác suất tác hại là p<sub>k,−</sub>, không còn là 1−p<sub>k,+</sub>. Trạng thái không xuất hiện trong train được gán xác suất 0.</p>
+<h3>B2. Nhánh A: giữ biến đổi ngược từ thang log</h3>
+<div class="eq">m<sub>A,±</sub>(φ<sub>A</sub>) = a<sub>±</sub>{exp[max(f<sub>A,±</sub>(φ<sub>A</sub>),0)] − 1}, &nbsp; φ<sub>A</sub>∈ℝ<sup>23</sup><span class="num">(6)</span></div>
+<p>f<sub>A,±</sub> vẫn là trung bình đầu ra các cây học nhãn log z<sup>±</sup>. Đây là ước lượng độ lớn kiểu log, không được diễn giải như trung bình số học không thiên lệch. Khác v1.5 ở classifier ba trạng thái và các sửa đổi xử lý trường hợp dự phòng.</p>
+<h3>B3. Nhánh B: giá trị lá theo utility gốc — công thức mới</h3>
+<p>Các cây vẫn được học bằng z<sup>±</sup>. Sau đó, trên mỗi cây b và mỗi lá ℓ, dùng lại đúng các mẫu train thuộc nhóm dấu tương ứng để tính giá trị lá theo đơn vị gốc:</p>
+<div class="eq">M<sub>bℓ,±</sub> = <span class="frac"><span>∑<sub>i∈I<sub>±</sub></sub> w<sub>i</sub>|y<sub>i</sub>| · 1[ℓ<sub>b,±</sub>(φ<sub>B,i</sub>)=ℓ]</span><span>∑<sub>i∈I<sub>±</sub></sub> w<sub>i</sub> · 1[ℓ<sub>b,±</sub>(φ<sub>B,i</sub>)=ℓ]</span></span><br>m<sub>B,±</sub>(φ<sub>B</sub>) = <span class="frac"><span>1</span><span>T</span></span> ∑<sub>b=1</sub><sup>T</sup> M<sub>b,ℓ<sub>b,±</sub>(φ<sub>B</sub>),±</sub>, &nbsp; φ<sub>B</sub>∈ℝ<sup>34</sup><span class="num">(7)</span></div>
+<p>T=400 là số cây của mỗi forest; ℓ<sub>b,±</sub>(φ) chỉ lá mà mẫu đi tới. Chỉ lá có khối lượng train dương được lấy trung bình; triển khai gán 0 khi mẫu số bằng 0. Điểm mới là <strong>đổi giá trị dự đoán tại lá</strong>, không phải bỏ log khi học phân hoạch cây.</p>
+<h3>B4. Trường hợp ít mẫu — sửa trung bình dự phòng</h3>
+<div class="eq">m<sub>±,fallback</sub><sup>1.5</sup> = <span class="frac"><span>∑<sub>i∈I<sub>±</sub></sub>|y<sub>i</sub>|</span><span>|I<sub>±</sub>|</span></span>
+&nbsp; → &nbsp; m<sub>±,fallback</sub><sup>r2</sup> = <span class="frac"><span>∑<sub>i∈I<sub>±</sub></sub>w<sub>i</sub>|y<sub>i</sub>|</span><span>∑<sub>i∈I<sub>±</sub></sub>w<sub>i</sub></span></span><span class="num">(8)</span></div>
+<p class="small">Nếu nhóm dấu có dưới max(50, 2×min_samples_leaf)=50 mẫu thì dùng hằng số dự phòng thay expert; nhóm rỗng cho giá trị 0. r2 dùng trọng số w nhất quán với huấn luyện và xóa expert cũ trước khi fit lại. Đây là sửa cách ước lượng khi thiếu mẫu, không thay nhãn utility.</p>
+<div class="footer"><span>Phương pháp toán · Phương trình (5)–(8)</span><span>8 / 10</span></div>
+</section>
+
+<section class="page technical">
+<div class="eyebrow">Công thức phương pháp · C. Đặc trưng và phối hợp</div>
+<h2>11 đặc trưng mới<br>và điểm kết hợp hai nhánh</h2>
+<p>Ký hiệu U là box ứng viên UAV đã giải mã; R là box track receiver gần nhất theo quy tắc hiện tại. c là confidence; (x,y,z), (l,w,h), θ lần lượt là tâm, kích thước, yaw của box. P<sub>R,xy</sub> là khối hiệp phương sai vị trí 2D của receiver; σ<sub>U</sub> là độ lệch chuẩn vị trí ứng viên.</p>
+<div class="eq">φ<sub>A</sub> = φ<sub>1.5</sub> ∈ ℝ<sup>23</sup>, &nbsp; φ<sub>B</sub> = [φ<sub>A</sub>, ψ<sub>1</sub>, …, ψ<sub>11</sub>] ∈ ℝ<sup>34</sup><span class="num">(9)</span></div>
+<table><thead><tr><th style="width:15%">Đặc trưng</th><th>Công thức bổ sung ψ</th><th style="width:27%">Ý nghĩa</th></tr></thead><tbody>
+<tr><td>ψ<sub>1</sub>, ψ<sub>2</sub></td><td class="math">c<sub>R</sub> ; &nbsp; c<sub>U</sub> − c<sub>R</sub></td><td>Tin cậy receiver; chênh lệch tin cậy.</td></tr>
+<tr><td>ψ<sub>3</sub></td><td class="math">Vol(U ∩ R) / Vol(U ∪ R)</td><td>IoU 3D có xét hướng.</td></tr>
+<tr><td>ψ<sub>4</sub></td><td class="math">z<sub>U</sub> − z<sub>R</sub></td><td>Lệch vị trí theo chiều cao.</td></tr>
+<tr><td>ψ<sub>5</sub>, ψ<sub>6</sub>, ψ<sub>7</sub></td><td class="math">log[max(d<sub>U</sub>,ε) / max(d<sub>R</sub>,ε)]<br>d lần lượt là l, w, h; &nbsp; ε = 10<sup>−6</sup></td><td>Tỷ lệ dài, rộng, cao.</td></tr>
+<tr><td>ψ<sub>8</sub></td><td class="math">cos(θ<sub>U</sub> − θ<sub>R</sub>)</td><td>Đồng thuận hướng box.</td></tr>
+<tr><td>ψ<sub>9</sub></td><td class="math">cos θ<sub>R</sub> · Δx + sin θ<sub>R</sub> · Δy</td><td>Sai lệch dọc hướng track.</td></tr>
+<tr><td>ψ<sub>10</sub></td><td class="math">−sin θ<sub>R</sub> · Δx + cos θ<sub>R</sub> · Δy</td><td>Sai lệch ngang hướng track.</td></tr>
+<tr><td>ψ<sub>11</sub></td><td class="math">[tr(P<sub>R,xy</sub>)/2] / max(σ<sub>U</sub><sup>2</sup>,10<sup>−12</sup>)</td><td>Tỷ lệ phương sai vị trí.</td></tr>
+</tbody></table>
+<p class="small">Δx=x<sub>U</sub>−x<sub>R</sub>, Δy=y<sub>U</sub>−y<sub>R</sub>. Nếu không có track receiver, cả 11 ψ được gán 0; đặc trưng báo sự hiện diện track đã có trong φ<sub>A</sub>. Đây là quan hệ giữa hai ước lượng, không phải so sánh với ground truth. Các công thức không đưa x/y/z tuyệt đối vào trực tiếp làm ba đặc trưng ML.</p>
+<h3>Phối hợp cố định — thêm so với v1.5</h3>
+<div class="eq">L = <span class="frac"><span>û<sub>A</sub> + û<sub>B</sub></span><span>2</span></span>, &nbsp; p̄<sub>c</sub> = <span class="frac"><span>p<sub>A,c</sub> + p<sub>B,c</sub></span><span>2</span></span>, &nbsp; c∈{−,0,+}<span class="num">(10)</span></div>
+<p>Để biểu diễn L bằng một cặp độ lớn kết hợp, r2 dùng trung bình theo <strong>đóng góp xác suất</strong>:</p>
+<div class="eq">m̄<sub>±</sub> = <span class="frac"><span>p<sub>A,±</sub>m<sub>A,±</sub> + p<sub>B,±</sub>m<sub>B,±</sub></span><span>p<sub>A,±</sub> + p<sub>B,±</sub></span></span>, &nbsp; L = p̄<sub>+</sub>m̄<sub>+</sub> − p̄<sub>−</sub>m̄<sub>−</sub><span class="num">(11)</span></div>
+<p class="small">Nếu mẫu số bằng 0, đặt m̄<sub>±</sub>=0. Không lấy trung bình riêng của p và m rồi nhân tùy ý: công thức (11) bảo toàn đúng điểm trộn (10). Hai xác suất và độ lớn của hai nhánh được học riêng; hệ số 1/2 không học từ val/OOF.</p>
+<div class="footer"><span>Phương pháp toán · Phương trình (9)–(11)</span><span>9 / 10</span></div>
+</section>
+
+<section class="page technical">
+<div class="eyebrow">Công thức phương pháp · D. Điều chỉnh riêng của r2</div>
+<h2>Hàm mục tiêu học β<br>và công thức inference cuối</h2>
+<h3>D1. Điểm tham chiếu và điểm cuối</h3>
+<div class="eq">μ<sub>±</sub>(D) = <span class="frac"><span>∑<sub>i∈I<sub>±</sub>(D)</sub> w<sub>i</sub>|y<sub>i</sub>|</span><span>∑<sub>i∈I<sub>±</sub>(D)</sub> w<sub>i</sub></span></span>, &nbsp; G(φ) = p̄<sub>+</sub>(φ)μ<sub>+</sub> − p̄<sub>−</sub>(φ)μ<sub>−</sub><br>û<sub>r2</sub>(φ) = G(φ) + β[L(φ) − G(φ)], &nbsp; 0 ≤ β ≤ 1<span class="num">(12)</span></div>
+<p>Nhóm dấu rỗng có μ bằng 0. μ tính từ đúng D đang huấn luyện. Sau khi học, β và μ là tham số cố định; p̄ và L thay đổi theo ứng viên. Tương đương thay m̄<sub>±</sub> bằng βm̄<sub>±</sub>+(1−β)μ<sub>±</sub> trong (11); xác suất ba trạng thái không bị điều chỉnh.</p>
+<h3>D2. Dự đoán dùng học β phải là dự đoán nội bộ ngoài mẫu</h3>
+<p>Chia sequence trong D thành 3 nhóm H<sub>1</sub>, H<sub>2</sub>, H<sub>3</sub> bằng quy tắc xác định từ seed và sequence ID. Với i∈H<sub>k</sub>, fit hai nhánh và tính μ chỉ trên D∖H<sub>k</sub>. Gọi dự đoán cho i là L̃<sub>i</sub>, G̃<sub>i</sub>; không dùng model đã học từ chính i để tạo cặp dự đoán học β.</p>
+<div class="eq">E<sub>w</sub>[v] = <span class="frac"><span>∑<sub>i∈D</sub>w<sub>i</sub>v<sub>i</sub></span><span>∑<sub>i∈D</sub>w<sub>i</sub></span></span>, &nbsp; d<sub>i</sub> = L̃<sub>i</sub> − G̃<sub>i</sub>, &nbsp; λ = 0,1 E<sub>w</sub>[d²]<span class="num">(13)</span></div>
+<h3>D3. Bài toán tối ưu và nghiệm đóng</h3>
+<div class="eq">β* = arg min<sub>0≤β≤1</sub> { E<sub>w</sub>[(y − G̃ − βd)²] + λ(β − 1)² }<span class="num">(14)</span></div>
+<div class="eq">β* = clip<sub>[0,1]</sub> <span class="frac"><span>E<sub>w</sub>[d(y − G̃)] + λ</span><span>E<sub>w</sub>[d²] + λ</span></span><span class="num">(15)</span></div>
+<p>Đạo hàm theo β cho −2E<sub>w</sub>[d(y−G̃)] + 2βE<sub>w</sub>[d²] + 2λ(β−1)=0; giải nghiệm rồi chiếu về [0,1] được (15). Hệ số 0,1 và số fold nội bộ 3 cố định trước lượt r2. Nếu D có ít hơn 3 sequence hoặc E<sub>w</sub>[d²]≤10<sup>−12</sup>, đặt β=1.</p>
+<h3>D4. Refit và đánh giá — không dùng nhãn bên ngoài để học β</h3>
+<p>Sau (15), fit lại hai nhánh trên toàn bộ D, tính μ(D), rồi lưu cùng β*. Đối với OOF, D là 20 sequence ngoài fold được chấm; đối với T2, D là 15 sequence train; đối với model cuối T7, D là cả 25 sequence development. Mọi median, phân hoạch cây, giá trị lá, μ và β của model đó đều lấy từ phạm vi train tương ứng.</p>
+<div class="box small"><strong>Phương pháp được thay đổi tường minh:</strong> (3) → (5) để sửa xác suất tác hại; thêm (7)–(8) cho độ lớn; thêm (9) cho đầu vào; thêm (10)–(11) để trộn nhánh; thêm (12)–(15) để học và áp dụng điều chỉnh r2. Công thức target (1) và nguyên tắc gửi (4) giữ nguyên.</div>
+<p class="small"><strong>Giới hạn diễn giải:</strong> không tối ưu AMOTA hoặc AUROC trong (14). Một model có β=1 giữ nguyên L; model cuối hiện có đúng trường hợp này. Các công thức là mô tả triển khai predictor, không khắc phục vấn đề vận tốc dùng frame kế tiếp và dữ liệu đã xem nêu ở trang 6.</p>
+<div class="footer"><span>Phương pháp toán · Phương trình (12)–(15)</span><span>10 / 10</span></div>
+</section>
+</body></html>

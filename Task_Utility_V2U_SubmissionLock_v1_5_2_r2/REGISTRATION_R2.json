@@ -1,0 +1,15 @@
+{
+  "registered_at": "2026-09-08T03:18:30.687509+00:00",
+  "version": "1.5.2-r2",
+  "development_status": "previously_seen",
+  "two_head_blend_weight": 0.5,
+  "shrinkage_inner_folds": 3,
+  "shrinkage_ridge_fraction": 0.1,
+  "shrinkage_fitting": "inner_sequence_OOF_squared_utility_error_only",
+  "design_sha256": "aead815598de22e7fc5b37938decaae5f1ae479699bc7835081b738b92c14098",
+  "code_sha256": "f7d6315924e82aaa950a71b29f4e368613c6b9f344e49bd5a1c6d5319551dc6a",
+  "config_sha256": "74eaa16f6ae4ce90371258ac588fd6a71686235bdbc3adc1179ffd7a21ccb44b",
+  "ground_truth_sha256": "d3dad2fc57aa3e24a3f3151b4bed287383d25db2630461bc7e46707f5f80eb57",
+  "observations_sha256": "87119eeb754268d679a94aae545dba39257e67ce90d6b6867775418fc59ae4a8",
+  "run_signature": "d4212d1c674457208e8c7e2978cfbfa3e9cd33036568836e64dde6d7636d4b26"
+}

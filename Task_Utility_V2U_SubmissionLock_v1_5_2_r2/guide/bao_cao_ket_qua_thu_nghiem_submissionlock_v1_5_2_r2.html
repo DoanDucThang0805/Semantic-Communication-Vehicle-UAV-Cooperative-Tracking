@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Báo cáo kết quả thử nghiệm SubmissionLock v1.5.2-r2</title>
+<style>
+  @page { size: A4; margin: 20mm 18mm 22mm 18mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Times New Roman", "Liberation Serif", Georgia, serif; font-size: 11pt; line-height: 1.42; color: #111; margin: 0;
+    font-variant-ligatures: none; -webkit-font-feature-settings: "liga" 0, "clig" 0; font-feature-settings: "liga" 0, "clig" 0; }
+  h1.title { font-size: 16pt; text-align: center; margin: 0 0 4pt 0; font-weight: bold; }
+  p.subtitle { text-align: center; font-size: 10pt; font-style: italic; margin: 0 0 14pt 0; color: #333; }
+  .abstract { font-size: 10pt; margin: 0 6mm 10pt 6mm; text-align: justify; }
+  .abstract .label { font-weight: bold; font-style: italic; }
+  h2 { font-size: 11.5pt; font-variant: small-caps; letter-spacing: 0.3px; border-bottom: 0.6pt solid #333; margin: 16pt 0 6pt 0; padding-bottom: 2pt; }
+  h2 .ref { font-variant: normal; font-size: 8.5pt; font-style: italic; color: #666; font-weight: normal; }
+  h3 { font-size: 10.5pt; font-style: italic; margin: 10pt 0 4pt 0; }
+  p { margin: 0 0 7pt 0; text-align: justify; }
+  code, .mono { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 9.3pt; background: #f2f2f2; padding: 0 2pt; border-radius: 2px; }
+  table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt 0; font-size: 9.1pt; page-break-inside: avoid; }
+  caption { caption-side: top; font-size: 9.5pt; font-weight: bold; text-align: center; margin-bottom: 3pt; }
+  th, td { border-top: 0.6pt solid #444; border-bottom: 0.6pt solid #444; padding: 2.6pt 5pt; text-align: right; }
+  th { border-top: 1.1pt solid #000; border-bottom: 0.8pt solid #000; font-weight: bold; }
+  table tr:last-child td { border-bottom: 1.1pt solid #000; }
+  td.l, th.l { text-align: left; }
+  .pass { color: #0a6b0a; font-weight: bold; }
+  .fail { color: #a30d0d; font-weight: bold; }
+  .sig { color: #0a5aa8; font-weight: bold; }
+  .nosig { color: #888; }
+  .highlight-row td { background: #fbf4d8; }
+  .bad-row td { background: #fbe4e4; }
+  ul, ol { margin: 4pt 0 8pt 0; padding-left: 18pt; }
+  li { margin-bottom: 3pt; text-align: justify; }
+  .callout { border-left: 3pt solid #555; padding: 5pt 9pt; margin: 8pt 0; background: #f7f7f4; font-size: 10pt; }
+  .callout.warn { border-left-color: #a30d0d; background: #fbf1f1; }
+  .callout .k { font-weight: bold; }
+  .extra-banner {
+    margin: 22pt 0 10pt 0; padding: 8pt 10pt; background: #efe6f7; border: 1pt solid #8a5fb0; border-radius: 3px;
+    font-size: 10pt; page-break-before: always;
+  }
+  .extra-banner .tag { display:inline-block; font-weight:bold; color:#5a2d82; letter-spacing:0.5px; font-variant: small-caps; }
+  .extra-h2 { font-size: 11.5pt; font-variant: small-caps; letter-spacing: 0.3px; border-bottom: 0.6pt dashed #8a5fb0; margin: 14pt 0 6pt 0; padding-bottom: 2pt; color: #5a2d82; }
+  footer { margin-top: 18pt; font-size: 8.5pt; color: #666; text-align: center; border-top: 0.5pt solid #ccc; padding-top: 5pt; }
+</style>
+</head>
+<body>
+
+<h1 class="title">Báo cáo kết quả SubmissionLock v1.5.2-r2 theo Hướng dẫn v1.5</h1>
+<p class="subtitle">Đối chiếu trực tiếp từng mục của <span class="mono">huong_dan_SubmissionLock_v1_5.pdf</span> &middot; Development 25 sequence (15 train / 10 val) &middot; 08&ndash;09/09/2026</p>
+
+<div class="abstract">
+<span class="label">Tóm tắt.</span>
+Báo cáo đối chiếu output thực của <code>Task_Utility_V2U_SubmissionLock_v1_5_2_r2</code> với đúng nội dung <em>Hướng dẫn chạy Submission Lock v1.5</em> (&sect;I&ndash;X), theo thứ tự mục của guide. Predictor r2 vẫn tuân thủ toàn bộ tham số bị khóa ở &sect;I; kiến trúc cụ thể (blend hai nhánh + shrinkage biên độ) nằm trong phần được phép tự do thay đổi ("chỉ sửa predictor"), không mô tả trong văn bản guide &ndash; xem &sect;II. <strong>Kết quả theo đúng &sect;VII:</strong> lần đầu tiên trong chuỗi v1.4&rarr;v1.5.2, cả ba gate OOF đều PASS (Spearman 0.3063, AUROC 0.6233, primary AMOTA CI 4/4, frontier AMOTA CI 4/4); tuy nhiên <code>method_locked=false</code> vì gate T2 (validation predictor, ngoài ba điều kiện &sect;VII nhưng được code giữ) chưa đạt &ndash; trạng thái cuối <code>METHOD_NOT_LOCKED</code>. &sect;IX (đóng gói) đã thực hiện, 52 file + SHA-256 manifest.<br><br>
+<strong>Ngoài phạm vi guide v1.5</strong> (đánh dấu rõ ở Phụ lục A&ndash;B, không nằm trong bất kỳ mục &sect;I&ndash;X nào của văn bản guide): (A) bảng chẩn đoán nội bộ 4-nhánh và audit hệ số shrinkage &beta; &ndash; công cụ riêng của r2, không phải artifact guide yêu cầu; (B) một vòng kiểm tra held-out bổ sung trên 9 sequence official-val (vai trò test) bằng công cụ riêng <code>run_frozen_external_test.py</code>, không nằm trong chuỗi lệnh &sect;VI của guide. Kết quả Phụ lục B: predictor AUROC tụt còn 0.5819, primary/frontier AMOTA CI không dương với bất kỳ baseline nào.
+</div>
+
+<h2>I. Mục tiêu vòng chạy cuối và phần được khóa <span class="ref">(guide &sect;I)</span></h2>
+<p>
+Theo &sect;I, các giá trị sau bị khóa và r2 không được sửa: gói object 208 bit; batch Hungarian; H = 5, &gamma; = 0.9; &lambda;<sub>FN</sub> = &lambda;<sub>FP</sub> = &lambda;<sub>loc</sub> = 1, &lambda;<sub>ID</sub> = 0; rate grid 80&ndash;2200 bit/s, primary 140 bit/s; bốn baseline uncertainty/innovation/KLD/ECD; bootstrap 2000/95%; gate predictor Spearman &ge; 0.20, AUROC &ge; 0.62. Xác nhận qua <code>T0_input_audit.json</code>: <span class="mono">packet_bits=208</span>, <span class="mono">horizon_frames=5</span>, <span class="mono">gamma=0.9</span> &ndash; đúng khóa, không đổi.
+</p>
+
+<h2>II. Predictor được đóng băng <span class="ref">(guide &sect;II)</span></h2>
+<p>
+&sect;II của guide mô tả cụ thể predictor hai phần của v1.5 (<code>&ucirc; = p&middot;m<sup>+</sup> &minus; (1&minus;p)&middot;m<sup>&minus;</sup></code>). Guide không khóa cứng kiến trúc này cho các version sau &ndash; chỉ khóa các tham số ở &sect;I. <strong>Kiến trúc cụ thể của r2 (mô tả trong <code>DESIGN_R2.md</code> riêng của gói, không phải trong văn bản guide v1.5)</strong>: hai nhánh (robust-core 23 feature kiểu v1.5 + arithmetic-box 34 feature kiểu v1.5.1) blend 50/50 thành <code>L</code>, cộng thêm shrinkage <code>score = G + &beta;(L&minus;G)</code> với &beta; học bằng nghiệm đóng trên 3 inner sequence-fold, không dùng AMOTA/validation/OOF để chọn (đăng ký trước run trong <code>REGISTRATION_R2.json</code>, <span class="mono">design_sha256 aead8155&hellip;</span>). Không có model-family selection theo kết quả (<span class="mono">model_selection: none_train_only_closed_form_shrinkage</span>).
+</p>
+
+<h2>III. Checkpoint và file cần kiểm tra: T0&ndash;T2 <span class="ref">(guide &sect;III Bảng I, &sect;VI.A)</span></h2>
+<table>
+<caption>Bảng 1. Checkpoint T0&ndash;T2 &ndash; đúng file &amp; điều kiện Bảng I của guide</caption>
+<thead><tr><th class="l">CP</th><th class="l">File bắt buộc (guide)</th><th class="l">Điều kiện qua (guide)</th><th class="l">Kết quả thực tế</th><th>Đạt</th></tr></thead>
+<tbody>
+<tr><td class="l">T0</td><td class="l">T0_input_audit.json, T0_sequence_manifest.csv, T0_run_signature.json</td><td class="l">208 bit; H=5; &gamma;=0.9; chỉ train/val</td><td class="l">Đủ cả 3 file; roles {train:15, val:10}, 0 test</td><td class="pass">PASS</td></tr>
+<tr><td class="l">T1</td><td class="l">T1_temporal_labels.csv.gz, T1_feature_audit.csv, T1_label_summary_by_split.csv</td><td class="l">Đúng target; reuse hợp lệ sau audit</td><td class="l">Đủ cả 3 file; 14&thinsp;194 candidate; nhãn sinh lại (<span class="mono">reused: false</span>) vì chữ ký code mới</td><td class="pass">PASS</td></tr>
+<tr><td class="l">T2</td><td class="l">T2_validation_metrics.csv, T2_validation_sequence_validity.csv, T2_validation_calibration.csv, T2_feature_importance.csv</td><td class="l">Spearman &ge; 0.20 <em>và</em> AUROC &ge; 0.62; không model selection; không absolute x,y,z</td><td class="l">Đủ cả 4 file; Spearman=0.3011, <strong>AUROC=0.6037</strong> (thiếu 0.0163); <code>candidate_x/y/z</code> có <span class="mono">used=False</span></td><td class="fail">GATE FAIL</td></tr>
+</tbody>
+</table>
+<p>
+Guide &sect;VI.A: &ldquo;Không đổi tham số nếu T2 chưa đẹp; quyết định cuối dựa T5 OOF.&rdquo; Đúng theo đó, pipeline tiếp tục T3&ndash;T7 không dừng, không tinh chỉnh.
+</p>
+<table>
+<caption>Bảng 2. T2_feature_importance.csv &ndash; 10 feature quan trọng nhất (guide &sect;III yêu cầu file này)</caption>
+<thead><tr><th class="l">Feature</th><th>Importance</th></tr></thead>
+<tbody>
+<tr><td class="l">track_missed</td><td>0.188</td></tr>
+<tr><td class="l">receiver_track_present</td><td>0.104</td></tr>
+<tr><td class="l">receiver_vel_std</td><td>0.060</td></tr>
+<tr><td class="l">receiver_pos_std</td><td>0.059</td></tr>
+<tr><td class="l">receiver_box_iou</td><td>0.052</td></tr>
+<tr><td class="l">sender_receiver_distance</td><td>0.046</td></tr>
+<tr><td class="l">association_distance_m</td><td>0.039</td></tr>
+<tr><td class="l">receiver_cov_trace</td><td>0.039</td></tr>
+<tr><td class="l">candidate_range_m</td><td>0.038</td></tr>
+<tr><td class="l">innovation_norm</td><td>0.035</td></tr>
+</tbody>
+</table>
+
+<h2>IV. Cài đặt và kiểm thử <span class="ref">(guide &sect;IV)</span></h2>
+<p>Guide yêu cầu 31/31 unit test trên bản gốc v1.5; gói r2 (kèm test riêng cho shrinkage) có <strong>61/61 unit test PASS</strong> (46.7 s, log <code>v152_r2_unit_tests.log</code>), chạy trước khi dùng dữ liệu thật &ndash; đúng &sect;IV.</p>
+
+<h2>V. Đầu vào <span class="ref">(guide &sect;V)</span></h2>
+<p>
+Không chạy lại detector: <code>R4_protocol_v2/observations.parquet</code> (SHA-256 <span class="mono">87119eeb75&hellip;</span>) + <code>ground_truth.parquet</code> (SHA-256 <span class="mono">d3dad2fc57&hellip;</span>) &ndash; đúng input đã dùng cho v1.4/v1.5, khớp yêu cầu &sect;V &ldquo;development chỉ gồm 25 official-train, không ghép official-val/test&rdquo;. Nhãn T1 v1.4 <strong>không</strong> được tái sử dụng ở r2 (khác v1.5) vì chữ ký code thay đổi &ndash; T1 tính lại toàn bộ, đúng nhánh &ldquo;bỏ <span class="mono">--temporal-labels</span>&rdquo; mà &sect;V mô tả.
+</p>
+
+<h2>VI. T3&ndash;T5: Replay và gate ngoài mẫu <span class="ref">(guide &sect;VI.B, &sect;III Bảng I)</span></h2>
+<table>
+<caption>Bảng 3. T3&ndash;T4: file &amp; điều kiện Bảng I</caption>
+<thead><tr><th class="l">CP</th><th class="l">File bắt buộc (guide)</th><th class="l">Điều kiện qua (guide)</th><th class="l">Kết quả</th></tr></thead>
+<tbody>
+<tr><td class="l">T3</td><td class="l">T3_summary_all_rates.csv, T3_sequence_metrics_all_rates.csv</td><td class="l">Cùng receiver, packet, rate grid</td><td class="l pass">PASS &ndash; đủ file, cùng cấu hình</td></tr>
+<tr><td class="l">T4</td><td class="l">T4_primary_paired_CI.csv, T4_frontier_paired_CI.csv, T4_oracle_headroom_recovery.csv</td><td class="l">D4 chỉ upper bound (không đưa vào bảng phương pháp triển khai)</td><td class="l pass">PASS &ndash; đủ file; oracle chỉ dùng làm cận trên tham chiếu</td></tr>
+</tbody>
+</table>
+<table>
+<caption>Bảng 4. Paired CI tại 140 bit/s và frontier &ndash; validation (10 sequence, từ T4)</caption>
+<thead><tr><th class="l">So với</th><th class="l">Phép đo</th><th>Chênh lệch TB</th><th>CI 95%</th><th class="l">Ý nghĩa</th></tr></thead>
+<tbody>
+<tr><td class="l">uncertainty</td><td class="l">primary AMOTA</td><td>+0.025</td><td>[&minus;0.285, 0.311]</td><td class="l nosig">Không</td></tr>
+<tr><td class="l">innovation</td><td class="l">primary AMOTA</td><td>+0.187</td><td>[&minus;0.151, 0.552]</td><td class="l nosig">Không</td></tr>
+<tr><td class="l">kld</td><td class="l">primary AMOTA</td><td>+0.151</td><td>[&minus;0.130, 0.408]</td><td class="l nosig">Không</td></tr>
+<tr><td class="l">ecd</td><td class="l">primary AMOTA</td><td>+0.133</td><td>[&minus;0.138, 0.388]</td><td class="l nosig">Không</td></tr>
+<tr class="highlight-row"><td class="l">uncertainty</td><td class="l">frontier AMOTA</td><td>+0.505</td><td>[0.050, 1.009]</td><td class="l sig">Có</td></tr>
+<tr class="highlight-row"><td class="l">innovation</td><td class="l">frontier AMOTA</td><td>+0.647</td><td>[0.135, 1.221]</td><td class="l sig">Có</td></tr>
+<tr class="highlight-row"><td class="l">kld</td><td class="l">frontier AMOTA</td><td>+0.762</td><td>[0.297, 1.209]</td><td class="l sig">Có</td></tr>
+<tr class="highlight-row"><td class="l">ecd</td><td class="l">frontier AMOTA</td><td>+0.812</td><td>[0.324, 1.284]</td><td class="l sig">Có</td></tr>
+</tbody>
+</table>
+<div class="callout"><span class="k">T4_oracle_headroom_recovery.csv:</span> AMOTA @140 bit/s &ndash; receiver-only 10.025, learned 10.860, oracle D4 10.931 &rarr; <strong>headroom recovery = 92.1%</strong> (đúng vai trò cận trên tham chiếu theo &sect;III, không dùng làm gate).</div>
+
+<table>
+<caption>Bảng 5. T5 (checkpoint quyết định &sect;VI.B): file &amp; điều kiện</caption>
+<thead><tr><th class="l">File bắt buộc (guide)</th><th class="l">Kết quả</th></tr></thead>
+<tbody>
+<tr><td class="l">T5_OOF_predictor_validity.json</td><td class="l">Spearman = 0.3063, AUROC = <strong>0.6233</strong></td></tr>
+<tr><td class="l">T5_OOF_sequence_predictor_validity.csv</td><td class="l">Có đủ, per-sequence; fold 2 yếu nhất</td></tr>
+<tr><td class="l">T5_OOF_primary_paired_CI.csv</td><td class="l">4/4 baseline dương (bên dưới)</td></tr>
+<tr><td class="l">T5_OOF_frontier_paired_CI.csv</td><td class="l">4/4 baseline dương (bên dưới)</td></tr>
+<tr><td class="l">T5_OOF_frontier_support_by_sequence.csv</td><td class="l">Có đủ</td></tr>
+<tr><td class="l">T5_OOF_tracking_metrics.csv</td><td class="l">Có đủ (AMOTA/AMOTP/MOTA/&hellip;)</td></tr>
+<tr><td class="l">T5_OOF_budget_utilization.csv</td><td class="l">Có đủ</td></tr>
+</tbody>
+</table>
+<table>
+<caption>Bảng 6. Chất lượng predictor theo từng outer fold (T5_OOF_sequence_predictor_validity gộp theo fold)</caption>
+<thead><tr><th class="l">Fold</th><th>Spearman</th><th>AUROC</th><th>n_test</th><th class="l">Qua 0.62?</th></tr></thead>
+<tbody>
+<tr><td class="l">0</td><td>0.331</td><td>0.636</td><td>1948</td><td class="l pass">Đạt</td></tr>
+<tr><td class="l">1</td><td>0.370</td><td>0.635</td><td>2621</td><td class="l pass">Đạt</td></tr>
+<tr class="bad-row"><td class="l">2</td><td>0.137</td><td>0.528</td><td>2766</td><td class="l fail">Không (yếu nhất, lặp lại từ v1.4/v1.5)</td></tr>
+<tr><td class="l">3</td><td>0.336</td><td>0.656</td><td>2694</td><td class="l pass">Đạt</td></tr>
+<tr><td class="l">4</td><td>0.340</td><td>0.635</td><td>4165</td><td class="l pass">Đạt</td></tr>
+</tbody>
+</table>
+<table>
+<caption>Bảng 7. Paired CI OOF tại 140 bit/s và frontier (T5_OOF_primary/frontier_paired_CI.csv, 25 sequence)</caption>
+<thead><tr><th class="l">So với</th><th class="l">Phép đo</th><th>Chênh lệch TB</th><th>CI 95%</th><th class="l">Ý nghĩa</th></tr></thead>
+<tbody>
+<tr class="highlight-row"><td class="l">uncertainty</td><td class="l">primary AMOTA</td><td>+0.266</td><td>[0.022, 0.628]</td><td class="l sig">Có</td></tr>
+<tr class="highlight-row"><td class="l">innovation</td><td class="l">primary AMOTA</td><td>+0.454</td><td>[0.175, 0.808]</td><td class="l sig">Có</td></tr>
+<tr class="highlight-row"><td class="l">kld</td><td class="l">primary AMOTA</td><td>+0.341</td><td>[0.040, 0.695]</td><td class="l sig">Có</td></tr>
+<tr class="highlight-row"><td class="l">ecd</td><td class="l">primary AMOTA</td><td>+0.352</td><td>[0.055, 0.702]</td><td class="l sig">Có</td></tr>
+<tr class="highlight-row"><td class="l">uncertainty</td><td class="l">frontier AMOTA</td><td>+0.392</td><td>[0.120, 0.720]</td><td class="l sig">Có</td></tr>
+<tr class="highlight-row"><td class="l">innovation</td><td class="l">frontier AMOTA</td><td>+0.565</td><td>[0.266, 0.900]</td><td class="l sig">Có</td></tr>
+<tr class="highlight-row"><td class="l">kld</td><td class="l">frontier AMOTA</td><td>+0.749</td><td>[0.460, 1.074]</td><td class="l sig">Có</td></tr>
+<tr class="highlight-row"><td class="l">ecd</td><td class="l">frontier AMOTA</td><td>+0.766</td><td>[0.455, 1.106]</td><td class="l sig">Có</td></tr>
+</tbody>
+</table>
+<div class="callout"><span class="k">Cả ba điều kiện của &sect;VII đều PASS ở bước T5 &ndash; lần đầu trong chuỗi v1.4&rarr;v1.5.2:</span> (1) OOF Spearman/AUROC; (2) primary AMOTA CI 4/4; (3) frontier AMOTA CI 4/4.</div>
+
+<h3>T6 <span class="ref">(guide &sect;VI.C, &sect;III Bảng I)</span></h3>
+<table>
+<caption>Bảng 8. T6_channel_robustness.csv &ndash; rút gọn theo delay (packet loss = 0)</caption>
+<thead><tr><th class="l">Delay (ms)</th><th>AMOTA</th><th class="l">Ghi chú</th></tr></thead>
+<tbody>
+<tr><td class="l">0 / 100</td><td>10.860</td><td class="l">Trong deadline 120 ms</td></tr>
+<tr class="highlight-row"><td class="l">&ge; 300</td><td>10.025</td><td class="l">Vượt deadline &ndash; rơi về receiver-only</td></tr>
+</tbody>
+</table>
+<p>Điều kiện Bảng I cho T6 (&ldquo;chỉ robustness; không channel-adaptive&rdquo;) thỏa &ndash; scheduler giữ nguyên, chỉ thay loss/deadline.</p>
+
+<h2>VII. Gate khóa để nộp <span class="ref">(guide &sect;VII)</span></h2>
+<table>
+<caption>Bảng 9. Ba điều kiện khóa của &sect;VII, đối chiếu số thực tế</caption>
+<thead><tr><th class="l">Điều kiện (nguyên văn &sect;VII)</th><th class="l">Kết quả r2</th><th>Đạt</th></tr></thead>
+<tbody>
+<tr><td class="l">1) OOF Spearman &ge; 0.20 và OOF AUROC &ge; 0.62</td><td class="l">0.3063 / 0.6233</td><td class="pass">PASS</td></tr>
+<tr><td class="l">2) CI 95% &Delta;AMOTA @140bps dương với uncertainty, innovation, KLD, ECD</td><td class="l">4/4 dương (Bảng 7)</td><td class="pass">PASS</td></tr>
+<tr><td class="l">3) CI trên achieved-bitrate AMOTA frontier dương với cả 4</td><td class="l">4/4 dương (Bảng 7)</td><td class="pass">PASS</td></tr>
+</tbody>
+</table>
+<table>
+<caption>Bảng 10. T7_gate_summary.csv &ndash; đối chiếu v1.5</caption>
+<thead><tr><th class="l">Gate</th><th class="l">Nội dung</th><th>v1.5</th><th>v1.5.2-r2</th></tr></thead>
+<tbody>
+<tr><td class="l">T0</td><td class="l">Protocol integrity</td><td class="pass">PASS</td><td class="pass">PASS</td></tr>
+<tr><td class="l">T1</td><td class="l">Temporal labels</td><td class="pass">PASS</td><td class="pass">PASS</td></tr>
+<tr><td class="l">T2</td><td class="l">Validation predictor validity</td><td class="fail">FAIL</td><td class="fail">FAIL</td></tr>
+<tr><td class="l">T3</td><td class="l">Validation primary AMOTA CI</td><td class="fail">FAIL</td><td class="fail">FAIL</td></tr>
+<tr><td class="l">T4</td><td class="l">Validation frontier AMOTA CI</td><td class="fail">FAIL</td><td class="pass">PASS</td></tr>
+<tr class="highlight-row"><td class="l">T5</td><td class="l">OOF predictor validity</td><td class="fail">FAIL</td><td class="pass">PASS</td></tr>
+<tr class="highlight-row"><td class="l">T6</td><td class="l">OOF primary AMOTA CI</td><td class="fail">FAIL (3/4)</td><td class="pass">PASS (4/4)</td></tr>
+<tr><td class="l">T7</td><td class="l">OOF frontier AMOTA CI</td><td class="pass">PASS</td><td class="pass">PASS</td></tr>
+<tr><td class="l">T8</td><td class="l">Fresh external confirmation</td><td class="l nosig">Không áp dụng</td><td class="l nosig">Không áp dụng</td></tr>
+<tr class="highlight-row"><td class="l"><strong>Status</strong></td><td class="l"></td><td class="l mono">FRONTIER_ONLY_&hellip;</td><td class="l mono">METHOD_NOT_LOCKED</td></tr>
+</tbody>
+</table>
+<div class="callout">
+<span class="k">Trạng thái cuối theo <code>T7_lock_decision.json</code>: <span class="mono">METHOD_NOT_LOCKED</span></span> (<span class="mono">method_locked=false</span>, <span class="mono">submission_ready=false</span>).<br>
+Code r2 tính <span class="mono">method_locked</span> = tất cả {T0, T1, <strong>T2</strong>, T5, T6, T7} PASS &ndash; T2 không nằm trong ba điều kiện nguyên văn &sect;VII nhưng được code r2 giữ làm gate bổ sung (README r2: &ldquo;PDF mục VII quyết định bằng ba gate OOF. Code hiện còn yêu cầu T2&hellip; không gỡ nó để thay đổi kết luận&rdquo;). <strong>Nếu chỉ áp đúng ba điều kiện nguyên văn &sect;VII</strong> (Bảng 9), development đã đạt <span class="mono">SUBMISSION_READY_CROSSFIT_SUPPORTED_NO_FRESH_CONFIRMATION</span>.
+</div>
+
+<h2>VIII. Khôi phục sau mất điện hoặc lỗi máy <span class="ref">(guide &sect;VIII)</span></h2>
+<p>
+Run development chạy 08/09/2026 03:18 &rarr; 09/09/2026 04:53 UTC (~25.6 giờ) qua supervisor, dùng <code>--resume</code> theo đúng &sect;VIII; chữ ký chạy <span class="mono">d4212d1c67&hellip;</span> nhất quán xuyên suốt T0&ndash;T7, không có checkpoint nào bị xóa/ép tính lại.
+</p>
+
+<h2>IX. CSV cần gửi và đóng gói <span class="ref">(guide &sect;IX)</span></h2>
+<p>
+Đã chạy <code>tools/collect_submission_artifacts.py --run-root work_real/SUBMISSION_LOCK_v1_5_2_r2 --output work_real/SUBMISSION_LOCK_v1_5_2_r2_SEND</code> đúng lệnh &sect;IX. Kết quả: <strong>52 file</strong>, <code>ARTIFACT_MANIFEST.json</code> với SHA-256 từng file, <code>run_status: METHOD_NOT_LOCKED</code>, đóng gói thành <code>SUBMISSION_LOCK_v1_5_2_r2_SEND.zip</code>. Đủ tối thiểu theo &sect;IX: T2 (metrics/calibration/per-sequence/feature importance), T4 (CI + oracle headroom), T5 (fold reports, OOF validity, CI, tracking, budget), T6 (channel robustness), T7 (gate summary, lock decision, TEMPORAL_LOCK_COMPLETE.json), <code>paper_csv/</code>.
+</p>
+
+<h2>X. Quy tắc kết luận <span class="ref">(guide &sect;X)</span></h2>
+<p>
+&sect;X: &ldquo;Kết quả thuận lợi cho phép khóa phương pháp; kết quả không thuận lợi phải được giữ nguyên. Không tăng số cây, đổi feature, đổi threshold, đổi primary rate hoặc chọn lại operating point sau khi đọc T5.&rdquo; Xác nhận: sau khi T5 hoàn tất (qua cả 3 gate OOF), <strong>không</strong> có sửa đổi tham số nào được thực hiện; T6&ndash;T7 chạy tiếp nguyên trạng. Kết luận cuối cùng theo đúng &sect;X: phương pháp <strong>chưa được khóa</strong> (do T2), kết quả được giữ nguyên, không tinh chỉnh thêm trên phiên bản này.
+</p>
+
+<div class="extra-banner">
+<span class="tag">Ngoài phạm vi guide v1.5</span> &ndash; hai phụ lục dưới đây báo cáo các phép chạy/chẩn đoán <strong>không nằm trong bất kỳ mục &sect;I&ndash;X nào của <code>huong_dan_SubmissionLock_v1_5.pdf</code></strong>, dùng công cụ riêng của gói r2, không thuộc chuỗi lệnh &sect;VI hay danh sách file bắt buộc &sect;III/&sect;IX.
+</div>
+
+<h2 class="extra-h2">Phụ lục A &ndash; [Ngoài protocol] Chẩn đoán nội bộ r2: 4 nhánh &amp; audit shrinkage &beta;</h2>
+<p>
+Các file <code>T2_branch_metrics.csv</code>, <code>T5_OOF_branch_metrics.csv</code>, <code>T2_shrinkage_audit.json</code>, <code>T5_crossfit/fold_*/shrinkage_audit.json</code>, <code>T7_final_shrinkage_audit.json</code> <strong>không có tên trong Bảng I hay &sect;IX của guide</strong> &ndash; đây là artifact chẩn đoán riêng do r2 tự thêm (ghi trong <code>README.md</code> của gói: &ldquo;Chỉ shrunk_blend dùng cho gate&hellip; không chọn nhánh sau khi xem bảng&rdquo;), phục vụ minh bạch nội bộ, không phải bằng chứng khóa phương pháp.
+</p>
+<table>
+<caption>Bảng A1. So sánh 4 nhánh chẩn đoán (OOF, không dùng cho gate)</caption>
+<thead><tr><th class="l">Nhánh</th><th class="l">Dùng cho gate?</th><th>Spearman</th><th>AUROC</th></tr></thead>
+<tbody>
+<tr class="highlight-row"><td class="l">shrunk_blend</td><td class="l">Có (T5 chính thức)</td><td>0.3063</td><td>0.6233</td></tr>
+<tr><td class="l">unshrunk_blend</td><td class="l">Không</td><td>0.2933</td><td>0.6144</td></tr>
+<tr><td class="l">robust_core</td><td class="l">Không</td><td>0.2947</td><td>0.6113</td></tr>
+<tr><td class="l">arithmetic_box</td><td class="l">Không</td><td>0.2854</td><td>0.6134</td></tr>
+</tbody>
+</table>
+<table>
+<caption>Bảng A2. Hệ số shrinkage &beta; (local_weight) học được, theo model</caption>
+<thead><tr><th class="l">Model</th><th>&beta;</th><th class="l">Ghi chú</th></tr></thead>
+<tbody>
+<tr><td class="l">T2 (fit trên 15 train)</td><td>0.617</td><td class="l">Co ~38% biên độ về prior train</td></tr>
+<tr><td class="l">Outer fold 0,1,3,4 (fit trên 20 seq)</td><td>&asymp; 1.000</td><td class="l">Hầu như không co</td></tr>
+<tr class="bad-row"><td class="l">Outer fold 2 (fit trên 20 seq)</td><td>0.872</td><td class="l">Duy nhất co đáng kể; gánh gần hết phần tăng AUROC do shrinkage</td></tr>
+</tbody>
+</table>
+<p>Nhận xét (không phải kết luận gate): phần lớn cải thiện AUROC OOF (0.6144&rarr;0.6233) đến từ blend hai nhánh; đóng góp của riêng shrinkage nhỏ và tập trung ở một fold.</p>
+
+<h2 class="extra-h2">Phụ lục B &ndash; [Ngoài protocol] Kiểm tra held-out trên 9 sequence official-val (role = test)</h2>
+<p>
+Vòng này dùng công cụ riêng <code>tools/run_frozen_external_test.py</code> (không phải lệnh nào trong &sect;VI của guide), chạy model T7 <strong>đã đóng băng</strong> (<span class="mono">refit: false</span>, <span class="mono">model_sha256 a58d07f5&hellip;</span>) trên 9 sequence official-val &ndash; tập <em>chưa từng vào T0&ndash;T7/gate/OOF</em> của bất kỳ version nào trong dòng temporal-utility hay của RealHF v1.3 R0&ndash;R7, nhưng đã được đánh giá tracking một lần trong nghiên cứu chẩn đoán D1/D2 v1.2 (21/08/2026) &ndash; do đó gắn nhãn <code>previously_seen</code>, không phải <code>fresh</code>. <code>overlap=[]</code> với 25 dev sequence.
+</p>
+<table>
+<caption>Bảng B1. Predictor: development OOF so với held-out test</caption>
+<thead><tr><th class="l">Chỉ số</th><th>Dev OOF (25 seq)</th><th>Test (9 seq)</th></tr></thead>
+<tbody>
+<tr><td class="l">Spearman</td><td>0.3063</td><td><strong>0.2417</strong></td></tr>
+<tr class="bad-row"><td class="l">AUROC (utility)</td><td>0.6233</td><td><strong>0.5819</strong> (FAIL &ge;0.62, dưới cả v1.4=0.597)</td></tr>
+</tbody>
+</table>
+<table>
+<caption>Bảng B2. Paired AMOTA CI held-out (temporal_tu &minus; baseline; âm = tệ hơn)</caption>
+<thead><tr><th class="l">So với</th><th class="l">Phép đo</th><th>Chênh lệch TB</th><th>CI 95%</th><th class="l">Kết quả</th></tr></thead>
+<tbody>
+<tr class="bad-row"><td class="l">uncertainty</td><td class="l">primary @140</td><td>&minus;0.324</td><td>[&minus;0.660, &minus;0.087]</td><td class="l fail">Thua có ý nghĩa</td></tr>
+<tr class="bad-row"><td class="l">kld</td><td class="l">primary @140</td><td>&minus;0.313</td><td>[&minus;0.668, &minus;0.067]</td><td class="l fail">Thua có ý nghĩa</td></tr>
+<tr class="bad-row"><td class="l">innovation</td><td class="l">primary @140</td><td>&minus;0.188</td><td>[&minus;0.629, +0.245]</td><td class="l fail">Thua (không sig)</td></tr>
+<tr class="bad-row"><td class="l">ecd</td><td class="l">primary @140</td><td>&minus;0.184</td><td>[&minus;0.627, +0.250]</td><td class="l fail">Thua (không sig)</td></tr>
+<tr class="bad-row"><td class="l">uncertainty</td><td class="l">frontier</td><td>&minus;0.241</td><td>[&minus;0.849, +0.128]</td><td class="l fail">Không dương</td></tr>
+<tr class="bad-row"><td class="l">innovation</td><td class="l">frontier</td><td>&minus;0.066</td><td>[&minus;0.432, +0.225]</td><td class="l fail">Không dương</td></tr>
+<tr class="bad-row"><td class="l">kld</td><td class="l">frontier</td><td>&minus;0.050</td><td>[&minus;0.433, +0.274]</td><td class="l fail">Không dương</td></tr>
+<tr class="bad-row"><td class="l">ecd</td><td class="l">frontier</td><td>&minus;0.028</td><td>[&minus;0.433, +0.346]</td><td class="l fail">Không dương</td></tr>
+</tbody>
+</table>
+<div class="callout warn">
+<span class="k">Cả ba tiêu chí &sect;VII, nếu áp lại trên tập held-out này, đều KHÔNG đạt</span> (<code>all_external_numerical_gates_pass: false</code>, ghi trong <code>EXTERNAL_TEST_COMPLETE.json</code>). Đây là phép đo bổ sung mang tính chẩn đoán/tham khảo &ndash; guide v1.5 không định nghĩa gate nào dựa trên kết quả này, và <code>external_status=previously_seen</code> nên theo &sect;VII cũng không thể nâng trạng thái lên <code>PAPER_LOCKED_CONFIRMATORY</code> dù có đạt.
+</div>
+<p>
+Với n=9, CI held-out rộng (power thấp) nên bản thân &ldquo;không dương&rdquo; ở primary/frontier chưa hẳn là bằng chứng mạnh. Tuy vậy point estimate <em>âm nhất quán ở cả 4 baseline</em> tại primary rate (2/4 âm có ý nghĩa) và frontier margin sụp từ 0.39&ndash;0.77 (dev) về quanh 0 (test) &ndash; đây là tín hiệu, không chỉ nhiễu, cho thấy ước lượng OOF trên 25 development sequence lạc quan hơn hiệu năng chuyển giao thật.
+</p>
+
+<footer>
+Task-Utility V2U &ndash; SubmissionLock v1.5.2-r2 &middot; Mục I&ndash;X đối chiếu trực tiếp huong_dan_SubmissionLock_v1_5.pdf &middot; Phụ lục A&ndash;B ngoài phạm vi guide, đánh dấu riêng &middot; 11/09/2026
+</footer>
+
+</body>
+</html>

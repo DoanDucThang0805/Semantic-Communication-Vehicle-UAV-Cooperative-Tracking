@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Toàn bộ thay đổi: v1.5 → v1.5.2-r2</title>
+<style>
+  @page { size: A4; margin: 20mm 18mm 22mm 18mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Times New Roman", "Liberation Serif", Georgia, serif; font-size: 11pt; line-height: 1.48; color: #111; margin: 0;
+    font-variant-ligatures: none; -webkit-font-feature-settings: "liga" 0, "clig" 0; font-feature-settings: "liga" 0, "clig" 0; }
+  h1.title { font-size: 16.5pt; text-align: center; margin: 0 0 4pt 0; font-weight: bold; }
+  p.subtitle { text-align: center; font-size: 10pt; font-style: italic; margin: 0 0 14pt 0; color: #333; }
+  .abstract { font-size: 10pt; margin: 0 6mm 12pt 6mm; text-align: justify; background:#f7f7f4; border-left:3pt solid #555; padding:7pt 10pt; }
+  .abstract .label { font-weight: bold; font-style: italic; }
+  h2 { font-size: 12.5pt; margin: 18pt 0 7pt 0; padding-bottom: 3pt; border-bottom: 1pt solid #333; }
+  h3 { font-size: 10.8pt; font-weight:bold; margin: 11pt 0 4pt 0; color:#333; }
+  p { margin: 0 0 8pt 0; text-align: justify; }
+  .formula { text-align:center; font-size: 12pt; margin: 8pt 0; padding: 8pt; background:#f4f6fa; border:0.6pt solid #ccd3e0; border-radius:3px; }
+  .formula .tag { display:block; font-size:8.5pt; color:#666; font-style:italic; text-align:right; margin-top:3pt; }
+  code, .mono { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 9.3pt; background: #f2f2f2; padding: 0 2pt; border-radius: 2px; }
+  table { border-collapse: collapse; width: 100%; margin: 8pt 0 10pt 0; font-size: 9.3pt; page-break-inside: avoid; }
+  caption { caption-side: top; font-size: 9.7pt; font-weight: bold; text-align: center; margin-bottom: 4pt; }
+  th, td { border-top: 0.6pt solid #444; border-bottom: 0.6pt solid #444; padding: 4pt 6pt; text-align: left; vertical-align: top; }
+  th { border-top: 1.1pt solid #000; border-bottom: 0.8pt solid #000; font-weight: bold; background:#fafafa; }
+  table tr:last-child td { border-bottom: 1.1pt solid #000; }
+  td.num, th.num { text-align: right; }
+  ul, ol { margin: 5pt 0 9pt 0; padding-left: 19pt; }
+  li { margin-bottom: 4pt; text-align: justify; }
+  .callout { border-left: 3pt solid #555; padding: 6pt 10pt; margin: 9pt 0; background: #f7f7f4; font-size: 10pt; }
+  .callout.bug { border-left-color:#a30d0d; background:#fbf1f1; }
+  .callout .k { font-weight: bold; }
+  footer { margin-top: 20pt; font-size: 8.5pt; color: #666; text-align: center; border-top: 0.5pt solid #ccc; padding-top: 5pt; }
+  .toc { font-size:9.5pt; background:#fafafa; border:0.6pt solid #ddd; padding:8pt 12pt; margin:10pt 0; }
+  .toc b { display:block; margin-bottom:4pt; }
+  .catA { background:#eef2fb; } .catB { background:#fdf6e8; } .catC { background:#eef8ef; } .catD { background:#f4f4f4; }
+  .catE { background:#fbeaf0; } .catF { background:#fff3e0; }
+  .cat-tag { display:inline-block; font-size:8pt; font-weight:bold; padding:1pt 5pt; border-radius:3px; color:#fff; }
+  .tag-formula{background:#5a2d82} .tag-feature{background:#a06a00} .tag-process{background:#0a6b0a} .tag-none{background:#888}
+  .tag-logic{background:#a3195b} .tag-fix{background:#c46200}
+
+  .change-block { margin: 14pt 0 16pt 0; border: 1pt solid #999; border-radius: 4px; overflow: hidden; page-break-inside: avoid; }
+  .change-head { background:#333; color:#fff; padding:5pt 10pt; font-weight:bold; font-size:10.3pt; }
+  .change-head .n { display:inline-block; background:#fff; color:#333; width:18pt; height:18pt; line-height:18pt; text-align:center; border-radius:50%; font-size:9.5pt; margin-right:6pt; }
+  .change-head code { color:#111; }
+  .change-grid { display:table; width:100%; table-layout:fixed; }
+  .change-col { display:table-cell; width:50%; padding:9pt 11pt; vertical-align:top; border-right:1pt solid #ccc; }
+  .change-col:last-child { border-right:none; }
+  .change-col.old { background:#fdf2f2; }
+  .change-col.new { background:#eef8ef; }
+  .change-col .lbl { font-weight:bold; font-size:9pt; text-transform:uppercase; letter-spacing:0.4px; margin-bottom:5pt; display:block; }
+  .change-col.old .lbl { color:#a30d0d; }
+  .change-col.new .lbl { color:#0a6b0a; }
+  .change-formula { font-size:11.3pt; text-align:center; margin:4pt 0; }
+  .change-note { font-size:9pt; color:#444; margin-top:6pt; }
+  .change-why { padding:8pt 11pt; background:#fcfcf8; font-size:9.7pt; border-top:1pt dashed #ccc; }
+  .change-why b { color:#333; }
+</style>
+</head>
+<body>
+
+<h1 class="title">Toàn bộ thay đổi giữa SubmissionLock v1.5 và v1.5.2-r2</h1>
+<p class="subtitle">Task-Utility V2U &ndash; bao gồm công thức toán, feature, quy trình và công cụ &middot; 11/09/2026</p>
+
+<div class="abstract">
+<span class="label">Tóm tắt một câu:</span> v1.5 và v1.5.2-r2 (gọi tắt r2) giữ nguyên toàn bộ bài toán khoa học (mục tiêu temporal, gói tin, tracker, thước đo, 4 baseline, bootstrap, gate) &ndash; toàn bộ thay đổi nằm gọn trong predictor, cách gate/status quyết định, và cách vận hành pipeline, chia làm 6 nhóm: <b>(A)</b> ba công thức toán bị thay đổi bên trong predictor, <b>(B)</b> tập feature đầu vào mở rộng, <b>(C)</b> công cụ mới (kiểm tra held-out, báo cáo), <b>(D)</b> phần giữ nguyên tuyệt đối, <b>(E)</b> hai công thức/luật quyết định gate&ndash;status bị siết chặt hoặc sửa lỗi, <b>(F)</b> các sửa lỗi/siết chặt toàn vẹn trong code pipeline (không phải công thức khoa học nhưng ảnh hưởng tính đúng đắn của kết quả). Toàn bộ nội dung dưới đây đối chiếu <u>trực tiếp từ diff mã nguồn</u> hai gói, không chỉ từ tài liệu thiết kế.
+</div>
+
+<div class="toc">
+<b>Mục lục</b>
+0. Bảng tổng quan mọi thay đổi &nbsp;&middot;&nbsp; I. [D] Phần giữ nguyên &nbsp;&middot;&nbsp; II. [A] Ba thay đổi công thức predictor, Cũ&harr;Mới &nbsp;&middot;&nbsp; III. [E] Hai thay đổi công thức/luật gate&ndash;status &nbsp;&middot;&nbsp; IV. Công thức r2 hoàn chỉnh &nbsp;&middot;&nbsp; V. [B] Thay đổi tập feature &nbsp;&middot;&nbsp; VI. [C+F] Công cụ mới &amp; sửa lỗi toàn vẹn pipeline &nbsp;&middot;&nbsp; VII. Kết quả đo được &nbsp;&middot;&nbsp; VIII. Kết luận
+</div>
+
+<h2>0. Bảng tổng quan mọi thay đổi (đọc nhanh)</h2>
+<table>
+<thead><tr><th style="width:8%">Nhóm</th><th style="width:34%">Thay đổi</th><th>v1.5</th><th>v1.5.2-r2</th></tr></thead>
+<tbody>
+<tr class="catA"><td><span class="cat-tag tag-formula">A&middot;công thức</span></td><td>Công thức quy đổi magnitude tại lá cây</td><td><span class="mono">s&middot;expm1(mean(log))</span></td><td>trung bình số học có trọng số (nhánh box); giữ công thức cũ ở nhánh core</td></tr>
+<tr class="catA"><td><span class="cat-tag tag-formula">A&middot;công thức</span></td><td>Số trạng thái phân loại &amp; công thức điểm</td><td>2 trạng thái: <span class="mono">p&middot;m&#770;<sup>+</sup>&minus;(1&minus;p)&middot;m&#770;<sup>&minus;</sup></span></td><td>3 trạng thái: <span class="mono">p<sup>+</sup>m&#770;<sup>+</sup>&minus;p<sup>&minus;</sup>m&#770;<sup>&minus;</sup></span></td></tr>
+<tr class="catA"><td><span class="cat-tag tag-formula">A&middot;công thức</span></td><td>Công thức tổng hợp điểm cuối</td><td>1 model &rarr; dùng thẳng làm điểm</td><td>2 nhánh blend 0.5/0.5 + shrinkage <span class="mono">&beta;L+(1&minus;&beta;)G</span></td></tr>
+<tr class="catB"><td><span class="cat-tag tag-feature">B&middot;feature</span></td><td>Số feature trong schema nhãn</td><td>26 (23 dùng + 3 bị loại)</td><td>37 (34 dùng + 3 bị loại)</td></tr>
+<tr class="catB"><td><span class="cat-tag tag-feature">B&middot;feature</span></td><td>Feature dùng cho predictor</td><td>23</td><td>23 (nhánh core) hoặc 34 (nhánh box)</td></tr>
+<tr class="catB"><td><span class="cat-tag tag-feature">B&middot;feature</span></td><td>11 feature mới (chỉ ở nhánh box)</td><td>không có</td><td>box_height/length/width_log_ratio, box_yaw_agreement, box_z_difference, confidence_difference, innovation_lateral, innovation_longitudinal, position_variance_ratio, receiver_box_iou, receiver_confidence</td></tr>
+<tr class="catC"><td><span class="cat-tag tag-process">C&middot;quy trình</span></td><td>Nguồn nhãn T1</td><td>Tái sử dụng nhãn v1.4 (<span class="mono">reused=true</span>)</td><td>Sinh lại từ đầu (<span class="mono">reused=false</span>) vì chữ ký code mới</td></tr>
+<tr class="catC"><td><span class="cat-tag tag-process">C&middot;quy trình</span></td><td>Artifact audit minh bạch nhánh/&beta;</td><td>không có</td><td>T2/T5/T7_shrinkage_audit.json, T2/T5_branch_metrics.csv (4 nhánh)</td></tr>
+<tr class="catC"><td><span class="cat-tag tag-process">C&middot;quy trình</span></td><td>Công cụ kiểm tra held-out</td><td>không có</td><td><span class="mono">run_frozen_external_test.py</span> &ndash; chạy model đóng băng trên 9 sequence official-val</td></tr>
+<tr class="catE"><td><span class="cat-tag tag-logic">E&middot;gate/status</span></td><td>Điều kiện qua gate CI (<span class="mono">all_ci_positive</span>)</td><td>chỉ kiểm <span class="mono">ci_low&gt;0</span> và đủ số dòng</td><td>thêm kiểm baseline đúng tên, method đúng <span class="mono">temporal_tu</span>, giá trị hữu hạn, <span class="mono">ci_high&ge;ci_low</span>, <span class="mono">n_sequences&gt;0</span>, và AMOTA phải đúng rate 140</td></tr>
+<tr class="catE"><td><span class="cat-tag tag-logic">E&middot;gate/status</span></td><td>Điều kiện gán trạng thái <span class="mono">FRONTIER_ONLY_EVIDENCE&hellip;</span></td><td>chỉ cần frontier CI dương 4/4 (không kiểm predictor/primary trước)</td><td>phải đồng thời: T5 (predictor OOF) PASS, primary CI KHÔNG dương đủ 4/4, và frontier CI dương 4/4</td></tr>
+<tr class="catF"><td><span class="cat-tag tag-fix">F&middot;sửa lỗi</span></td><td>Lỗi evaluator khi tính tracking</td><td>bắt exception, đổi thành NaN (âm thầm)</td><td>để lỗi nổi lên (không nuốt lỗi)</td></tr>
+<tr class="catF"><td><span class="cat-tag tag-fix">F&middot;sửa lỗi</span></td><td>Chọn sequence tính frontier support</td><td>giao (&cap;) 2 policy, sequence thiếu bị lặng lẽ bỏ qua</td><td>hợp (&cup;) 2 policy, sequence bị loại đều ghi <span class="mono">exclusion_reason</span></td></tr>
+<tr class="catF"><td><span class="cat-tag tag-fix">F&middot;sửa lỗi</span></td><td>Thời điểm đánh dấu fold T5 "hoàn tất"</td><td>ngay sau khi fit model, trước khi replay</td><td>chỉ sau khi replay toàn bộ rate xong</td></tr>
+<tr class="catF"><td><span class="cat-tag tag-fix">F&middot;sửa lỗi</span></td><td>Toàn vẹn nhãn/dữ liệu nạp lại (provenance)</td><td>không gắn hash input/code vào nhãn tái sử dụng</td><td>nhãn có <span class="mono">.provenance.json</span> ràng buộc hash input+code+protocol, audit khi tái sử dụng</td></tr>
+<tr class="catF"><td><span class="cat-tag tag-fix">F&middot;sửa lỗi</span></td><td>Đường tính feature online (scheduler thật)</td><td>tính từng candidate một, dùng row trước-codec</td><td>tính theo batch cả frame, dùng row đã qua codec roundtrip &ndash; cùng hàm với lúc sinh nhãn</td></tr>
+<tr class="catD"><td><span class="cat-tag tag-none">D&middot;không đổi</span></td><td>Mục tiêu temporal, gói tin, tracker, codec, evaluator, baseline, bootstrap, gate threshold, split development</td><td colspan="2" style="text-align:center">giống hệt nhau</td></tr>
+</tbody>
+</table>
+<p style="font-size:9pt;color:#555;margin-top:4pt">Bảng trên chỉ liệt kê một phần đại diện; xem đầy đủ ở Mục II&ndash;VI, đặc biệt Mục VI có thêm 8 sửa lỗi/siết chặt nữa (atomic write, kiểm tra chữ ký checkpoint, kiểm tra đủ 15/10 sequence, kiểm tra nhãn không trùng/không NaN, chặn ghi đè output khác cấu hình, chặn tập fresh trùng ID với development, kiểm tra tham số khóa bằng runtime assert, hash toàn bộ file mã nguồn thay vì danh sách cố định).</p>
+
+<h2>I. [D] Phần giữ nguyên &ndash; trình bày đầy đủ để thấy vùng thay đổi thực sự hẹp đến đâu</h2>
+<p>Mục tiêu temporal (nhãn ngoại tuyến) giữ nguyên 100%:</p>
+<div class="formula">
+u<sub>t,j</sub><sup>(5)</sup> &nbsp;=&nbsp; &sum;<sub>h=0</sub><sup>4</sup> 0.9<sup>h</sup> &middot; [ &Lscr;<sub>t+h</sub><sup>(&minus;j)</sup> &minus; &Lscr;<sub>t+h</sub><sup>(+j)</sup> ]
+<span class="tag">Công thức nhãn temporal &ndash; giống hệt nhau ở v1.5 và r2</span>
+</div>
+<table>
+<thead><tr><th style="width:30%">Thành phần</th><th>Giá trị / công thức (giống hệt ở v1.5 và r2)</th></tr></thead>
+<tbody>
+<tr><td>Horizon &amp; discount</td><td><span class="mono">H = 5</span> frame, <span class="mono">&gamma; = 0.9</span></td></tr>
+<tr><td>Trọng số loss</td><td><span class="mono">&lambda;<sub>FN</sub> = &lambda;<sub>FP</sub> = &lambda;<sub>loc</sub> = 1</span>, <span class="mono">&lambda;<sub>ID</sub> = 0</span></td></tr>
+<tr><td>Gói đối tượng (object packet)</td><td>208 bit, mã hóa bởi <code>ObjectSemanticCodec</code> &ndash; cùng file <code>codec.py</code>, byte-identical qua mọi version</td></tr>
+<tr><td>Cập nhật receiver</td><td>batch Hungarian (<span class="mono">external_update_mode = batch_hungarian</span>) &ndash; cùng file <code>tracker.py</code></td></tr>
+<tr><td>Đánh giá tracking</td><td>AMOTA/AMOTP/sAMOTA/MOTA/MOTP theo cùng định nghĩa &ndash; cùng file <code>tracking_evaluation.py</code>, min-IoU 0.25</td></tr>
+<tr><td>Rate grid &amp; rate chính</td><td>80&ndash;2200 bit/s (14 mức), rate chính 140 bit/s</td></tr>
+<tr><td>Baseline bắt buộc</td><td>uncertainty, innovation, KLD, ECD &ndash; cùng định nghĩa, chạy trên cùng gói/rate/receiver/evaluator với <span class="mono">temporal_tu</span></td></tr>
+<tr><td>Bootstrap / CI</td><td>2000 mẫu, ghép cặp theo sequence, mức tin cậy 95%</td></tr>
+<tr><td>Ngưỡng gate predictor</td><td>Spearman &ge; 0.20 <em>và</em> AUROC &ge; 0.62 (áp dụng cho cả T2 validation lẫn T5 OOF)</td></tr>
+<tr><td>Feature bị cấm</td><td>không tọa độ tuyệt đối <span class="mono">candidate_x/y/z</span>; không ground-truth; không frame tương lai; không object-ID thật trong feature online &ndash; xác nhận bằng <code>assert_no_policy_leakage</code></td></tr>
+<tr><td>Base learner của predictor</td><td><b>Extra Trees</b> cho cả classifier lẫn regressor magnitude, ở CẢ công thức cũ lẫn mới (400 cây, <span class="mono">max_depth=10</span>, <span class="mono">min_samples_leaf=20</span>, <span class="mono">max_features=0.65</span>)</td></tr>
+<tr><td>Quy tắc scheduler online</td><td>gửi các candidate có <span class="mono">score &gt; 0</span>, chọn top-K theo score giảm dần, dưới ràng buộc dung lượng token-bucket</td></tr>
+<tr><td>Split development</td><td>25 sequence official-train, chia 15 train-role / 10 val-role, 0 test-role &ndash; giống hệt seed <span class="mono">20260728</span></td></tr>
+<tr><td>Không post-hoc tuning</td><td><span class="mono">posthoc_rate_tuning</span>, <span class="mono">posthoc_threshold_tuning</span>, <span class="mono">posthoc_model_selection</span> đều <span class="mono">false</span> ở cả hai config</td></tr>
+</tbody>
+</table>
+
+<h2>II. [A] Ba thay đổi công thức toán &ndash; đối chiếu CŨ &harr; MỚI</h2>
+
+<div class="change-block">
+<div class="change-head"><span class="n">1</span>Cách quy đổi độ lớn lợi/hại (magnitude) tại mỗi lá cây Extra&nbsp;Trees</div>
+<div class="change-grid">
+<div class="change-col old">
+<span class="lbl">Công thức CŨ (v1.5)</span>
+<div class="change-formula">m&#770; &nbsp;=&nbsp; s &middot; expm1&Bigl(&nbsp; mean<sub>i&isin;l</sub>&bigl[ log1p(u<sub>i</sub>/s) &bigr] &nbsp;&Bigr)</div>
+<div class="change-note">Cây học/chia nhánh trên giá trị đã lấy log; giá trị dự đoán tại lá là lấy trung bình trong không gian log rồi mới đổi ngược lại bằng <span class="mono">expm1</span>.</div>
+</div>
+<div class="change-col new">
+<span class="lbl">Công thức MỚI (nhánh arithmetic_box của r2)</span>
+<div class="change-formula">m&#770;<sub>l</sub> &nbsp;=&nbsp; <span style="font-size:15pt;vertical-align:-30%;">&sum;</span><sub>i&isin;l</sub> w<sub>i</sub>u<sub>i</sub> &nbsp;/&nbsp; <span style="font-size:15pt;vertical-align:-30%;">&sum;</span><sub>i&isin;l</sub> w<sub>i</sub></div>
+<div class="change-note">Cây vẫn chia nhánh trên log-magnitude, nhưng giá trị dự đoán tại lá được tính lại bằng trung bình số học trực tiếp trên magnitude gốc, trọng số w<sub>i</sub> sao cho mỗi sequence đóng góp tổng trọng số bằng nhau.</div>
+</div>
+</div>
+<div class="change-why">
+<b>Vì sao đổi:</b> hàm <span class="mono">expm1</span> lồi &rArr; theo bất đẳng thức Jensen, <span class="mono">E[expm1(X)] &ne; expm1(E[X])</span>. Công thức CŨ lấy trung bình trước rồi mới <span class="mono">expm1</span> &rarr; là ước lượng <u>thiên lệch</u> của magnitude kỳ vọng thật, dù v1.5 gọi nó là "conditional expected utility".
+<p style="margin:6pt 0 0 0"><b>Ý nghĩa &amp; mục tiêu:</b> điểm ưu tiên gửi tin dùng để so sánh độ lớn lợi/hại giữa các candidate. Nếu magnitude bị ước lượng lệch hệ thống, thứ tự so sánh có thể sai dù mô hình "học đúng hướng". Mục tiêu là làm con số magnitude phản ánh đúng độ lớn kỳ vọng thật, để scheduler xếp hạng đúng candidate quan trọng hơn &ndash; kỳ vọng cải thiện trực tiếp Spearman/AUROC.</p>
+<b>Lưu ý:</b> r2 <u>không xóa</u> công thức CŨ &ndash; vẫn giữ trong nhánh robust_core, chạy song song với nhánh dùng công thức MỚI, vì công thức CŨ tuy thiên lệch nhưng ổn định hơn trước giá trị ngoại lai.
+</div>
+</div>
+
+<div class="change-block">
+<div class="change-head"><span class="n">2</span>Công thức kết hợp xác suất và magnitude thành điểm dự đoán</div>
+<div class="change-grid">
+<div class="change-col old">
+<span class="lbl">Công thức CŨ (v1.5) &ndash; 2 trạng thái</span>
+<div class="change-formula">p<sub>t,j</sub> = Pr( u<sub>t,j</sub><sup>(5)</sup> &gt; 0 &nbsp;|&nbsp; &phi;<sub>t,j</sub> )</div>
+<div class="change-formula">&ucirc;<sub>t,j</sub> = p<sub>t,j</sub>&middot;m&#770;<sup>+</sup><sub>t,j</sub> &minus; (1&minus;p<sub>t,j</sub>)&middot;m&#770;<sup>&minus;</sup><sub>t,j</sub></div>
+<div class="change-note">Chỉ 2 lớp {u&le;0},{u&gt;0}. Khi u=0, <span class="mono">(1&minus;p)</span> vẫn dương &rarr; vẫn trừ một lượng "hại" cho trường hợp không hề có hại.</div>
+</div>
+<div class="change-col new">
+<span class="lbl">Công thức MỚI (r2, cả 2 nhánh) &ndash; 3 trạng thái</span>
+<div class="change-formula">p<sup>&minus;</sup><sub>t,j</sub>, p<sup>0</sup><sub>t,j</sub>, p<sup>+</sup><sub>t,j</sub> &nbsp; (tổng = 1)</div>
+<div class="change-formula">&ucirc;<sub>t,j</sub> = p<sup>+</sup><sub>t,j</sub>&middot;m&#770;<sup>+</sup><sub>t,j</sub> &minus; p<sup>&minus;</sup><sub>t,j</sub>&middot;m&#770;<sup>&minus;</sup><sub>t,j</sub></div>
+<div class="change-note">3 lớp tách bạch {âm, zero, dương}. <span class="mono">p<sup>0</sup></span> không xuất hiện &rarr; trung tính đóng góp đúng 0.</div>
+</div>
+</div>
+<div class="change-why">
+<b>Vì sao đổi:</b> <span class="mono">m&#770;<sup>&minus;</sup></span> chỉ được huấn luyện trên mẫu thật sự có <span class="mono">u&lt;0</span>. Công thức 2-trạng-thái CŨ áp dụng nó sai cho cả mẫu <span class="mono">u=0</span> (gộp chung vào "không lợi").
+<p style="margin:6pt 0 0 0"><b>Ý nghĩa &amp; mục tiêu:</b> phần lớn candidate trong dữ liệu thật là "trung tính" (gửi hay không cũng không đổi kết quả bám). Mục tiêu là để mô hình không trừng phạt oan các candidate này bằng một giá trị hại không có căn cứ &ndash; giúp điểm số phân biệt rạch ròi 3 trường hợp thật sự khác nhau, giảm nhiễu hệ thống ở vùng điểm gần 0, nơi phần lớn quyết định gửi/không gửi bị ảnh hưởng nhiều nhất.</p>
+</div>
+</div>
+
+<div class="change-block">
+<div class="change-head"><span class="n">3</span>Công thức tổng hợp điểm cuối cùng dùng để xếp hạng candidate</div>
+<div class="change-grid">
+<div class="change-col old">
+<span class="lbl">Công thức CŨ (v1.5) &ndash; một model duy nhất</span>
+<div class="change-formula">score<sub>t,j</sub> = &ucirc;<sub>t,j</sub></div>
+<div class="change-note">Một bộ (classifier + 2 regressor), 23 feature, dùng thẳng công thức Thay đổi #2 (bản CŨ) làm điểm cuối. Không có bước trộn hay co nào khác.</div>
+</div>
+<div class="change-col new">
+<span class="lbl">Công thức MỚI (r2) &ndash; 2 nhánh blend + shrinkage</span>
+<div class="change-formula">L<sub>t,j</sub> = 0.5&middot;&ucirc;<sup>core</sup><sub>t,j</sub> + 0.5&middot;&ucirc;<sup>box</sup><sub>t,j</sub></div>
+<div class="change-formula">G<sub>t,j</sub> = p<sup>+</sup><sub>t,j</sub>&middot;&mu;<sup>+</sup> &minus; p<sup>&minus;</sup><sub>t,j</sub>&middot;&mu;<sup>&minus;</sup></div>
+<div class="change-formula"><b>score<sub>t,j</sub> = &beta;&middot;L<sub>t,j</sub> + (1&minus;&beta;)&middot;G<sub>t,j</sub></b>, &nbsp; &beta;&isin;[0,1]</div>
+<div class="change-note">&ucirc;<sup>core</sup>: 23 feature, magnitude kiểu CŨ. &ucirc;<sup>box</sup>: 34 feature, magnitude kiểu MỚI. &mu;<sup>+</sup>,&mu;<sup>&minus;</sup>: 2 hằng số &ndash; trung bình magnitude dương/âm toàn bộ tập train, không phụ thuộc &phi;.</div>
+</div>
+</div>
+<div class="change-why">
+<b>Vì sao đổi:</b> (a) không có ablation chứng minh nhánh core hay box vượt trội tuyệt đối &rarr; gộp bằng trung bình cố định 0.5/0.5. (b) Điểm L vẫn dao động mạnh khi đổi cảnh &rarr; thêm phép co (shrinkage) kéo về "trung bình toàn cục" G &ndash; công thức co Ridge/James&ndash;Stein kinh điển.
+<p style="margin:6pt 0 0 0"><b>Ý nghĩa &amp; mục tiêu &ndash; blend 2 nhánh:</b> mỗi nhánh mạnh một mặt khác nhau (core bền ngoại lai, box đúng kỳ vọng + nhiều thông tin hơn). Mục tiêu là điểm cuối thừa hưởng cả hai, giảm rủi ro một nhánh yếu bất ngờ ở cảnh cụ thể.</p>
+<p style="margin:6pt 0 0 0"><b>Ý nghĩa &amp; mục tiêu &ndash; shrinkage &beta;:</b> khi &phi; của một candidate rơi vào vùng train thưa/khác thường, L có thể "quá tự tin" và kém tin cậy. Mục tiêu là để mô hình tự nhận biết mức nên tin dự đoán cá thể hóa (qua sai số đo trên inner-held-out) và co về ước lượng an toàn (G) khi cần &ndash; nhằm giảm biến động/sai số khi chuyển cảnh, kỳ vọng cải thiện AUROC/frontier mà vẫn giữ tín hiệu utility. Đây là giả thuyết cải tiến có kiểm chứng thực nghiệm, không phải điều được đảm bảo trước.</p>
+<div class="change-formula" style="font-size:10.8pt">&beta; = clip&Bigl[ &nbsp; &bigl(E<sub>w</sub>[(L&minus;G)(y&minus;G)] + &lambda;&bigr) &nbsp;/&nbsp; &bigl(E<sub>w</sub>[(L&minus;G)&sup2;] + &lambda;&bigr) &nbsp; &Bigr]<sub>[0,1]</sub>, &nbsp;&nbsp; &lambda; = 0.1&middot;E<sub>w</sub>[(L&minus;G)&sup2;]</div>
+<div class="change-note" style="text-align:center">E<sub>w</sub>[&middot;]: trung bình trọng số sequence trên 3 inner-fold tách từ train; &beta;=1 nếu train &lt;3 sequence hoặc L&equiv;G (không grid-search, không dùng AMOTA/validation/OOF &ndash; chỉ có ở r2).</div>
+</div>
+</div>
+
+<h2>III. [E] Hai công thức/luật quyết định gate&ndash;status bị thay đổi (đọc trực tiếp diff <code>run_submission_lock_pipeline.py</code>)</h2>
+<p>Ngoài 3 công thức của predictor, chính <b>luật tính gate và gán trạng thái khóa</b> cũng bị sửa. Đây không phải công thức toán học của khoa học đo lường, nhưng là <i>công thức logic quyết định</i> kết quả cuối cùng &ndash; nên trình bày đầy đủ CŨ/MỚI như các thay đổi ở Mục II.</p>
+
+<div class="change-block">
+<div class="change-head"><span class="n">4</span>Điều kiện để một bảng CI được coi là "qua gate" (hàm <code>all_ci_positive</code>)</div>
+<div class="change-grid">
+<div class="change-col old">
+<span class="lbl">Luật CŨ (v1.5)</span>
+<div class="change-formula" style="text-align:left; font-size:10pt">qua &nbsp;&hArr;&nbsp; len(bảng)=4 <b>và</b> mọi <span class="mono">ci_low &gt; 0</span></div>
+<div class="change-note">Chỉ 2 điều kiện. Không kiểm tên baseline có đúng 4 cái bắt buộc không, không kiểm cột <span class="mono">method</span>, không kiểm giá trị có hữu hạn (NaN/inf) không, không kiểm đúng rate 140 cho AMOTA.</div>
+</div>
+<div class="change-col new">
+<span class="lbl">Luật MỚI (r2)</span>
+<div class="change-formula" style="text-align:left; font-size:9.6pt">qua &hArr; len=4 <b>và</b> đúng tập {uncertainty,innovation,kld,ecd} <b>và</b> method="temporal_tu" <b>và</b> mọi giá trị hữu hạn <b>và</b> mọi <span class="mono">ci_low&gt;0</span> <b>và</b> <span class="mono">ci_high&ge;ci_low</span> <b>và</b> <span class="mono">n_sequences&gt;0</span> <b>và</b> (nếu là AMOTA thì <span class="mono">rate=140</span>)</div>
+<div class="change-note">7 điều kiện &ndash; chặn được các trường hợp bảng CI vô tình chứa NaN, sai tên baseline, lẫn rate khác 140, hoặc CI đảo ngược mà luật CŨ có thể vô tình cho "qua".</div>
+</div>
+</div>
+<div class="change-why">
+<b>Ý nghĩa &amp; mục tiêu:</b> luật CŨ có thể bị "qua gate" một cách giả tạo nếu dữ liệu upstream lỗi (ví dụ 1 baseline bị tính nhầm rate, hoặc CI chứa NaN mà phép so sánh <span class="mono">NaN&gt;0</span> lại không raise lỗi mà chỉ trả False/True không như mong đợi). Mục tiêu của luật MỚI là làm cho "PASS" chỉ có thể xảy ra khi dữ liệu đúng cấu trúc và đúng ý nghĩa thống kê, tăng độ tin cậy của toàn bộ bảng gate.</div>
+</div>
+
+<div class="change-block">
+<div class="change-head"><span class="n">5</span>Điều kiện gán trạng thái <code>FRONTIER_ONLY_EVIDENCE_NOT_LOCKED_PROTOCOL</code></div>
+<div class="change-grid">
+<div class="change-col old">
+<span class="lbl">Luật CŨ (v1.5)</span>
+<div class="change-formula" style="font-size:10.5pt">gán FRONTIER_ONLY &hArr; frontier CI dương 4/4</div>
+<div class="change-note">Chỉ cần frontier CI đạt là gán nhãn này, <u>bất kể</u> predictor OOF (T5) có đạt gate hay không, và bất kể primary CI đã đạt hay chưa (kể cả khi mọi thứ đã <span class="mono">method_locked</span> rồi thì nhánh này vẫn có thể lý thuyết đụng tới, dù bị chặn trước bởi nhánh <span class="mono">if method_locked</span>).</div>
+</div>
+<div class="change-col new">
+<span class="lbl">Luật MỚI (r2)</span>
+<div class="change-formula" style="font-size:9.8pt">gán FRONTIER_ONLY &hArr; T5 (predictor OOF) PASS <b>và</b> primary CI KHÔNG dương đủ 4/4 <b>và</b> frontier CI dương 4/4</div>
+<div class="change-note">Thêm 2 điều kiện: predictor OOF phải đạt gate riêng của nó, và trạng thái chỉ áp dụng đúng cho trường hợp "trung gian" (primary chưa qua nhưng frontier đã qua) &ndash; không áp dụng khi predictor tự nó còn chưa đạt.</div>
+</div>
+</div>
+<div class="change-why">
+<b>Ý nghĩa &amp; mục tiêu:</b> theo luật CŨ, một version có thể nhận nhãn "frontier-only evidence" (nghe có vẻ là bằng chứng tích cực) <i>ngay cả khi predictor OOF chưa đạt ngưỡng Spearman/AUROC</i> &ndash; gây hiểu lầm rằng có bằng chứng ủng hộ trong khi nền tảng (predictor) còn chưa đạt chuẩn tối thiểu. Mục tiêu của luật MỚI là đảm bảo nhãn "frontier-only" chỉ được dùng đúng ngữ cảnh nó mô tả: predictor đã qua gate riêng, chỉ còn thiếu bằng chứng ở primary rate. Đây chính là lỗi mà tài liệu thiết kế nội bộ gọi là <i>"lỗi trạng thái"</i> của v1.5 (v1.5 có OOF AUROC 0.615 &lt; 0.62 &ndash; tức T5 thật ra KHÔNG đạt &ndash; nhưng vẫn được gán <span class="mono">FRONTIER_ONLY_EVIDENCE_NOT_LOCKED_PROTOCOL</span> theo luật CŨ).</div>
+</div>
+
+<h2>IV. Công thức predictor v1.5.2-r2 hoàn chỉnh (ghép cả 3 thay đổi)</h2>
+<div class="formula" style="text-align:left; line-height:2.1;">
+1) p<sup>&minus;</sup>, p<sup>0</sup>, p<sup>+</sup> = phân loại 3 trạng thái(&phi;) &nbsp;&larr;&nbsp; <i>Thay đổi #2</i><br>
+2) &ucirc;<sup>core</sup> = p<sup>+</sup>&middot;m&#770;<sup>+</sup><sub>log&rarr;expm1</sub> &minus; p<sup>&minus;</sup>&middot;m&#770;<sup>&minus;</sup><sub>log&rarr;expm1</sub> &nbsp;&larr;&nbsp; magnitude kiểu #1 (CŨ), 23 feature<br>
+3) &ucirc;<sup>box</sup> = p<sup>+</sup>&middot;m&#770;<sup>+</sup><sub>arithmetic</sub> &minus; p<sup>&minus;</sup>&middot;m&#770;<sup>&minus;</sup><sub>arithmetic</sub> &nbsp;&larr;&nbsp; magnitude kiểu #1 (MỚI), 34 feature<br>
+4) L = 0.5&middot;&ucirc;<sup>core</sup> + 0.5&middot;&ucirc;<sup>box</sup><br>
+5) G = p<sup>+</sup>&middot;&mu;<sup>+</sup> &minus; p<sup>&minus;</sup>&middot;&mu;<sup>&minus;</sup><br>
+6) <b>score = &beta;&middot;L + (1&minus;&beta;)&middot;G</b> &nbsp;&larr;&nbsp; điểm cuối dùng để xếp hạng gửi tin
+</div>
+
+<h2>V. [B] Thay đổi tập feature (không phải công thức toán)</h2>
+<table>
+<thead><tr><th>Thay đổi</th><th>v1.5</th><th>v1.5.2-r2</th></tr></thead>
+<tbody>
+<tr><td>Feature trong schema nhãn (T1)</td><td>26 (<span class="mono">label_feature_count</span>)</td><td>37</td></tr>
+<tr><td>Feature dùng cho predictor</td><td>23 (<span class="mono">submission_feature_count</span>)</td><td>34</td></tr>
+<tr><td>Số nhánh model</td><td>1</td><td>2 (core dùng 23, box dùng 34)</td></tr>
+<tr><td>Tổng số cây Extra Trees phải huấn luyện</td><td>3 (1 classifier + 2 regressor)</td><td>6 (2&times;[1 classifier + 2 regressor])</td></tr>
+</tbody>
+</table>
+<p><b>11 feature mới</b> (chỉ dùng ở nhánh box, đều là đặc trưng tương đối/đồng thuận giữa sender và receiver, không dùng tọa độ tuyệt đối):</p>
+<table>
+<thead><tr><th style="width:50%">Feature mới</th><th>Ý nghĩa &amp; mục tiêu thêm vào</th></tr></thead>
+<tbody>
+<tr><td class="mono">box_length_log_ratio, box_width_log_ratio, box_height_log_ratio</td><td rowspan="2">Đo mức <b>đồng thuận về hình dạng/kích thước</b> bounding-box giữa detection của receiver và của sender cho cùng đối tượng. Mục tiêu: candidate mà sender "nhìn" ra hình dạng khác hẳn receiver thường là detection kém tin cậy &ndash; thêm tín hiệu này giúp predictor phân biệt candidate thật sự đáng gửi.</td></tr>
+<tr><td class="mono">box_yaw_agreement, box_z_difference</td></tr>
+<tr><td class="mono">confidence_difference, receiver_confidence</td><td>Chênh lệch độ tin cậy detection giữa sender/receiver, và độ tin cậy hiện có phía receiver. Mục tiêu: ước lượng đúng hơn candidate có thực sự bổ sung thông tin mới hay chỉ trùng lặp thông tin receiver đã có sẵn.</td></tr>
+<tr><td class="mono">innovation_lateral, innovation_longitudinal</td><td>Tách phần dư dự đoán (innovation) theo 2 trục dọc/ngang thay vì gộp thành 1 số vô hướng như trước. Mục tiêu: nắm được <i>hướng</i> sai lệch, không chỉ độ lớn &ndash; hữu ích vì sai số dọc/ngang có ảnh hưởng khác nhau tới chất lượng bám.</td></tr>
+<tr><td class="mono">position_variance_ratio</td><td>Tỉ lệ giữa độ bất định vị trí ước lượng và độ bất định trung bình của track &ndash; mục tiêu: phát hiện các track đang "bất ổn" bất thường so với lịch sử của chính nó.</td></tr>
+<tr><td class="mono">receiver_box_iou</td><td>IoU giữa box hiện tại và box dự đoán/track trước đó phía receiver &ndash; mục tiêu: đo mức nhất quán hình học theo thời gian, một tín hiệu độc lập với vị trí tuyệt đối.</td></tr>
+</tbody>
+</table>
+<p><b>Mục tiêu chung của việc thêm feature:</b> tăng khả năng của predictor phân biệt candidate "thực sự bổ sung thông tin mới, đáng tin cậy" khỏi candidate "trùng lặp hoặc kém tin cậy", mà không cần quay lại dùng tọa độ tuyệt đối (vẫn bị cấm theo protocol) &ndash; hướng tới cải thiện AUROC/Spearman của nhánh box so với chỉ dùng 23 feature gốc.</p>
+
+<h2>VI. [C+F] Công cụ mới &amp; sửa lỗi/siết chặt toàn vẹn trong code pipeline</h2>
+<p>Phần này gồm hai loại: <b>[C]</b> công cụ/artifact hoàn toàn mới (chức năng chưa từng có ở v1.5), và <b>[F]</b> các chỗ code cũ có hành vi được sửa lại chặt chẽ hơn (không phải feature/công thức khoa học, nhưng ảnh hưởng trực tiếp đến việc kết quả có đáng tin hay không). Tất cả đọc trực tiếp từ diff <code>run_submission_lock_pipeline.py</code>, <code>task_experiment.py</code>, <code>temporal_learning.py</code> giữa hai gói.</p>
+
+<h3>[C] Công cụ/artifact mới hoàn toàn</h3>
+<table>
+<thead><tr><th style="width:26%">Thay đổi</th><th>v1.5</th><th>v1.5.2-r2</th><th>Mục tiêu</th></tr></thead>
+<tbody>
+<tr>
+<td>Artifact minh bạch nội bộ</td>
+<td>Không có</td>
+<td><span class="mono">T2/T5/T7_*_shrinkage_audit.json</span> (train/held-out sequence từng inner-fold, &beta;, prior); <span class="mono">T2/T5_OOF_branch_metrics.csv</span> (4 biến thể: shrunk_blend, unshrunk_blend, robust_core, arithmetic_box)</td>
+<td>Kiểm tra được: (a) inner-fold shrinkage không chạm outer-held-out (chống leak), (b) đóng góp thực của từng nhánh/của riêng shrinkage &ndash; không dùng để chọn lại nhánh sau khi xem bảng.</td>
+</tr>
+<tr>
+<td>Khả năng kiểm tra held-out</td>
+<td>Không có công cụ này</td>
+<td><span class="mono">tools/run_frozen_external_test.py</span>: nạp model đã đóng băng (<span class="mono">refit=false</span>), chạy trên sequence ngoài 25 development (đã dùng cho 9 sequence official-val)</td>
+<td>Đo hiệu năng chuyển giao trên dữ liệu chưa từng ảnh hưởng quyết định thiết kế &ndash; kiểm chứng độc lập độ tin cậy của con số OOF.</td>
+</tr>
+</tbody>
+</table>
+
+<h3>[F] Sửa lỗi / siết chặt toàn vẹn trong code pipeline đã có sẵn</h3>
+<table>
+<thead><tr><th style="width:24%">Chỗ sửa</th><th>Hành vi CŨ (v1.5)</th><th>Hành vi MỚI (r2)</th><th>Mục tiêu</th></tr></thead>
+<tbody>
+<tr>
+<td>Nguồn nhãn temporal T1</td>
+<td>Tái sử dụng nguyên bảng nhãn v1.4 (<span class="mono">reused=true</span>) sau audit tương thích cơ bản</td>
+<td>Sinh lại toàn bộ (<span class="mono">reused=false</span>); nhãn mới kèm <span class="mono">.provenance.json</span> ràng buộc hash observations+ground_truth+code+cấu hình protocol (dataset/codec/tracker/tracking_evaluation/temporal_utility)</td>
+<td>Vì schema feature đổi (26&rarr;37 cột) nên nhãn cũ không còn tương thích an toàn; hệ provenance mới còn sửa lỗi đã biết ở v1.5: nhãn tái sử dụng <b>chưa từng</b> được gắn hash input/code vào run signature, nên về lý thuyết có thể tái sử dụng nhầm nhãn không khớp mà không bị phát hiện.</td>
+</tr>
+<tr>
+<td>Lỗi evaluator khi tính tracking</td>
+<td><span class="mono">try: eval_tracks(...) except Exception: trả về NaN</span> cho toàn bộ chỉ số &ndash; lỗi bị nuốt âm thầm</td>
+<td>Gọi thẳng <span class="mono">eval_tracks(...)</span>, không bắt lỗi &ndash; nếu evaluator lỗi thật, pipeline dừng và báo lỗi</td>
+<td>Đảm bảo một hàng NaN trong bảng kết quả luôn có nghĩa là dữ liệu thật sự trống, không phải do một lỗi phần mềm bị che giấu &ndash; tránh việc bootstrap/CI vô tình tính toán trên dữ liệu lẫn NaN "hợp lệ giả".</td>
+</tr>
+<tr>
+<td>Chọn sequence để tính frontier support</td>
+<td><span class="mono">sequences = A &cap; B</span> (giao của 2 tập policy) &ndash; sequence không nằm trong cả hai bị âm thầm loại, không ghi lý do</td>
+<td><span class="mono">sequences = A &cup; B</span> (hợp), mọi sequence bị loại (thiếu curve, không có common bitrate span) đều ghi dòng riêng với <span class="mono">exclusion_reason</span> cụ thể; frontier CI output thêm cột <span class="mono">n_sequences_total</span>, <span class="mono">n_sequences_excluded</span></td>
+<td>Cho phép biết chính xác bao nhiêu sequence bị loại và vì sao, thay vì một con số "n_sequences" không rõ đã loại bớt bao nhiêu so với tổng &ndash; cần thiết để đánh giá đúng mức độ đại diện của kết quả frontier.</td>
+</tr>
+<tr>
+<td>Thời điểm đánh dấu checkpoint fold T5 "hoàn tất"</td>
+<td>Một checkpoint duy nhất (<span class="mono">fold_checkpoint.json</span>) được ghi <i>ngay sau khi fit model</i>, trước khi vòng lặp replay 14 rate chạy xong</td>
+<td>Tách 2 checkpoint: <span class="mono">model_checkpoint.json</span> (sau khi fit) và <span class="mono">fold_checkpoint.json</span> (chỉ ghi sau khi replay xong, kèm <span class="mono">replay_rates_completed</span>)</td>
+<td>Nếu pipeline dừng giữa chừng lúc đang replay, <span class="mono">--resume</span> ở v1.5 có thể hiểu nhầm fold đó "đã xong" (vì checkpoint model đã complete) trong khi dữ liệu replay chưa đầy đủ &ndash; sửa lỗi này đảm bảo resume an toàn.</td>
+</tr>
+<tr>
+<td>Ghi file checkpoint/model</td>
+<td><span class="mono">joblib.dump()</span> ghi thẳng vào file đích</td>
+<td><span class="mono">atomic_model()</span>: ghi vào file tạm rồi <span class="mono">rename</span> (thao tác nguyên tử)</td>
+<td>Nếu process bị dừng đột ngột (mất điện, kill) đúng lúc đang ghi, v1.5 có thể để lại file model hỏng/dở dang mà lần resume sau đọc vào vẫn tưởng hợp lệ; ghi nguyên tử loại bỏ khả năng này.</td>
+</tr>
+<tr>
+<td>Xác minh checkpoint khi resume</td>
+<td>Chỉ kiểm cờ <span class="mono">complete</span> và <span class="mono">signature</span> khớp</td>
+<td>Kiểm thêm SHA-256 của từng file output đã ghi (<span class="mono">output_sha256</span>) so với file thực tế trên đĩa</td>
+<td>Phát hiện trường hợp file checkpoint "nói đã xong" nhưng nội dung file thực tế đã bị sửa/hỏng/ghi đè ngoài ý muốn giữa các lần chạy.</td>
+</tr>
+<tr>
+<td>Bảo vệ thư mục output</td>
+<td>Không kiểm tra &ndash; có thể vô tình chạy config/input khác vào cùng thư mục output cũ</td>
+<td><span class="mono">protect_output()</span>: nếu thư mục đã có <span class="mono">T0_run_signature.json</span> với chữ ký khác &rarr; raise lỗi, buộc dùng thư mục mới</td>
+<td>Ngăn việc trộn lẫn checkpoint của hai lần chạy với config/input/code khác nhau vào cùng một thư mục, gây kết quả sai lệch khó phát hiện.</td>
+</tr>
+<tr>
+<td>Kiểm tra tham số khóa lúc chạy (runtime)</td>
+<td>Không có hàm kiểm tổng hợp &ndash; dựa vào việc người chạy tự đọc guide</td>
+<td><span class="mono">validate_locked_protocol()</span>: raise lỗi ngay nếu primary rate, ngưỡng gate, số fold, 4 baseline, bootstrap, hoặc bất kỳ tham số target (H, &gamma;, packet_bits, &lambda;&hellip;) trong config lệch khỏi giá trị đã khóa</td>
+<td>Biến các ràng buộc ở Mục I từ "quy ước trong tài liệu" thành "assert cứng trong code" &ndash; không thể vô tình chạy sai config mà không bị chặn ngay từ đầu.</td>
+</tr>
+<tr>
+<td>Kiểm tra đúng số sequence train/val</td>
+<td>Không kiểm tra rõ ràng</td>
+<td>Raise lỗi nếu <span class="mono">value_counts()</span> của role khác đúng {train:15, val:10}</td>
+<td>Chặn trường hợp chạy nhầm với bộ split khác mà không ai để ý.</td>
+</tr>
+<tr>
+<td>Kiểm tra toàn vẹn bảng nhãn T1</td>
+<td>Không kiểm tra</td>
+<td>Raise lỗi nếu có candidate trùng khóa <span class="mono">(sequence_id, frame_id, frame_candidate_index)</span> hoặc <span class="mono">temporal_utility</span> không hữu hạn (NaN/inf)</td>
+<td>Đảm bảo bảng nhãn dùng để fit predictor sạch trước khi bước vào T2, tránh lỗi khó dò ở các bước sau.</td>
+</tr>
+<tr>
+<td>Kiểm tra tập fresh không trùng ID</td>
+<td>Không kiểm tra khi nạp <span class="mono">--external-status fresh</span></td>
+<td>Raise lỗi nếu sequence ID của tập external trùng với 25 sequence development</td>
+<td>Ngăn khả năng (dù vô tình) gắn nhãn "fresh" cho một tập thực ra trùng với dữ liệu đã dùng để phát triển.</td>
+</tr>
+<tr>
+<td>Phạm vi file mã nguồn tính vào chữ ký code</td>
+<td>Danh sách cố định 8 file (<span class="mono">temporal_learning.py, submission_predictor.py, task_experiment.py,&hellip;</span>) &ndash; file mới thêm sau này có thể bị bỏ sót</td>
+<td><span class="mono">code_signature()</span> tự động quét <b>toàn bộ</b> file <span class="mono">.py</span> trong <span class="mono">src/rba_v2u/</span></td>
+<td>Đảm bảo bất kỳ thay đổi mã nguồn nào (kể cả ở file mới như <span class="mono">submission_blend.py</span>, <span class="mono">submission_shrinkage.py</span>) đều làm đổi chữ ký chạy, không bị "lọt lưới" do quên cập nhật danh sách thủ công.</td>
+</tr>
+<tr>
+<td>Đường tính feature cho scheduler online (lúc thật sự chạy/replay, không phải lúc sinh nhãn)</td>
+<td>Trong <span class="mono">task_experiment.py</span>: tính feature từng candidate một trong vòng lặp, gọi <span class="mono">tracker.feature_for(row,&hellip;)</span> trực tiếp trên row <i>trước khi qua codec</i></td>
+<td>Với policy <span class="mono">temporal_tu</span>: gom toàn bộ candidate của một frame thành 1 batch, tính <span class="mono">submission_features(tracker, codec_roundtrip_candidate(codec,row), packet_bits)</span> cho cả batch rồi gọi <span class="mono">model.predict()</span> một lần duy nhất</td>
+<td>Hai mục tiêu: (a) <b>đúng đắn</b> &ndash; đảm bảo feature online dùng đúng giá trị đã lượng tử hóa qua codec 208-bit (giống hệt đường tính feature lúc sinh nhãn offline), không dùng giá trị "lý tưởng" trước-codec mà thực tế receiver không có được với độ chính xác đó; (b) <b>hiệu năng</b> &ndash; gọi model theo batch nhanh hơn nhiều so với gọi tuần tự từng candidate.</td>
+</tr>
+</tbody>
+</table>
+
+<h2>VII. Kết quả đo được sau toàn bộ các thay đổi trên (tóm tắt)</h2>
+<table>
+<thead><tr><th>Chỉ số OOF (25 sequence, 5-fold)</th><th class="num">v1.5</th><th class="num">v1.5.2-r2</th></tr></thead>
+<tbody>
+<tr><td>Spearman</td><td class="num">0.2946</td><td class="num">0.3063</td></tr>
+<tr><td>AUROC (utility)</td><td class="num">0.6150</td><td class="num"><b>0.6233</b> (qua ngưỡng 0.62 lần đầu)</td></tr>
+<tr><td>Primary AMOTA CI dương (/4 baseline)</td><td class="num">3/4</td><td class="num"><b>4/4</b></td></tr>
+<tr><td>Frontier AMOTA CI dương (/4 baseline)</td><td class="num">4/4</td><td class="num">4/4</td></tr>
+<tr><td>Oracle headroom recovery @140bps</td><td class="num">74.3%</td><td class="num"><b>92.1%</b></td></tr>
+</tbody>
+</table>
+<div class="callout">
+<span class="k">Nhưng khi đóng băng model r2 và chạy trên 9 sequence official-val chưa từng dùng (held-out test &ndash; đúng công cụ mới ở Mục V):</span> AUROC tụt về <b>0.582</b> (dưới cả v1.4 lẫn v1.5), và <i>thua</i> cả 4 baseline ở primary rate (2/4 thua có ý nghĩa thống kê). Chi tiết đầy đủ ở tài liệu "Báo cáo kết quả v1.5.2-r2".
+</div>
+
+<h2>VIII. Kết luận</h2>
+<ul>
+<li><b>Nhóm A (công thức toán trong predictor, 3 chỗ):</b> quy đổi magnitude (log&rarr;expm1 hay trung bình số học), số trạng thái phân loại (2&rarr;3), cách tổng hợp điểm cuối (1 model &rarr; blend 2 nhánh + shrinkage &beta;). Mục tiêu chung: giảm thiên lệch ước lượng và giảm biến động điểm số khi đổi cảnh.</li>
+<li><b>Nhóm B (feature):</b> mở rộng từ 23 lên 34 feature (thêm 11 feature đồng thuận hộp/độ tin cậy/innovation theo trục) ở nhánh box. Mục tiêu: giúp predictor phân biệt candidate đáng tin cậy tốt hơn.</li>
+<li><b>Nhóm C (công cụ mới):</b> artifact minh bạch nội bộ (branch metrics, shrinkage audit), công cụ kiểm tra held-out. Mục tiêu: có phương tiện kiểm chứng độc lập chưa từng có ở v1.5.</li>
+<li><b>Nhóm D (không đổi):</b> toàn bộ phần còn lại của bài toán khoa học &ndash; target, tracker, codec, evaluator, baseline, bootstrap, gate threshold, scheduler, split dữ liệu.</li>
+<li><b>Nhóm E (luật gate/status, 2 chỗ):</b> điều kiện "qua gate CI" bị siết chặt thêm 5 điều kiện an toàn; điều kiện gán <span class="mono">FRONTIER_ONLY_EVIDENCE&hellip;</span> được sửa để không còn gán nhãn này khi predictor OOF (T5) chưa đạt &ndash; đây chính là "lỗi trạng thái" của v1.5 đã nêu trong tài liệu thiết kế nội bộ, nay xác nhận trực tiếp từ code.</li>
+<li><b>Nhóm F (sửa lỗi/siết chặt toàn vẹn pipeline, 11 chỗ):</b> từ evaluator không còn nuốt lỗi, frontier ghi rõ sequence bị loại, checkpoint T5 không còn báo "xong" trước khi replay thật sự xong, ghi file nguyên tử, xác minh checksum khi resume, khóa runtime toàn bộ tham số protocol, đến việc thống nhất và chuyển sang tính batch cho đường tính feature online/offline (qua codec ở cả hai). Không chỗ nào trong nhóm này là "khoa học" theo nghĩa công thức đo lường, nhưng tất cả đều ảnh hưởng trực tiếp đến việc con số cuối cùng có đáng tin hay không.</li>
+<li>Kết quả trên 25 sequence development cải thiện ở mọi chỉ số (nhờ Nhóm A+B), và độ tin cậy của quy trình đo cũng tăng đáng kể (nhờ Nhóm E+F). Nhưng kiểm tra held-out (công cụ mới ở Nhóm C) cho thấy predictor chưa chuyển giao tốt sang dữ liệu chưa từng thấy &ndash; đây là phát hiện quan trọng nhất, chỉ có được nhờ Nhóm C, không phải nhờ các thay đổi công thức ở Nhóm A hay các sửa lỗi ở Nhóm E/F.</li>
+</ul>
+
+<footer>
+Task-Utility V2U &ndash; SubmissionLock v1.5 &rarr; v1.5.2-r2 &middot; Nội dung trích từ guide §II, DESIGN_R2.md, DESIGN_V1.5.2.md, IMPROVEMENT_PLAN_V1.5.1.md, ASSESSMENT_V1.5_20260907.md, T0_input_audit.json và T1_feature_audit.csv của cả hai gói &middot; 11/09/2026
+</footer>
+
+</body>
+</html>
