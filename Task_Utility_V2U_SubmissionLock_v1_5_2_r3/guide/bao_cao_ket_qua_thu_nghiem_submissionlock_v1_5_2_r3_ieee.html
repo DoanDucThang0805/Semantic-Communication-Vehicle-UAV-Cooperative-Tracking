@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Báo cáo kết quả SubmissionLock v1.5.2-r3</title>
+<style>
+  @page { size: A4; margin: 13mm 13mm 15mm 13mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Times New Roman", "Liberation Serif", serif;
+    color: #111; font-size: 9.15pt; line-height: 1.23;
+    counter-reset: figure table;
+    font-variant-ligatures: none;
+  }
+  .title-block { text-align: center; margin: 0 7mm 3.5mm; }
+  h1 { font-size: 17.2pt; line-height: 1.13; font-weight: normal; margin: 0 0 2mm; }
+  .subtitle { font-size: 10.4pt; margin-bottom: 1.5mm; }
+  .meta { font-size: 8.5pt; font-style: italic; }
+  .abstract, .keywords { margin: 0 12mm 2.2mm; text-align: justify; font-size: 8.7pt; }
+  .abstract b, .keywords b { font-variant: small-caps; font-style: italic; }
+  main { column-count: 2; column-gap: 6.5mm; column-fill: auto; text-align: justify; }
+  h2 { font-size: 10pt; text-align: center; font-weight: normal; margin: 2.3mm 0 1.1mm; break-after: avoid; }
+  h3 { font-size: 9.25pt; font-style: italic; margin: 1.8mm 0 .7mm; break-after: avoid; }
+  p { margin: 0 0 1.35mm; orphans: 3; widows: 3; }
+  ul, ol { margin: .6mm 0 1.4mm 4.2mm; padding-left: 3.5mm; }
+  li { margin: 0 0 .55mm; }
+  .dropcap:first-letter { float: left; font-size: 18pt; line-height: 14pt; padding-right: .5mm; }
+  .table-wrap { break-inside: avoid; margin: 1.7mm 0 2.2mm; counter-increment: table; }
+  .table-wrap.wide { column-span: all; margin: 2mm 4mm 2.7mm; }
+  .table-title { font-size: 8pt; text-align: center; margin-bottom: .7mm; }
+  .table-title::before { content: "BẢNG " counter(table) ". "; font-variant: small-caps; }
+  table { border-collapse: collapse; width: 100%; font-size: 7.65pt; line-height: 1.16; }
+  thead { border-top: 1.1px solid #111; border-bottom: .8px solid #111; }
+  tbody { border-bottom: 1.1px solid #111; }
+  th, td { padding: .72mm .8mm; vertical-align: top; text-align: left; }
+  th { font-weight: bold; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  .pass { color: #176c24; font-weight: bold; }
+  .fail { color: #a01d1d; font-weight: bold; }
+  .na { color: #666; font-style: italic; }
+  .okrow td { background: #eef7ee; }
+  .badrow td { background: #faeeee; }
+  .warnrow td { background: #fff7df; }
+  .note { border-left: 1.6px solid #333; padding: 1.1mm 1.7mm; margin: 1.7mm 0; font-size: 8.45pt; background: #f5f5f3; break-inside: avoid; }
+  .note.good { border-left-color: #176c24; background: #eff7ef; }
+  .note.warn { border-left-color: #a01d1d; background: #fbefef; }
+  .note.info { border-left-color: #245f8d; background: #eef5fa; }
+  .mono { font-family: "Liberation Mono", monospace; font-size: .89em; }
+  .small { font-size: 8.1pt; }
+  .tiny { font-size: 7.45pt; }
+  .nowrap { white-space: nowrap; }
+  .page-break { break-before: page; }
+  .figure { break-inside: avoid; margin: 2mm 0 2.3mm; counter-increment: figure; }
+  .figure.wide { column-span: all; margin: 2.2mm 7mm 3mm; }
+  .caption { font-size: 8pt; text-align: center; margin-top: .8mm; }
+  .caption::before { content: "Hình " counter(figure) ". "; font-variant: small-caps; }
+  svg { width: 100%; height: auto; display: block; }
+  .rule { border-top: .8px solid #777; margin: 2mm 0; }
+  footer { column-span: all; border-top: .6px solid #777; padding-top: 1.5mm; margin-top: 3mm; font-size: 7.8pt; color: #444; text-align: center; }
+</style>
+</head>
+<body>
+
+<header class="title-block">
+  <h1>Báo cáo kết quả thực nghiệm<br>SubmissionLock v1.5.2-r3</h1>
+  <div class="subtitle">Đối chiếu theo Hướng dẫn Submission Lock v1.5</div>
+  <div class="meta">Development 25 sequence · role-test 9 sequence · Ngày 12 tháng 09 năm 2026</div>
+</header>
+
+<div class="abstract"><b>Tóm tắt—</b>Báo cáo tổng hợp toàn bộ kết quả thực nghiệm của SubmissionLock v1.5.2-r3 theo đúng nhóm artifact và quy tắc quyết định trong tài liệu hướng dẫn v1.5. Trên validation cố định 10 sequence, predictor đạt Spearman 0,3604 và AUROC 0,6264; frontier AMOTA đạt 4/4 so sánh, nhưng primary AMOTA tại 140 bit/s chỉ đạt 0/4 vì mọi khoảng tin cậy 95% còn chứa 0. Trên đánh giá 5-fold out-of-fold (OOF) của 25 sequence development, predictor đạt Spearman 0,3464 và AUROC 0,6334; primary AMOTA và frontier AMOTA đều đạt 4/4 baseline. Vì vậy, ba gate OOF do hướng dẫn v1.5 quy định đều PASS. Tuy nhiên, tiêu chuẩn nội bộ nghiêm ngặt của r3 yêu cầu đồng thời các gate fixed-validation và OOF, nên trạng thái máy ghi là <span class="mono">METHOD_NOT_LOCKED</span>. Vòng role-test trên 9 sequence official-val dùng nguyên mô hình đã khóa, không refit: predictor vẫn PASS (0,3580/0,6484), nhưng primary và frontier AMOTA đều FAIL 0/4. Tập này đã được xem trong thí nghiệm trước, do đó chỉ là kiểm tra bổ sung và không phải xác nhận fresh độc lập.</div>
+
+<div class="keywords"><b>Từ khóa—</b>V2U4Real, temporal task utility, multi-object tracking, out-of-fold, paired bootstrap, AMOTA, bitrate frontier.</div>
+
+<main>
+
+<section>
+<h2>I. PHẠM VI VÀ QUY TẮC ĐỌC KẾT QUẢ</h2>
+<p class="dropcap">Báo cáo dùng trực tiếp các CSV/JSON sinh bởi pipeline r3; không suy diễn từ log trung gian và không so sánh với version khác. Các ngưỡng được giữ nguyên theo hướng dẫn: Spearman ≥ 0,20; AUROC ≥ 0,62; primary rate 140 bit/s; paired bootstrap 2000 lần theo sequence ở mức tin cậy 95%; bốn baseline bắt buộc là uncertainty, innovation, KLD và ECD.</p>
+<p>Một so sánh tracking chỉ PASS khi cận dưới <i>ci_low</i> của ΔAMOTA = Temporal-TU − baseline lớn hơn 0 đối với <em>cả bốn</em> baseline. Giá trị trung bình dương nhưng CI còn chứa 0 vẫn được ghi FAIL.</p>
+
+<div class="note info"><b>Hai cách đánh số cần phân biệt.</b> Thư mục T3 là bước chạy validation replay và thư mục T5 là bước chạy cross-fit. Trong bảng gate cuối của r3, T3 lại mang nghĩa “validation primary AMOTA CI”, còn T5–T7 lần lượt là predictor OOF, primary OOF và frontier OOF.</div>
+
+<div class="table-wrap">
+  <div class="table-title">Ánh xạ bước chạy T0–T7 sang kết quả và gate cuối</div>
+  <table><thead><tr><th>Bước chạy</th><th>Kết quả được tạo</th><th>Gate dùng kết quả</th></tr></thead><tbody>
+    <tr><td>T0</td><td>Audit input, split, cấu hình, causal velocity và chữ ký run.</td><td>Gate T0.</td></tr>
+    <tr><td>T1</td><td>Nhãn temporal utility, audit feature, thống kê nhãn.</td><td>Gate T1.</td></tr>
+    <tr><td>T2</td><td>Model fixed-validation; predictor metrics, calibration, importance.</td><td>Gate T2.</td></tr>
+    <tr><td>T3</td><td>Replay mọi policy × rate trên 10 sequence val; tracking metrics thô.</td><td>Dữ liệu đầu vào cho gate T3–T4.</td></tr>
+    <tr><td>T4</td><td>Primary CI, frontier CI, frontier support và oracle headroom của validation.</td><td>Gate T3 = primary; gate T4 = frontier.</td></tr>
+    <tr><td>T5</td><td>5-fold OOF: predictor, primary CI, frontier CI, tracking và budget.</td><td>Gate T5 = predictor; T6 = primary; T7 = frontier.</td></tr>
+    <tr><td>T6</td><td>Loss/deadline channel stress với scheduler giữ nguyên.</td><td>Robustness; không phải một trong ba gate OOF.</td></tr>
+    <tr><td>T7</td><td>Fit final model, tổng hợp gate, lock decision và paper CSV.</td><td>Xuất bảng gate T0–T8 và trạng thái cuối.</td></tr>
+  </tbody></table>
+</div>
+
+<p>Bảng ánh xạ trên là quy ước dùng xuyên suốt báo cáo. Mỗi tiêu đề bảng phía sau ghi bước chạy trong ngoặc vuông. “Ngoài T0–T7” chỉ vòng role-test bổ sung.</p>
+
+<div class="table-wrap">
+  <div class="table-title">[T0–T1] Dữ liệu, nhãn và cấu hình khóa</div>
+  <table><thead><tr><th>Thành phần</th><th>Kết quả kiểm tra</th></tr></thead><tbody>
+    <tr><td>Development</td><td>25 sequence: 15 train, 10 val; 14.194 candidate có nhãn.</td></tr>
+    <tr><td>Role-test</td><td>9 sequence official-val; 2.521 candidate; không trùng development.</td></tr>
+    <tr><td>Target</td><td>H = 5, γ = 0,9; λ<sub>FN</sub> = λ<sub>FP</sub> = λ<sub>loc</sub> = 1; λ<sub>ID</sub> = 0.</td></tr>
+    <tr><td>Truyền thông</td><td>208 bit/object; grid 80–2200 bit/s; primary 140 bit/s.</td></tr>
+    <tr><td>Evaluator</td><td>Batch Hungarian; oriented 3-D IoU 0,25; AMOTA/MOTA và các chỉ số MOT.</td></tr>
+    <tr><td>Tính nhân quả</td><td>33.148 observation được audit; vận tốc sai phân lùi; không dùng frame tương lai hay GT trong feature online.</td></tr>
+  </tbody></table>
+</div>
+
+<h3>A. Tính toàn vẹn phần mềm và dữ liệu</h3>
+<p><b>Diễn giải T0:</b> protocol đúng cấu hình và dữ liệu nhân quả; T0 PASS với 34 feature phục vụ submission, còn ba tọa độ tuyệt đối <span class="mono">candidate_x/y/z</span> bị loại. <b>Diễn giải T1:</b> bảng nhãn được tạo lại, không reuse, và có đúng 14.194 nhãn; do đó T1 PASS. Bộ unit test đạt 75/75 trong 52,046 s. Run signature development là <span class="mono">ff1180e46bc6…</span>.</p>
+</section>
+
+<div class="table-wrap wide">
+  <div class="table-title">[T7] Tổng hợp gate T0–T8 do r3 xuất</div>
+  <table>
+    <thead><tr><th>Gate</th><th>Nội dung</th><th>Điều kiện</th><th>Kết quả</th><th>Đánh giá</th></tr></thead>
+    <tbody>
+      <tr class="okrow"><td>T0</td><td>Protocol integrity</td><td>Đúng input, causal audit, cấu hình khóa</td><td>25 seq; 208 bit; H=5; γ=0,9</td><td class="pass">PASS</td></tr>
+      <tr class="okrow"><td>T1</td><td>Temporal labels</td><td>Đúng target và provenance</td><td>14.194 nhãn; reused=false</td><td class="pass">PASS</td></tr>
+      <tr class="okrow"><td>T2</td><td>Validation predictor</td><td>ρ≥0,20 và AUROC≥0,62</td><td>0,3604; 0,6264</td><td class="pass">PASS</td></tr>
+      <tr class="badrow"><td>T3</td><td>Validation primary AMOTA CI</td><td>ci_low&gt;0 với 4/4 baseline</td><td>0/4</td><td class="fail">FAIL</td></tr>
+      <tr class="okrow"><td>T4</td><td>Validation frontier AMOTA CI</td><td>ci_low&gt;0 với 4/4 baseline</td><td>4/4</td><td class="pass">PASS</td></tr>
+      <tr class="okrow"><td>T5</td><td>OOF predictor</td><td>ρ≥0,20 và AUROC≥0,62</td><td>0,3464; 0,6334</td><td class="pass">PASS</td></tr>
+      <tr class="okrow"><td>T6</td><td>OOF primary AMOTA CI</td><td>ci_low&gt;0 với 4/4 baseline</td><td>4/4</td><td class="pass">PASS</td></tr>
+      <tr class="okrow"><td>T7</td><td>OOF frontier AMOTA CI</td><td>ci_low&gt;0 với 4/4 baseline</td><td>4/4</td><td class="pass">PASS</td></tr>
+      <tr><td>T8</td><td>Fresh external confirmation</td><td>Tập chưa từng mở, cùng gate tracking</td><td>Không áp dụng</td><td class="na">N/A</td></tr>
+    </tbody>
+  </table>
+</div>
+<p><b>Diễn giải T7:</b> bảng này được tạo ở bước chạy T7 sau khi toàn bộ artifact T0–T6 đã hoàn tất. Các dòng T3–T7 trong bảng là tên gate quyết định, không phải tên thư mục thực thi. Chỉ gate validation-primary T3 thất bại; ba gate OOF T5–T7 đều đạt.</p>
+
+<section>
+<h2>II. CHẤT LƯỢNG PREDICTOR</h2>
+<p>Predictor validity kiểm tra khả năng xếp hạng temporal utility và phân biệt candidate có utility dương. Nó không trực tiếp kiểm tra scheduler có tạo ra AMOTA tốt hơn baseline ở một mức bitrate cụ thể.</p>
+
+<div class="table-wrap">
+  <div class="table-title">[T2/T5/ngoài T0–T7] Predictor aggregate ở ba miền</div>
+  <table><thead><tr><th>Miền</th><th class="num">N</th><th class="num">Spearman</th><th class="num">AUROC</th><th class="num">MAE</th><th>Gate</th></tr></thead><tbody>
+    <tr class="okrow"><td>Fixed val</td><td class="num">5.567</td><td class="num">0,3604</td><td class="num">0,6264</td><td class="num">0,1754</td><td class="pass">PASS</td></tr>
+    <tr class="okrow"><td>OOF dev</td><td class="num">14.194</td><td class="num">0,3464</td><td class="num">0,6334</td><td class="num">0,1581</td><td class="pass">PASS</td></tr>
+    <tr class="okrow"><td>Role-test</td><td class="num">2.521</td><td class="num">0,3580</td><td class="num">0,6484</td><td class="num">0,2182</td><td class="pass">PASS</td></tr>
+  </tbody></table>
+</div>
+
+<p><b>Nguồn từng dòng:</b> Fixed val lấy từ <span class="mono">T2_validation_metrics.csv</span>; OOF dev lấy từ <span class="mono">T5_OOF_predictor_validity.json</span>; role-test lấy từ vòng đánh giá ngoài T0–T7. T2 và phần predictor của T5 đều PASS đúng ngưỡng.</p>
+
+<p>RMSE tương ứng là 0,4272; 0,4067; 0,6045. Brier score cho nhãn beneficial lần lượt 0,2418; 0,2289; 0,2171. Ở OOF, xác suất beneficial tăng từ 0,279 ở decile score thấp nhất lên 0,710 ở decile cao nhất; mean utility thật tăng từ −0,6387 lên +0,1861. Đây là bằng chứng ranking và dấu có cấu trúc, dù calibration chưa hoàn hảo ở mọi decile.</p>
+
+<div class="table-wrap">
+  <div class="table-title">[T2/T5/ngoài T0–T7] Độ ổn định theo sequence</div>
+  <table><thead><tr><th>Miền</th><th>ρ dương</th><th>Median ρ</th><th>Khoảng ρ</th><th>Median AUROC</th></tr></thead><tbody>
+    <tr><td>Fixed val</td><td>9/10</td><td>0,497</td><td>−0,019–0,678</td><td>0,695</td></tr>
+    <tr><td>OOF dev</td><td>25/25</td><td>0,413</td><td>0,029–0,587</td><td>0,665</td></tr>
+    <tr><td>Role-test</td><td>8/9</td><td>0,335</td><td>−0,010–0,561</td><td>0,649</td></tr>
+  </tbody></table>
+</div>
+
+<h3>A. Kết quả theo outer fold</h3>
+<div class="table-wrap">
+  <div class="table-title">[T5] Predictor OOF theo outer fold</div>
+  <table><thead><tr><th>Fold</th><th class="num">N</th><th class="num">ρ</th><th class="num">AUROC</th><th>AUROC≥0,62</th></tr></thead><tbody>
+    <tr><td>0</td><td class="num">1.948</td><td class="num">0,3609</td><td class="num">0,6476</td><td class="pass">Đạt</td></tr>
+    <tr><td>1</td><td class="num">2.621</td><td class="num">0,3950</td><td class="num">0,6423</td><td class="pass">Đạt</td></tr>
+    <tr class="warnrow"><td>2</td><td class="num">2.766</td><td class="num">0,2177</td><td class="num">0,5597</td><td class="fail">Không</td></tr>
+    <tr><td>3</td><td class="num">2.694</td><td class="num">0,3746</td><td class="num">0,6600</td><td class="pass">Đạt</td></tr>
+    <tr><td>4</td><td class="num">4.165</td><td class="num">0,3984</td><td class="num">0,6542</td><td class="pass">Đạt</td></tr>
+  </tbody></table>
+</div>
+<p>Fold 2 cho thấy độ lệch theo sequence vẫn tồn tại. Gate được tính trên toàn bộ dự đoán OOF đúng protocol, không yêu cầu từng fold riêng lẻ đều vượt 0,62.</p>
+</section>
+
+<section>
+<h2>III. GIẢI THÍCH PREDICTOR</h2>
+<div class="table-wrap">
+  <div class="table-title">[T2] Mười feature quan trọng nhất</div>
+  <table><thead><tr><th>Feature</th><th class="num">Importance</th></tr></thead><tbody>
+    <tr><td>track_missed</td><td class="num">0,1757</td></tr>
+    <tr><td>receiver_track_present</td><td class="num">0,0750</td></tr>
+    <tr><td>receiver_box_iou</td><td class="num">0,0641</td></tr>
+    <tr><td>receiver_pos_std</td><td class="num">0,0523</td></tr>
+    <tr><td>association_distance_m</td><td class="num">0,0476</td></tr>
+    <tr><td>innovation_norm</td><td class="num">0,0465</td></tr>
+    <tr><td>receiver_vel_std</td><td class="num">0,0456</td></tr>
+    <tr><td>sender_receiver_distance</td><td class="num">0,0414</td></tr>
+    <tr><td>candidate_sigma_pos</td><td class="num">0,0352</td></tr>
+    <tr><td>candidate_sigma_vel</td><td class="num">0,0352</td></tr>
+  </tbody></table>
+</div>
+<p>Importance trên chỉ gộp hai đầu ExtraTrees, không bao gồm direct regressor. Trọng số hợp nhất T2 học được là 0,9186 cho robust branch và 0,0814 cho prior; hai nhánh còn lại nhận 0. Mô hình cuối fit trên 25 sequence cho trọng số 0,9052 robust và 0,0948 arithmetic. Median imputation được học trên train; implementation không chuẩn hóa bằng scaler vì các estimator đầu vào là mô hình cây.</p>
+</section>
+
+<div class="page-break"></div>
+
+<section>
+<h2>IV. FIXED-VALIDATION: PRIMARY VÀ FRONTIER</h2>
+<p>Fixed-validation huấn luyện ở T2 trên 15 sequence train. T3 dùng model đó replay 10 sequence val trên toàn bộ policy × rate. T4 lấy kết quả per-sequence của T3 để tính paired CI, frontier và oracle. Vì vậy bảng tracking thô thuộc T3, còn các bảng CI/oracle thuộc T4.</p>
+
+<div class="table-wrap">
+  <div class="table-title">[T4, tạo gate T3] Primary AMOTA tại 140 bit/s</div>
+  <table><thead><tr><th>Baseline</th><th class="num">Δ TB</th><th class="num">CI 95%</th><th>Gate</th></tr></thead><tbody>
+    <tr class="badrow"><td>uncertainty</td><td class="num">+0,0354</td><td class="num">[−0,1171; 0,2068]</td><td class="fail">FAIL</td></tr>
+    <tr class="badrow"><td>innovation</td><td class="num">+0,1032</td><td class="num">[−0,0472; 0,2466]</td><td class="fail">FAIL</td></tr>
+    <tr class="badrow"><td>KLD</td><td class="num">+0,1839</td><td class="num">[−0,0535; 0,5187]</td><td class="fail">FAIL</td></tr>
+    <tr class="badrow"><td>ECD</td><td class="num">+0,2478</td><td class="num">[−0,0449; 0,5796]</td><td class="fail">FAIL</td></tr>
+  </tbody></table>
+</div>
+<p>Cả bốn trung bình chênh lệch đều dương, nhưng cận dưới CI đều âm. Vì vậy T3 là FAIL 0/4. Kết quả này cho thấy xu hướng thuận lợi ở 140 bit/s chưa đủ chắc chắn trên 10 sequence.</p>
+
+<div class="table-wrap">
+  <div class="table-title">[T4, tạo gate T4] Achieved-bitrate frontier AMOTA</div>
+  <table><thead><tr><th>Baseline</th><th class="num">Δ TB</th><th class="num">CI 95%</th><th>Gate</th></tr></thead><tbody>
+    <tr class="okrow"><td>uncertainty</td><td class="num">+0,5749</td><td class="num">[0,1190; 1,0916]</td><td class="pass">PASS</td></tr>
+    <tr class="okrow"><td>innovation</td><td class="num">+0,7126</td><td class="num">[0,2014; 1,3017]</td><td class="pass">PASS</td></tr>
+    <tr class="okrow"><td>KLD</td><td class="num">+0,8715</td><td class="num">[0,3214; 1,4457]</td><td class="pass">PASS</td></tr>
+    <tr class="okrow"><td>ECD</td><td class="num">+0,9720</td><td class="num">[0,3827; 1,5848]</td><td class="pass">PASS</td></tr>
+  </tbody></table>
+</div>
+<p>T4 PASS 4/4. Kết quả khẳng định đường cong AMOTA theo bitrate thực tốt hơn bốn baseline trên miền hỗ trợ chung, nhưng không xóa kết quả FAIL của operating point 140 bit/s.</p>
+
+<div class="table-wrap">
+  <div class="table-title">[T3] Validation replay tại target 140 bit/s</div>
+  <table><thead><tr><th>Policy</th><th class="num">Bitrate</th><th class="num">AMOTA</th><th class="num">sAMOTA</th><th class="num">MOTA</th><th class="num">IDS</th></tr></thead><tbody>
+    <tr><td>Receiver-only</td><td class="num">0,00</td><td class="num">8,670</td><td class="num">39,653</td><td class="num">32,278</td><td class="num">1</td></tr>
+    <tr><td>Temporal-TU</td><td class="num">113,44</td><td class="num">9,175</td><td class="num">40,973</td><td class="num">33,656</td><td class="num">0</td></tr>
+    <tr><td>Uncertainty</td><td class="num">133,09</td><td class="num">9,233</td><td class="num">41,093</td><td class="num">32,661</td><td class="num">0</td></tr>
+    <tr><td>Innovation</td><td class="num">133,09</td><td class="num">9,140</td><td class="num">40,969</td><td class="num">32,687</td><td class="num">0</td></tr>
+    <tr><td>KLD</td><td class="num">133,09</td><td class="num">9,103</td><td class="num">40,845</td><td class="num">32,538</td><td class="num">0</td></tr>
+    <tr><td>ECD</td><td class="num">133,09</td><td class="num">9,079</td><td class="num">40,678</td><td class="num">32,570</td><td class="num">0</td></tr>
+  </tbody></table>
+</div>
+<p class="small">Bitrate là giá trị thực đạt được, đơn vị bit/s. AMOTA pooled ở bảng trên và trung bình chênh lệch paired theo sequence trong bảng CI là hai phép tổng hợp khác nhau; gate dùng paired CI.</p>
+
+<h3>A. Oracle headroom</h3>
+<p><b>Diễn giải T4 oracle:</b> ở 140 bit/s, receiver-only AMOTA = 8,6702; Temporal-TU = 9,1752; oracle D4 = 9,4519. Phần headroom được phục hồi là 64,60%. Oracle chỉ là cận trên chẩn đoán và không tham gia gate.</p>
+</section>
+
+<section>
+<h2>V. OOF: BẰNG CHỨNG CHÍNH THEO GUIDE</h2>
+<p>Toàn bộ bảng trong mục này được tạo trong <b>bước chạy T5 cross-fit</b>. Outer cross-fit gồm 5 fold tách theo sequence. Mỗi fold khởi tạo và train model mới trên 20 sequence, sau đó chỉ suy luận trên 5 sequence held-out. Ghép năm phần held-out tạo đúng một dự đoán ngoài fold cho mỗi candidate của 25 sequence. T7 sau đó ánh xạ ba nhóm kết quả T5 thành các gate T5, T6 và T7.</p>
+
+<div class="table-wrap">
+  <div class="table-title">[T5, tạo gate T6] OOF primary AMOTA tại 140 bit/s</div>
+  <table><thead><tr><th>Baseline</th><th class="num">Δ TB</th><th class="num">CI 95%</th><th>Gate</th></tr></thead><tbody>
+    <tr class="okrow"><td>uncertainty</td><td class="num">+0,2707</td><td class="num">[0,0285; 0,5647]</td><td class="pass">PASS</td></tr>
+    <tr class="okrow"><td>innovation</td><td class="num">+0,3746</td><td class="num">[0,1266; 0,6901]</td><td class="pass">PASS</td></tr>
+    <tr class="okrow"><td>KLD</td><td class="num">+0,3564</td><td class="num">[0,0961; 0,6596]</td><td class="pass">PASS</td></tr>
+    <tr class="okrow"><td>ECD</td><td class="num">+0,3917</td><td class="num">[0,1234; 0,7050]</td><td class="pass">PASS</td></tr>
+  </tbody></table>
+</div>
+
+<div class="table-wrap">
+  <div class="table-title">[T5, tạo gate T7] OOF frontier AMOTA</div>
+  <table><thead><tr><th>Baseline</th><th class="num">Δ TB</th><th class="num">CI 95%</th><th>Gate</th></tr></thead><tbody>
+    <tr class="okrow"><td>uncertainty</td><td class="num">+0,5037</td><td class="num">[0,2113; 0,8454]</td><td class="pass">PASS</td></tr>
+    <tr class="okrow"><td>innovation</td><td class="num">+0,6161</td><td class="num">[0,3164; 0,9510]</td><td class="pass">PASS</td></tr>
+    <tr class="okrow"><td>KLD</td><td class="num">+0,7561</td><td class="num">[0,4524; 1,0991]</td><td class="pass">PASS</td></tr>
+    <tr class="okrow"><td>ECD</td><td class="num">+0,8092</td><td class="num">[0,4949; 1,1580]</td><td class="pass">PASS</td></tr>
+  </tbody></table>
+</div>
+<p>Frontier dùng 24/25 sequence; một sequence không có miền bitrate chung dương và được loại theo quy tắc đã cố định. Việc loại được áp dụng giống nhau cho cả bốn baseline và có audit per-sequence.</p>
+
+<div class="note good"><b>Kết quả cốt lõi theo Mục VII của hướng dẫn.</b> OOF predictor PASS; OOF primary AMOTA PASS 4/4; OOF frontier AMOTA PASS 4/4. Do đó ba điều kiện khóa OOF của tài liệu hướng dẫn đều đạt, với bằng chứng sequence-disjoint trên development.</div>
+
+<h3>A. MOTA là chỉ số hỗ trợ</h3>
+<div class="table-wrap">
+  <div class="table-title">[T4/T5/ngoài T0–T7] Kết quả CI của MOTA</div>
+  <table><thead><tr><th>Nguồn</th><th>Miền</th><th>Primary</th><th>Frontier</th><th>Diễn giải</th></tr></thead><tbody>
+    <tr><td>T4</td><td>Fixed val</td><td>0/4</td><td class="pass">4/4</td><td>Primary CI đều chứa 0.</td></tr>
+    <tr><td>T5</td><td>OOF dev</td><td>3/4</td><td class="pass">4/4</td><td>So với uncertainty: ci_low=−0,0059.</td></tr>
+    <tr><td>Ngoài</td><td>Role-test</td><td>0/4</td><td>0/4</td><td>Mọi CI đều chứa 0.</td></tr>
+  </tbody></table>
+</div>
+<p class="small">MOTA được báo cáo theo yêu cầu artifact, nhưng gate khóa tại Mục VII của hướng dẫn được định nghĩa bằng AMOTA.</p>
+</section>
+
+<div class="table-wrap wide">
+  <div class="table-title">[T5] OOF tracking và budget tại các rate đại diện</div>
+  <table><thead><tr><th>Target</th><th>Bitrate thực</th><th>Util.</th><th>AMOTA</th><th>AMOTP</th><th>sAMOTA</th><th>MOTA</th><th>MOTP</th><th>MT</th><th>ML</th><th>IDS</th><th>FRAG</th><th>FP</th><th>FN</th></tr></thead><tbody>
+    <tr><td>80</td><td>66,77</td><td>83,46%</td><td>8,620</td><td>28,835</td><td>39,880</td><td>33,250</td><td>63,415</td><td>11,06</td><td>66,83</td><td>0</td><td>122</td><td>1.683</td><td>24.043</td></tr>
+    <tr class="warnrow"><td>140</td><td>113,50</td><td>81,07%</td><td>9,001</td><td>30,319</td><td>40,704</td><td>33,800</td><td>63,413</td><td>10,55</td><td>66,58</td><td>0</td><td>128</td><td>1.470</td><td>24.044</td></tr>
+    <tr><td>300</td><td>213,41</td><td>71,14%</td><td>9,392</td><td>30,076</td><td>41,518</td><td>33,855</td><td>63,193</td><td>11,81</td><td>68,09</td><td>3</td><td>144</td><td>1.470</td><td>24.020</td></tr>
+    <tr><td>900</td><td>452,10</td><td>50,23%</td><td>10,273</td><td>31,642</td><td>43,660</td><td>36,203</td><td>62,747</td><td>13,82</td><td>61,56</td><td>5</td><td>165</td><td>1.469</td><td>23.114</td></tr>
+    <tr><td>2200</td><td>706,53</td><td>32,11%</td><td>10,945</td><td>31,665</td><td>45,001</td><td>37,223</td><td>62,478</td><td>15,33</td><td>54,77</td><td>14</td><td>204</td><td>2.022</td><td>22.159</td></tr>
+  </tbody></table>
+</div>
+
+<section>
+<h2>VI. CHANNEL STRESS</h2>
+<p><b>Diễn giải T6:</b> bước chạy T6 giữ nguyên scheduler và chỉ thay delay/loss. Với delay 0 hoặc 100 ms, packet vẫn nằm trong deadline nên kết quả chỉ biến thiên nhẹ theo loss. Với delay từ 300 ms, mọi packet đến quá hạn, delivery rate bằng 0 và hệ thống trở về đúng mức receiver-only. T6 này là checkpoint channel stress, khác với dòng gate T6 trong bảng T7 vốn mang nghĩa OOF primary AMOTA CI.</p>
+
+<div class="table-wrap">
+  <div class="table-title">[T6] AMOTA tại 140 bit/s dưới channel stress</div>
+  <table><thead><tr><th>Delay</th><th>Loss</th><th>Delivery</th><th>AMOTA</th></tr></thead><tbody>
+    <tr><td>0/100 ms</td><td>0,0</td><td>1,000</td><td>9,175</td></tr>
+    <tr><td>0/100 ms</td><td>0,1</td><td>0,927</td><td>9,196</td></tr>
+    <tr><td>0/100 ms</td><td>0,3</td><td>0,700</td><td>9,123</td></tr>
+    <tr><td>≥300 ms</td><td>0–0,3</td><td>0,000</td><td>8,670</td></tr>
+  </tbody></table>
+</div>
+<p>Đây là đánh giá robustness, không phải mô hình channel-adaptive. Việc AMOTA không giảm đơn điệu tuyệt đối theo packet loss ở 0–100 ms phản ánh dao động của tập packet được nhận, không phải scheduler đã thích nghi với kênh.</p>
+</section>
+
+<section>
+<h2>VII. ROLE-TEST TRÊN OFFICIAL-VAL</h2>
+<p><b>Phạm vi:</b> ba bảng trong mục này <em>không thuộc bước T0–T7</em>. Chúng được tạo sau T7 bằng cách load nguyên mô hình cuối; <span class="mono">model_refit=false</span>, không chọn rate, threshold hay cấu hình bằng role-test. Dữ liệu gồm 9 sequence, 7.029 observation và 37.864 GT row; không trùng development. Tuy nhiên, registration đánh dấu <span class="mono">previously_seen</span>, nên đây cũng không phải T8 fresh confirmation.</p>
+
+<h3>A. Predictor PASS nhưng tracking FAIL</h3>
+<p>Spearman 0,3580 và AUROC 0,6484 cho thấy score còn khả năng xếp hạng utility. Primary/frontier lại kiểm tra tác động của tập packet thật sự được chọn sau positive gate, cạnh tranh top-K, token bucket, bitrate thực và dynamics của tracker. Vì thế predictor PASS không kéo theo tracking PASS.</p>
+
+<div class="table-wrap">
+  <div class="table-title">[Ngoài T0–T7] Role-test primary AMOTA</div>
+  <table><thead><tr><th>Baseline</th><th class="num">Δ TB</th><th class="num">CI 95%</th><th>Gate</th></tr></thead><tbody>
+    <tr class="badrow"><td>uncertainty</td><td class="num">−0,1657</td><td class="num">[−0,4897; 0,0691]</td><td class="fail">FAIL</td></tr>
+    <tr class="badrow"><td>innovation</td><td class="num">−0,2243</td><td class="num">[−0,5633; 0,0523]</td><td class="fail">FAIL</td></tr>
+    <tr class="badrow"><td>KLD</td><td class="num">−0,1637</td><td class="num">[−0,4964; 0,0745]</td><td class="fail">FAIL</td></tr>
+    <tr class="badrow"><td>ECD</td><td class="num">−0,1718</td><td class="num">[−0,4941; 0,0640]</td><td class="fail">FAIL</td></tr>
+  </tbody></table>
+</div>
+
+<div class="table-wrap">
+  <div class="table-title">[Ngoài T0–T7] Role-test frontier AMOTA</div>
+  <table><thead><tr><th>Baseline</th><th class="num">Δ TB</th><th class="num">CI 95%</th><th>Gate</th></tr></thead><tbody>
+    <tr class="badrow"><td>uncertainty</td><td class="num">−0,0709</td><td class="num">[−0,7057; 0,3892]</td><td class="fail">FAIL</td></tr>
+    <tr class="badrow"><td>innovation</td><td class="num">+0,0278</td><td class="num">[−0,3563; 0,3575]</td><td class="fail">FAIL</td></tr>
+    <tr class="badrow"><td>KLD</td><td class="num">−0,0545</td><td class="num">[−0,7061; 0,4188]</td><td class="fail">FAIL</td></tr>
+    <tr class="badrow"><td>ECD</td><td class="num">−0,0251</td><td class="num">[−0,6707; 0,4573]</td><td class="fail">FAIL</td></tr>
+  </tbody></table>
+</div>
+<p>Frontier role-test dùng 8/9 sequence; một sequence không có miền bitrate chung dương. Cả primary và frontier đều 0/4.</p>
+
+<div class="table-wrap">
+  <div class="table-title">[Ngoài T0–T7] Role-test tracking tại 140 bit/s</div>
+  <table><thead><tr><th>Policy</th><th class="num">Bitrate</th><th class="num">AMOTA</th><th class="num">sAMOTA</th><th class="num">MOTA</th></tr></thead><tbody>
+    <tr><td>Temporal-TU</td><td class="num">105,93</td><td class="num">9,113</td><td class="num">40,988</td><td class="num">35,468</td></tr>
+    <tr><td>Uncertainty</td><td class="num">123,59</td><td class="num">9,238</td><td class="num">41,136</td><td class="num">35,127</td></tr>
+    <tr><td>Innovation</td><td class="num">123,59</td><td class="num">9,288</td><td class="num">41,245</td><td class="num">35,127</td></tr>
+    <tr><td>KLD</td><td class="num">123,59</td><td class="num">9,272</td><td class="num">41,203</td><td class="num">35,103</td></tr>
+    <tr><td>ECD</td><td class="num">123,59</td><td class="num">9,220</td><td class="num">41,077</td><td class="num">35,103</td></tr>
+  </tbody></table>
+</div>
+<p>Tại 140 bit/s, Temporal-TU còn có AMOTP 29,502; MOTP 66,526; MT 5,85%; ML 87,32%; IDS 1; FRAG 19; FP 170 và FN 5.129. Các giá trị này mô tả trạng thái tracking đạt được, nhưng không thay đổi kết luận paired AMOTA 0/4.</p>
+</section>
+
+<section>
+<h2>VIII. QUYẾT ĐỊNH VÀ GIỚI HẠN CLAIM</h2>
+<p>Có hai kết luận cần ghi song song vì chúng trả lời hai quy tắc khác nhau:</p>
+<ol>
+  <li><b>Theo đúng ba gate OOF tại Mục VII của hướng dẫn v1.5:</b> cả ba đều PASS. Artifact ghi <span class="mono">pdf_OOF_gates_pass=true</span>. Cách diễn giải hợp lệ là bằng chứng 5-fold sequence-disjoint trên 25 development sequence, chưa có fresh confirmation.</li>
+  <li><b>Theo mục tiêu tự đặt nghiêm ngặt hơn của r3:</b> phải PASS đồng thời fixed-validation T2–T4 và OOF T5–T7. Vì fixed-validation primary T3 FAIL, artifact cuối ghi <span class="mono">method_locked=false</span>, <span class="mono">submission_ready=false</span> và <span class="mono">status=METHOD_NOT_LOCKED</span>.</li>
+</ol>
+
+<div class="note warn"><b>Không được kết luận “pass hết”.</b> Kết quả phù hợp nhất là: phương pháp có bằng chứng OOF đầy đủ theo guide, có frontier tốt trên fixed-validation, nhưng chưa ổn định ở primary 140 bit/s của fixed-validation và không chuyển lợi thế predictor thành lợi thế AMOTA trên role-test.</div>
+
+<h3>A. Claim khoa học được phép</h3>
+<ul>
+  <li>Predictor có tín hiệu ngoài mẫu theo sequence trên development và giữ được predictor gate trên role-test.</li>
+  <li>Trên OOF development, Temporal-TU vượt bốn baseline về primary và frontier AMOTA với paired CI 95% dương.</li>
+  <li>Trên fixed-validation, chỉ frontier AMOTA được khẳng định; primary 140 bit/s mới có xu hướng dương, chưa đủ ý nghĩa thống kê.</li>
+  <li>Không có bằng chứng role-test cho ưu thế AMOTA; không gọi role-test là independent fresh test.</li>
+</ul>
+
+<h3>B. Nguyên nhân kỹ thuật được dữ liệu gợi ý</h3>
+<p>Role-test có predictor aggregate tốt nhưng scheduler đạt bitrate thực 105,93 bit/s ở target 140, thấp hơn 123,59 bit/s của các baseline. Positive-only gate và phân bố score mới làm thay đổi số packet cạnh tranh trong token bucket. Đồng thời, một sequence role-test có Spearman âm nhẹ và các CI tracking rất rộng do chỉ có 9 sequence. Đây là các quan sát chẩn đoán; artifact hiện tại chưa tách được đóng góp nhân quả của từng nguyên nhân.</p>
+</section>
+
+<section>
+<h2>IX. TÍNH ĐẦY ĐỦ VÀ TRUY NGUYÊN</h2>
+<div class="table-wrap">
+  <div class="table-title">[T0–T7] Artifact bắt buộc theo hướng dẫn</div>
+  <table><thead><tr><th>Checkpoint</th><th>Nhóm file đã kiểm tra</th><th>Trạng thái</th></tr></thead><tbody>
+    <tr><td>T0</td><td>Input audit, sequence manifest, run signature</td><td class="pass">Đủ</td></tr>
+    <tr><td>T1</td><td>Labels, feature audit, label summary, provenance</td><td class="pass">Đủ</td></tr>
+    <tr><td>T2</td><td>Metrics, per-sequence, calibration, feature importance</td><td class="pass">Đủ</td></tr>
+    <tr><td>T3</td><td>Summary và sequence metrics ở toàn rate grid</td><td class="pass">Đủ</td></tr>
+    <tr><td>T4</td><td>Primary/frontier CI, support, oracle, operating points</td><td class="pass">Đủ</td></tr>
+    <tr><td>T5</td><td>Fold reports, OOF predictor/calibration/CI/tracking/budget</td><td class="pass">Đủ</td></tr>
+    <tr><td>T6</td><td>Channel robustness và sequence metrics</td><td class="pass">Đủ</td></tr>
+    <tr><td>T7</td><td>Gate summary, lock decision, paper CSV, final model</td><td class="pass">Đủ</td></tr>
+  </tbody></table>
+</div>
+<p>Các bảng dùng trong báo cáo truy nguyên tới <span class="mono">T7_paper_lock/paper_csv/</span> hoặc file gốc tại checkpoint tương ứng. Mô hình role-test có SHA-256 <span class="mono">1123f2febc13…</span>; registration xác nhận không refit. Báo cáo không thay đổi bất kỳ artifact kết quả nào.</p>
+</section>
+
+<section>
+<h2>X. KẾT LUẬN</h2>
+<p>SubmissionLock v1.5.2-r3 đã hoàn tất T0–T7 và vòng role-test bổ sung. Kết quả mạnh nhất là cả ba gate OOF của hướng dẫn đều PASS. Điểm chưa đạt là primary fixed-validation và cả hai tracking gate trên role-test. Do tiêu chuẩn r3 yêu cầu đồng thời fixed-validation và OOF, trạng thái chính thức của run vẫn là <span class="mono">METHOD_NOT_LOCKED</span>.</p>
+<p>Vì role-test không fresh và tracking 0/4, dữ liệu hiện tại chưa đủ để tuyên bố khả năng tổng quát hóa AMOTA sang official-val. Nếu cần xác nhận cuối, phải dùng một tập thực sự chưa từng mở, giữ nguyên model/scheduler/rate/gate và đánh giá primary cùng frontier theo đúng paired protocol.</p>
+</section>
+
+<section>
+<h2>PHỤ LỤC: NGUỒN SỐ LIỆU</h2>
+<p class="tiny">Guide: <span class="mono">huong_dan_SubmissionLock_v1_5.pdf</span>. Development: <span class="mono">T0_input_audit.json</span>, <span class="mono">T1_label_summary_by_split.csv</span>, <span class="mono">T2_validation_metrics.csv</span>, <span class="mono">T2_validation_sequence_validity.csv</span>, <span class="mono">T2_validation_calibration.csv</span>, <span class="mono">T2_feature_importance.csv</span>, <span class="mono">T3_summary_all_rates.csv</span>, <span class="mono">T4_primary_paired_CI.csv</span>, <span class="mono">T4_frontier_paired_CI.csv</span>, <span class="mono">T4_oracle_headroom_recovery.csv</span>, toàn bộ nhóm <span class="mono">T5_OOF_*</span>, <span class="mono">T6_channel_robustness.csv</span>, <span class="mono">T7_gate_summary.csv</span>, <span class="mono">T7_lock_decision.json</span>, <span class="mono">TEMPORAL_LOCK_COMPLETE.json</span>. Role-test: <span class="mono">registration.json</span>, <span class="mono">external_predictor_metrics.csv</span>, <span class="mono">external_primary_paired_CI.csv</span>, <span class="mono">external_frontier_paired_CI.csv</span>, <span class="mono">external_summary_all_rates.csv</span> và <span class="mono">EXTERNAL_TEST_COMPLETE.json</span>.</p>
+</section>
+
+<footer>Báo cáo kết quả SubmissionLock v1.5.2-r3 · Sinh từ artifact hoàn tất ngày 12/09/2026 · Không thay thế CSV/JSON gốc</footer>
+
+</main>
+</body>
+</html>

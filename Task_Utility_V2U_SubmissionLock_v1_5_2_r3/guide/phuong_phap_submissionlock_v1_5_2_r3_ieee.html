@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Phương pháp SubmissionLock v1.5.2-r3</title>
+<style>
+  @page { size: A4; margin: 13mm 13mm 15mm 13mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Times New Roman", "Liberation Serif", serif;
+    color: #111; font-size: 9.15pt; line-height: 1.22;
+    counter-reset: figure table equation;
+  }
+  .title-block { text-align: center; margin: 0 8mm 4mm; }
+  h1 { font-size: 17.5pt; line-height: 1.13; font-weight: normal; margin: 0 0 2.2mm; }
+  .subtitle { font-size: 10.5pt; margin: 0 0 1.6mm; }
+  .meta { font-size: 8.6pt; font-style: italic; }
+  .abstract { margin: 0 12mm 2.2mm; text-align: justify; font-size: 8.7pt; }
+  .abstract b, .keywords b { font-variant: small-caps; font-style: italic; }
+  .keywords { margin: 0 12mm 4mm; text-align: justify; font-size: 8.7pt; }
+  main { column-count: 2; column-gap: 6.5mm; column-fill: auto; text-align: justify; }
+  h2 { font-size: 10pt; text-align: center; font-weight: normal; margin: 2.2mm 0 1.1mm; break-after: avoid; }
+  h3 { font-size: 9.25pt; font-style: italic; margin: 1.8mm 0 .7mm; break-after: avoid; }
+  p { margin: 0 0 1.35mm; orphans: 3; widows: 3; }
+  ul, ol { margin: .6mm 0 1.4mm 4.5mm; padding-left: 3.5mm; }
+  li { margin: 0 0 .55mm; }
+  .dropcap:first-letter { float: left; font-size: 18pt; line-height: 14pt; padding-right: .5mm; }
+  .eq { display: grid; grid-template-columns: 1fr auto; align-items: center; margin: 1.5mm 0; break-inside: avoid; }
+  .eq .math { text-align: center; font-size: 10.2pt; padding-left: 7mm; }
+  .eq .num::before { counter-increment: equation; content: "(" counter(equation) ")"; }
+  .where { font-size: 8.5pt; }
+  math { font-family: "STIX Two Math", "Cambria Math", "DejaVu Serif", serif; }
+  .figure { break-inside: avoid; margin: 2mm 0 2.3mm; counter-increment: figure; }
+  .figure.wide { column-span: all; margin: 2.2mm 4mm 3mm; }
+  .caption { font-size: 8pt; text-align: center; margin-top: .8mm; }
+  .caption::before { content: "Hình " counter(figure) ". "; font-variant: small-caps; }
+  svg { width: 100%; height: auto; display: block; }
+  .table-wrap { break-inside: avoid; margin: 1.7mm 0 2.2mm; counter-increment: table; }
+  .table-wrap.wide { column-span: all; margin: 2mm 5mm 2.7mm; }
+  .table-title { font-size: 8pt; text-align: center; margin-bottom: .7mm; }
+  .table-title::before { content: "BẢNG " counter(table) ". "; font-variant: small-caps; }
+  table { border-collapse: collapse; width: 100%; font-size: 7.75pt; line-height: 1.16; }
+  thead { border-top: 1.1px solid #111; border-bottom: .8px solid #111; }
+  tbody { border-bottom: 1.1px solid #111; }
+  th, td { padding: .7mm .8mm; vertical-align: top; text-align: left; }
+  th { font-weight: bold; }
+  .algorithm { break-inside: avoid; border-top: 1px solid #111; border-bottom: 1px solid #111; margin: 1.8mm 0 2.2mm; padding: .8mm 0; }
+  .algorithm .alg-title { border-bottom: .6px solid #777; padding: 0 .5mm .7mm; margin-bottom: .7mm; font-size: 8.4pt; }
+  .algorithm ol { margin-left: 3.2mm; font-size: 8.15pt; }
+  .note { border-left: 1.5px solid #333; padding-left: 2mm; margin: 1.7mm 0; font-size: 8.5pt; }
+  .mono { font-family: "Liberation Mono", monospace; font-size: .9em; }
+  .small { font-size: 8.1pt; }
+  .nowrap { white-space: nowrap; }
+  .page-break { break-before: page; }
+  .references { font-size: 8pt; }
+  .references p { padding-left: 4mm; text-indent: -4mm; margin-bottom: .8mm; }
+</style>
+</head>
+<body>
+
+<header class="title-block">
+  <h1>Phương pháp xếp hạng truyền thông V2U theo<br>lợi ích tracking thời gian</h1>
+  <div class="subtitle">Đặc tả kỹ thuật SubmissionLock v1.5.2-r3 theo phong cách IEEE</div>
+  <div class="meta">Tài liệu phương pháp độc lập · Ngày 12 tháng 09 năm 2026</div>
+</header>
+
+<div class="abstract"><b>Tóm tắt—</b>Tài liệu trình bày một kiến trúc lựa chọn bản tin đối tượng V2U dưới ngân sách bit nhằm tối ưu chất lượng multi-object tracking tại phía nhận. Kiến trúc gồm ba tầng liên kết: giám sát phản thực để tạo nhãn temporal utility, ensemble utility có dấu với bốn nhánh dự đoán song song, và bộ chấp hành truyền thông dựa trên gate–ranking cùng token bucket 208 bit. Bộ dự đoán dùng 34 đặc trưng khả dụng tại thời điểm quyết định; trọng số hợp nhất được học bằng ba fold nội bộ tách theo sequence với hàm mất mát kết hợp Huber, phân loại dấu và regularization trên simplex. Khi suy luận, mô hình đã khóa tính utility cho từng candidate, loại score không dương, phân bổ bitrate và cập nhật tracker theo batch. Tài liệu mô tả kiến trúc mô hình, công thức toán, quy trình huấn luyện và giao thức đánh giá độc lập với kết quả thực nghiệm.</div>
+
+<div class="keywords"><b>Từ khóa—</b>V2U, temporal utility, multi-object tracking, communication scheduling, sequence cross-fitting, token bucket, AMOTA.</div>
+
+<main>
+
+<section>
+<h2>I. BÀI TOÁN VÀ KÝ HIỆU</h2>
+<p class="dropcap">Hệ thống gồm một phía gửi cung cấp các detection đối tượng và một phía nhận duy trì trạng thái tracker. Tại frame <i>t</i>, phía gửi có tập candidate <i>C</i><sub>t</sub>. Mỗi bản tin đối tượng có kích thước cố định <i>B</i><sub>pkt</sub> = 208 bit. Do ngân sách truyền hữu hạn, phía nhận chỉ có thể nhận một tập con <i>S</i><sub>t</sub> ⊆ <i>C</i><sub>t</sub>. Mục tiêu là chọn các candidate tạo lợi ích tracking dài hạn lớn nhất, thay vì chỉ chọn theo độ bất định hoặc độ mới tức thời.</p>
+<p>Với candidate <i>c</i>, vector đặc trưng online được ký hiệu <b>x</b><sub>c,t</sub>, temporal utility thật dùng để huấn luyện là <i>y</i><sub>c,t</sub>, và utility dự đoán là û(<b>x</b><sub>c,t</sub>). Giá trị dương biểu thị bản tin dự kiến làm giảm task loss; giá trị âm biểu thị nguy cơ làm tăng task loss.</p>
+
+<div class="table-wrap">
+  <div class="table-title">Ký hiệu chính</div>
+  <table>
+    <thead><tr><th>Ký hiệu</th><th>Ý nghĩa</th></tr></thead>
+    <tbody>
+      <tr><td><i>t, h</i></td><td>Frame hiện tại và độ lệch trong horizon.</td></tr>
+      <tr><td><i>H</i>, γ</td><td>Horizon 5 frame; hệ số giảm 0,9.</td></tr>
+      <tr><td>ℒ<sub>t</sub></td><td>Task loss tracking chuẩn hóa tại frame <i>t</i>.</td></tr>
+      <tr><td><i>y</i><sub>c,t</sub></td><td>Lợi ích tracking tích lũy do gửi candidate <i>c</i>.</td></tr>
+      <tr><td><i>q</i><sub>i</sub></td><td>Trọng số cân bằng theo sequence.</td></tr>
+      <tr><td><b>z</b><sub>i</sub></td><td>Bốn score thành phần từ dự đoán inner-OOF.</td></tr>
+      <tr><td><b>w</b></td><td>Trọng số ensemble không âm, tổng bằng 1.</td></tr>
+      <tr><td><i>R</i></td><td>Ngân sách truyền mục tiêu, đơn vị bit/s.</td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<section>
+<h2>II. TIỀN XỬ LÝ NHÂN QUẢ</h2>
+<h3>A. Sai phân lùi theo track phía gửi</h3>
+<p>Mỗi track detector được nhận diện bởi bộ khóa (sequence, agent, sender-track). Sau khi sắp xếp theo frame, vận tốc tại frame hiện tại chỉ dùng vị trí hiện tại và vị trí trước đó:</p>
+
+<div class="eq"><div class="math">
+  <math display="inline"><mover><mi>v</mi><mo>^</mo></mover><msub><mo> </mo><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>−</mo><msub><mi>p</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><mrow><mo>(</mo><msub><mi>f</mi><mi>i</mi></msub><mo>−</mo><msub><mi>f</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>)</mo><mi>Δt</mi></mrow></mfrac><mo>,</mo><mspace width=".6em"/><mi>Δt</mi><mo>=</mo><mn>0.1</mn><mtext> s.</mtext></math>
+</div><div class="num"></div></div>
+
+<p>Frame đầu tiên của mỗi track nhận vận tốc bằng 0. Khoảng cách frame <i>f</i><sub>i</sub> − <i>f</i><sub>i−1</sub> được giữ trong mẫu số khi track bị gián đoạn. Không dùng frame tương lai, ground-truth identity hoặc thông tin từ sequence khác. T0 tính lại vận tốc theo (1) và từ chối bảng đầu vào không khớp.</p>
+
+<h3>B. Bất biến dữ liệu</h3>
+<p>Tiền xử lý vận tốc không thay đổi box, confidence, covariance, channel fields, sequence role hoặc ground truth. Mã nguồn, bảng nguồn và bảng sau xử lý được định danh bằng SHA-256. Dữ liệu thiếu trong đặc trưng predictor được thay bằng median học riêng trên tập train; cột hoàn toàn thiếu nhận giá trị 0. Các estimator nhận vector đặc trưng đều dựa trên cây, vì vậy implementation không gọi StandardScaler.</p>
+
+<h3>C. Codec bản tin đối tượng</h3>
+<p>Candidate được lượng tử hóa trước cả tạo feature phản thực và cập nhật receiver. Miền lượng tử là [−128,128] m cho <i>x,y,z</i>, [−40,40] m/s cho <i>v<sub>x</sub>,v<sub>y</sub></i>, [0,20] m cho ba kích thước, [−π,π] cho yaw, [0,1] cho confidence và [0,16] cho σ<sub>pos</sub>, σ<sub>vel</sub>. Ground-truth ID không được mã hóa. Số bit trước khi đệm byte là</p>
+
+<div class="eq"><div class="math small">
+  32 + 24 + 3 + 3(16) + 3(12) + 12 + 2(12) + 8 + 2(8) = 203 bit.
+</div><div class="num"></div></div>
+
+<p>Bitstream được đệm lên 26 byte, tức <i>B</i><sub>pkt</sub> = 208 bit. Side information được giữ ngoài payload và không thay đổi trạng thái động học đã decode. Trong đó <span class="mono">agent_distance_m</span> được dùng làm đặc trưng khoảng cách sender–receiver; các biến <span class="mono">snr_db</span>, <span class="mono">p_loss</span>, <span class="mono">delay_ms</span>, <span class="mono">delivery_u</span> và các khóa bookkeeping không thuộc 34 feature của predictor.</p>
+</section>
+
+<section>
+<h2>III. NHÃN TEMPORAL UTILITY</h2>
+<h3>A. Task loss tracking tại một frame</h3>
+<p>Prediction và ground truth được ghép bằng Hungarian sau khi áp ngưỡng oriented 3-D IoU bằng 0,25. Với <i>N</i><sub>GT,t</sub> đối tượng thật, task loss là</p>
+
+<div class="eq"><div class="math">
+  ℒ<sub>t</sub> = [λ<sub>FN</sub>FN<sub>t</sub> + λ<sub>FP</sub>FP<sub>t</sub> + λ<sub>ID</sub>IDS<sub>t</sub> + λ<sub>loc</sub>Σ<sub>m∈M<sub>t</sub></sub>(1−IoU<sub>m</sub>)] / max(1,N<sub>GT,t</sub>).
+</div><div class="num"></div></div>
+
+<p>Cấu hình sử dụng λ<sub>FN</sub> = λ<sub>FP</sub> = λ<sub>loc</sub> = 1 và λ<sub>ID</sub> = 0. Ground truth chỉ xuất hiện khi tạo nhãn offline và khi đánh giá; nó không thuộc vector đặc trưng online.</p>
+
+<h3>B. Hai nhánh phản thực</h3>
+<p>Tại candidate <i>c</i> ở frame <i>t</i>, trạng thái tracker được sao chép thành hai nhánh. Nhánh <i>base</i> không nhận bản tin; nhánh <i>update</i> nhận bản tin sau phép encode–decode 208 bit. Trong các frame tiếp theo, hai nhánh nhận cùng ego detections và không nhận thêm bản tin phía gửi. Temporal utility được định nghĩa bởi</p>
+
+<div class="eq"><div class="math">
+  <i>y</i><sub>c,t</sub> = Σ<sup>H−1</sup><sub>h=0</sub> γ<sup>h</sup>[ℒ<sup>base</sup><sub>t+h</sub> − ℒ<sup>update(c)</sup><sub>t+h</sub>], &nbsp; H=5, γ=0.9.
+</div><div class="num"></div></div>
+
+<p>Nếu <i>y</i><sub>c,t</sub> &gt; 0, bản tin làm giảm loss; nếu bằng 0, bản tin trung tính; nếu âm, bản tin gây hại theo surrogate. Roll-in dùng receiver-only để nhãn không phụ thuộc vào một chính sách truyền đã học.</p>
+</section>
+
+<div class="figure wide">
+<svg viewBox="0 0 1200 650" role="img" aria-label="Kiến trúc mô hình đề xuất gồm huấn luyện offline và suy luận online">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0,10 4,0 8" fill="#243746"/></marker>
+    <marker id="arrowTrain" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0,10 4,0 8" fill="#65717b"/></marker>
+    <style>
+      .panel{fill:#fff;stroke:#1f2d38;stroke-width:1.6}.train{fill:#f4f5f6;stroke:#46545f;stroke-width:1.5}.online{fill:#edf4f8;stroke:#244b63;stroke-width:1.6}.head{fill:#fff;stroke:#244b63;stroke-width:1.5}.fusion{fill:#dbeaf2;stroke:#183f57;stroke-width:2}.act{fill:#eef1e8;stroke:#4b5a35;stroke-width:1.6}.h{font:700 20px 'Times New Roman';fill:#111}.hh{font:700 17px 'Times New Roman';fill:#111}.t{font:16px 'Times New Roman';fill:#111}.s{font:14px 'Times New Roman';fill:#222}.lane{font:700 21px 'Times New Roman';fill:#111}.a{stroke:#243746;stroke-width:2;fill:none;marker-end:url(#arrow)}.ad{stroke:#65717b;stroke-width:2;stroke-dasharray:8 6;fill:none;marker-end:url(#arrowTrain)}.split{stroke:#243746;stroke-width:1.8;fill:none}.tag{fill:#244b63}.wt{font:700 16px Arial;fill:white}.legend{font:14px 'Times New Roman';fill:#333}
+    </style>
+  </defs>
+
+  <rect class="panel" x="8" y="8" width="1184" height="267" rx="6"/>
+  <text class="lane" x="25" y="36">(a) Học giám sát phản thực và ước lượng mô hình — offline</text>
+
+  <rect class="train" x="25" y="58" width="185" height="76" rx="5"/>
+  <text class="h" x="117" y="84" text-anchor="middle">Dữ liệu nhân quả</text>
+  <text class="t" x="117" y="107" text-anchor="middle">detection hiện tại/quá khứ</text>
+  <text class="s" x="117" y="126" text-anchor="middle">+ GT chỉ để tạo nhãn</text>
+
+  <rect class="train" x="250" y="58" width="225" height="76" rx="5"/>
+  <text class="h" x="362" y="84" text-anchor="middle">Hai rollout tracker</text>
+  <text class="t" x="362" y="107" text-anchor="middle">base và update(c)</text>
+  <text class="s" x="362" y="126" text-anchor="middle">H = 5, γ = 0,9</text>
+
+  <rect class="train" x="515" y="58" width="170" height="76" rx="5"/>
+  <text class="h" x="600" y="84" text-anchor="middle">Nhãn utility</text>
+  <text class="t" x="600" y="109" text-anchor="middle">y = Σγʰ(ℒᵇ−ℒᵘ)</text>
+
+  <rect class="train" x="25" y="166" width="185" height="76" rx="5"/>
+  <text class="h" x="117" y="192" text-anchor="middle">Quan sát online</text>
+  <text class="t" x="117" y="215" text-anchor="middle">receiver belief + candidate</text>
+  <text class="s" x="117" y="234" text-anchor="middle">decode 208 bit + link distance</text>
+
+  <rect class="train" x="250" y="166" width="225" height="76" rx="5"/>
+  <text class="h" x="362" y="192" text-anchor="middle">Trích xuất đặc trưng</text>
+  <text class="t" x="362" y="215" text-anchor="middle">core 23-D / full 34-D</text>
+  <text class="s" x="362" y="234" text-anchor="middle">median fit riêng trên train</text>
+
+  <rect class="train" x="515" y="166" width="170" height="76" rx="5"/>
+  <text class="h" x="600" y="192" text-anchor="middle">Bảng huấn luyện</text>
+  <text class="t" x="600" y="215" text-anchor="middle">(x, y, sequence)</text>
+  <text class="s" x="600" y="234" text-anchor="middle">qᵢ cân bằng sequence</text>
+
+  <rect class="train" x="735" y="72" width="200" height="150" rx="5"/>
+  <text class="h" x="835" y="100" text-anchor="middle">Inner cross-fit ×3</text>
+  <text class="t" x="835" y="126" text-anchor="middle">fit R, A, D; ước lượng P</text>
+  <text class="t" x="835" y="149" text-anchor="middle">dự đoán held-out → zᵢ</text>
+  <line x1="755" y1="165" x2="915" y2="165" stroke="#8a949b"/>
+  <text class="s" x="835" y="187" text-anchor="middle">không dùng sequence</text>
+  <text class="s" x="835" y="207" text-anchor="middle">held-out để fit</text>
+
+  <rect class="train" x="985" y="72" width="185" height="150" rx="5"/>
+  <text class="h" x="1077" y="100" text-anchor="middle">Học hợp nhất</text>
+  <text class="t" x="1077" y="126" text-anchor="middle">Huber + sign + L2</text>
+  <text class="t" x="1077" y="149" text-anchor="middle">w ∈ simplex Δ₄</text>
+  <line x1="1005" y1="165" x2="1150" y2="165" stroke="#8a949b"/>
+  <text class="s" x="1077" y="187" text-anchor="middle">refit các head trên</text>
+  <text class="s" x="1077" y="207" text-anchor="middle">toàn bộ train hiện tại</text>
+
+  <path class="ad" d="M210 96 L250 96"/><path class="ad" d="M475 96 L515 96"/>
+  <path class="ad" d="M210 204 L250 204"/><path class="ad" d="M475 204 L515 204"/>
+  <path class="ad" d="M685 96 L710 96 L710 125 L735 125"/>
+  <path class="ad" d="M685 204 L710 204 L710 175 L735 175"/>
+  <path class="ad" d="M935 147 L985 147"/>
+
+  <rect class="panel" x="8" y="292" width="1184" height="322" rx="6"/>
+  <text class="lane" x="25" y="321">(b) Ước lượng utility và chấp hành truyền thông — online</text>
+
+  <rect class="online" x="25" y="390" width="185" height="92" rx="5"/>
+  <text class="h" x="117" y="417" text-anchor="middle">Đầu vào tại frame t</text>
+  <text class="t" x="117" y="437" text-anchor="middle">receiver tracker belief</text>
+  <text class="t" x="117" y="458" text-anchor="middle">+ decoded candidate</text>
+  <text class="s" x="117" y="477" text-anchor="middle">+ sender–receiver distance</text>
+
+  <rect class="online" x="245" y="390" width="190" height="92" rx="5"/>
+  <text class="h" x="340" y="417" text-anchor="middle">Feature extractor</text>
+  <text class="t" x="340" y="441" text-anchor="middle">34 đặc trưng dùng chung</text>
+  <text class="s" x="340" y="463" text-anchor="middle">core 23-D ⊂ full 34-D</text>
+
+  <rect class="head" x="485" y="337" width="245" height="57" rx="5"/>
+  <circle class="tag" cx="508" cy="365" r="16"/><text class="wt" x="502" y="371">R</text>
+  <text class="hh" x="535" y="359">Robust hurdle — core 23-D</text>
+  <text class="s" x="535" y="380">3 trạng thái + log-magnitude</text>
+
+  <rect class="head" x="485" y="405" width="245" height="57" rx="5"/>
+  <circle class="tag" cx="508" cy="433" r="16"/><text class="wt" x="502" y="439">A</text>
+  <text class="hh" x="535" y="427">Arithmetic hurdle — full 34-D</text>
+  <text class="s" x="535" y="448">3 trạng thái + mean magnitude</text>
+
+  <rect class="head" x="485" y="473" width="245" height="57" rx="5"/>
+  <circle class="tag" cx="508" cy="501" r="16"/><text class="wt" x="502" y="507">D</text>
+  <text class="hh" x="535" y="495">Direct signed regressor</text>
+  <text class="s" x="535" y="516">HistGradientBoosting, full 34-D</text>
+
+  <rect class="head" x="485" y="541" width="245" height="57" rx="5"/>
+  <circle class="tag" cx="508" cy="569" r="16"/><text class="wt" x="503" y="575">P</text>
+  <text class="hh" x="535" y="563">Signed magnitude prior</text>
+  <text class="s" x="535" y="584">p̄₊μ₊ − p̄₋μ₋</text>
+
+  <path class="a" d="M210 436 L245 436"/>
+  <path class="split" d="M435 436 L460 436 L460 365 L485 365"/>
+  <path class="split" d="M460 433 L485 433"/>
+  <path class="split" d="M460 436 L460 501 L485 501"/>
+  <path class="split" d="M460 436 L460 569 L485 569"/>
+
+  <rect class="fusion" x="780" y="397" width="190" height="112" rx="6"/>
+  <text class="h" x="875" y="426" text-anchor="middle">Hợp nhất utility có dấu</text>
+  <text class="t" x="875" y="455" text-anchor="middle">û(x) = wᵀ[fᴿ,fᴬ,fᴰ,fᴾ]</text>
+  <text class="s" x="875" y="480" text-anchor="middle">wⱼ ≥ 0,  Σwⱼ = 1</text>
+  <text class="s" x="875" y="500" text-anchor="middle">tham số đã khóa khi inference</text>
+
+  <path class="a" d="M730 365 L755 365 L755 425 L780 425"/>
+  <path class="a" d="M730 433 L780 433"/>
+  <path class="a" d="M730 501 L755 501 L755 477 L780 477"/>
+  <path class="a" d="M730 569 L755 569 L755 489 L780 489"/>
+
+  <rect class="act" x="1015" y="337" width="160" height="70" rx="5"/>
+  <text class="h" x="1095" y="363" text-anchor="middle">Gate &amp; ranking</text>
+  <text class="t" x="1095" y="387" text-anchor="middle">û &gt; 0; sắp giảm dần</text>
+  <rect class="act" x="1015" y="433" width="160" height="70" rx="5"/>
+  <text class="h" x="1095" y="459" text-anchor="middle">Bitrate &amp; channel</text>
+  <text class="t" x="1095" y="483" text-anchor="middle">token bucket, 208 bit</text>
+  <rect class="act" x="1015" y="529" width="160" height="70" rx="5"/>
+  <text class="h" x="1095" y="555" text-anchor="middle">Receiver tracker</text>
+  <text class="t" x="1095" y="579" text-anchor="middle">batch Hungarian update</text>
+
+  <path class="a" d="M970 453 L992 453 L992 372 L1015 372"/>
+  <path class="a" d="M1095 407 L1095 433"/>
+  <path class="a" d="M1095 503 L1095 529"/>
+
+  <path class="ad" d="M1077 222 L1077 264 L755 264 L755 349 L730 349"/>
+  <text class="legend" x="780" y="283">tham số học offline</text>
+  <line x1="28" y1="630" x2="75" y2="630" class="a"/><text class="legend" x="84" y="635">luồng online</text>
+  <line x1="225" y1="630" x2="272" y2="630" class="ad"/><text class="legend" x="281" y="635">huấn luyện / chuyển tham số</text>
+</svg>
+<div class="caption"><b>Kiến trúc phương pháp đề xuất.</b> Nhánh (a) tạo supervision phản thực và học toàn bộ tham số chỉ trên train; nhánh (b) dùng mô hình đã khóa để ước lượng utility, phân bổ kênh và cập nhật tracker mà không truy cập ground truth.</div>
+</div>
+
+<section>
+<h2>IV. ĐẶC TRƯNG TẠI THỜI ĐIỂM QUYẾT ĐỊNH</h2>
+<p>Predictor sử dụng 34 đặc trưng được tính từ belief của receiver, candidate phía gửi và quan hệ tương đối giữa hai phía. Tọa độ tuyệt đối candidate, ground truth và biến kênh không được đưa vào predictor.</p>
+
+<div class="table-wrap">
+  <div class="table-title">Nhóm đặc trưng online</div>
+  <table>
+    <thead><tr><th>Nhóm</th><th>Đặc trưng</th></tr></thead>
+    <tbody>
+      <tr><td>Belief receiver (7)</td><td>covariance trace, position/velocity std, track age, missed count, time since external, track-present flag.</td></tr>
+      <tr><td>Association (3)</td><td>association distance, innovation norm, NIS.</td></tr>
+      <tr><td>Candidate và link (8)</td><td>σ<sub>pos</sub>, σ<sub>vel</sub>, confidence, receiver/candidate/relative speed, candidate range, sender–receiver distance.</td></tr>
+      <tr><td>Hình học (5)</td><td>length, width, height, sin(yaw), cos(yaw).</td></tr>
+      <tr><td>Quan hệ box (11)</td><td>receiver confidence, confidence difference, receiver box IoU, z difference, ba log-ratio kích thước, yaw agreement, longitudinal/lateral innovation, position variance ratio.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Một view lõi giữ 23 đặc trưng đầu; view đầy đủ dùng cả 34 đặc trưng. Receiver box IoU là IoU giữa candidate đã decode và box của track receiver, không phải IoU với ground truth. Khi không có track receiver trong gate liên kết, 11 đặc trưng quan hệ box nhận 0 và các đặc trưng belief dùng giá trị mặc định của tracker. Mỗi fold tự học median từ phần train. Bất kỳ giá trị ±∞ nào được đổi thành missing trước khi impute.</p>
+</section>
+
+<section>
+<h2>V. ENSEMBLE UTILITY CÓ DẤU</h2>
+<h3>A. Cân bằng đóng góp của sequence</h3>
+<p>Để sequence dài không chi phối tiêu chuẩn chia cây, mẫu <i>i</i> thuộc sequence <i>s</i> nhận trọng số</p>
+
+<div class="eq"><div class="math">
+  <i>q</i><sub>i</sub> = <i>N</i> / (<i>S n</i><sub>s</sub>),
+</div><div class="num"></div></div>
+
+<p class="where">trong đó <i>N</i> là tổng số mẫu, <i>S</i> là số sequence và <i>n</i><sub>s</sub> là số mẫu của sequence <i>s</i>. Do đó mỗi sequence có cùng tổng trọng số.</p>
+
+<h3>B. Hai đầu hurdle</h3>
+<p>Mỗi đầu hurdle học ba trạng thái <span class="nowrap">{âm, 0, dương}</span> bằng ExtraTreesClassifier, sau đó ước lượng riêng độ lớn utility dương và âm. Score của view <i>k</i> là</p>
+
+<div class="eq"><div class="math">
+  <i>f</i><sub>k</sub>(<b>x</b>) = <i>p</i><sub>k,+</sub>(<b>x</b>)<i>m</i><sub>k,+</sub>(<b>x</b>) − <i>p</i><sub>k,−</sub>(<b>x</b>)<i>m</i><sub>k,−</sub>(<b>x</b>).
+</div><div class="num"></div></div>
+
+<p>Với mỗi dấu, scale = max{median độ lớn trên train, 10<sup>−3</sup>}. Đầu <i>R</i> dùng view 23 chiều. Partition magnitude được học trên log(1 + <i>m</i>/scale), sau đó dự đoán log của rừng được chặn dưới tại 0 và ánh xạ ngược bằng scale·expm1(·). Đầu <i>A</i> dùng view 34 chiều; cây vẫn chia theo log-magnitude nhưng dự đoán bằng trung bình có trọng số của magnitude trong đơn vị gốc tại lá. Mỗi expert độ lớn chỉ được fit khi lớp dấu tương ứng có ít nhất max(50, 2·min-leaf) mẫu; nếu thiếu, code trả về trung bình độ lớn có trọng số trên train. Trạng thái 0 có đóng góp đúng bằng 0.</p>
+
+<h3>C. Hồi quy trực tiếp và prior</h3>
+<p>Đầu <i>D</i> là HistGradientBoostingRegressor học trực tiếp utility có dấu bằng squared error và trọng số cân bằng sequence <i>q</i><sub>i</sub>. Đầu prior sử dụng xác suất trung bình của hai hurdle head:</p>
+
+<div class="eq"><div class="math">
+  <i>f</i><sub>P</sub>(<b>x</b>) = p̄<sub>+</sub>(<b>x</b>)μ<sub>+</sub> − p̄<sub>−</sub>(<b>x</b>)μ<sub>−</sub>, &nbsp; p̄<sub>r</sub> = [p<sub>R,r</sub> + p<sub>A,r</sub>]/2.
+</div><div class="num"></div></div>
+
+<p>μ<sub>+</sub> và μ<sub>−</sub> lần lượt là trung bình theo trọng số cân bằng sequence <i>q</i><sub>i</sub> của utility dương và độ lớn utility âm trong train hiện tại.</p>
+
+<h3>D. Score tổng hợp</h3>
+<p>Đặt <b>f</b>(<b>x</b>) = [<i>f</i><sub>R</sub>, <i>f</i><sub>A</sub>, <i>f</i><sub>D</sub>, <i>f</i><sub>P</sub>]<sup>T</sup>. Score cuối là</p>
+
+<div class="eq"><div class="math">
+  û(<b>x</b>) = <b>w</b><sup>T</sup><b>f</b>(<b>x</b>), &nbsp; <i>w</i><sub>j</sub> ≥ 0, &nbsp; Σ<sub>j=1</sub><sup>4</sup><i>w</i><sub>j</sub> = 1.
+</div><div class="num"></div></div>
+
+<p>Score này là đại lượng xếp hạng utility được tối ưu theo mục tiêu kết hợp; nó không được giả định là một ước lượng trung bình có điều kiện không chệch.</p>
+</section>
+
+<section>
+<h2>VI. HỌC TRỌNG SỐ BẰNG INNER CROSSFIT</h2>
+<p>Phần train hiện tại được chia thành ba fold theo sequence bằng thứ tự hash xác định từ seed. Ở mỗi lượt, toàn bộ các head, median và prior được khởi tạo mới trên hai fold; fold thứ ba chỉ dùng để tạo vector score <b>z</b><sub>i</sub>. Mỗi mẫu train vì vậy có một dự đoán inner-OOF từ mô hình chưa học sequence của nó.</p>
+
+<p>Đặt <i>I</i> = {<i>i</i>: <i>y</i><sub>i</sub> ≠ 0}, q̃<sub>i</sub> = <i>q</i><sub>i</sub>/Σ<sub>j</sub><i>q</i><sub>j</sub>, và</p>
+
+<div class="eq"><div class="math">
+  τ = max{0.05, weighted-median<sub>i∈I</sub>(|<i>y</i><sub>i</sub>|)}.
+</div><div class="num"></div></div>
+
+<p>Nếu <i>I</i> rỗng, code đặt trực tiếp τ = 0,05 và bỏ hạng sign-logistic.</p>
+
+<p>Trọng số ensemble được giải trên simplex Δ<sub>4</sub>:</p>
+
+<div class="eq"><div class="math small">
+  min<sub><b>w</b>∈Δ<sub>4</sub></sub> Σ<sub>i</sub>q̃<sub>i</sub>H((<b>z</b><sub>i</sub><sup>T</sup><b>w</b>−<i>y</i><sub>i</sub>)/τ)<br>
+  + 0.25 Σ<sub>i∈I</sub>[q<sub>i</sub>/Σ<sub>k∈I</sub>q<sub>k</sub>] log(1+exp[−sign(<i>y</i><sub>i</sub>)<b>z</b><sub>i</sub><sup>T</sup><b>w</b>/τ])<br>
+  + 0.05 ‖<b>w</b>−(0.5,0.5,0,0)<sup>T</sup>‖<sub>2</sub><sup>2</sup>.
+</div><div class="num"></div></div>
+
+<p>Trong đó H(<i>r</i>) = <i>r</i><sup>2</sup>/2 nếu |<i>r</i>| ≤ 1 và H(<i>r</i>) = |<i>r</i>| − 1/2 nếu ngược lại. Hạng thứ nhất kiểm soát sai số utility bền vững với ngoại lai; hạng thứ hai phạt dự đoán sai dấu; hạng cuối regularize về prior cân bằng của hai hurdle head. SLSQP dùng gradient giải tích, tối đa 500 vòng và <span class="mono">ftol=10<sup>−10</sup></span>. Nếu tối ưu không hội tụ hoặc làm xấu mục tiêu so với điểm khởi tạo, quá trình fit dừng.</p>
+
+<div class="algorithm">
+  <div class="alg-title"><b>Thuật toán 1</b> — Huấn luyện một mô hình utility</div>
+  <ol>
+    <li>Nhận bảng nhãn của các sequence được phép train.</li>
+    <li>Tính <i>q</i><sub>i</sub>; chia ba inner fold theo sequence.</li>
+    <li>Với mỗi fold: fit mới các đầu <i>R</i>, <i>A</i>, <i>D</i> và ước lượng prior trên inner-train; dự đoán inner-held-out.</li>
+    <li>Ghép score thành phần thành <b>z</b><sub>i</sub>; giải bài toán tối ưu simplex ở trên để nhận <b>w</b>.</li>
+    <li>Refit <i>R</i>, <i>A</i>, <i>D</i> và ước lượng lại prior trên toàn bộ train hiện tại.</li>
+    <li>Lưu model, median, prior, <b>w</b>, seed và audit tập sequence.</li>
+  </ol>
+</div>
+
+<div class="table-wrap">
+  <div class="table-title">Siêu tham số predictor đã cố định</div>
+  <table>
+    <thead><tr><th>Khối</th><th>Cấu hình</th></tr></thead>
+    <tbody>
+      <tr><td>ExtraTrees</td><td>400 cây; depth 10; min leaf 20; max features 0,65.</td></tr>
+      <tr><td>HistGradientBoosting</td><td>160 vòng; learning rate 0,05; 15 lá; min leaf 30; L2 = 10; không early stopping.</td></tr>
+      <tr><td>Inner crossfit</td><td>3 fold theo sequence.</td></tr>
+      <tr><td>Outer OOF</td><td>5 fold theo sequence.</td></tr>
+      <tr><td>Seed</td><td>20260728; offset xác định cho từng fold/head.</td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<section>
+<h2>VII. SUY LUẬN VÀ LẬP LỊCH TRUYỀN</h2>
+<h3>A. Token bucket</h3>
+<p>Mỗi sequence có token bucket độc lập, khởi tạo rỗng, sức chứa bốn packet. Tại mỗi frame:</p>
+
+<div class="eq"><div class="math">
+  <i>b</i><sub>t</sub><sup>+</sup> = min{4<i>B</i><sub>pkt</sub>, <i>b</i><sub>t−1</sub> + <i>RΔt</i>}, &nbsp; <i>k</i><sub>t</sub> = ⌊<i>b</i><sub>t</sub><sup>+</sup>/<i>B</i><sub>pkt</sub>⌋.
+</div><div class="num"></div></div>
+
+<p>Các candidate có û(<b>x</b>) &gt; 0 được sắp xếp giảm dần theo score; chọn tối đa <i>k</i><sub>t</sub> candidate. Sau khi chọn <i>m</i><sub>t</sub> packet:</p>
+
+<div class="eq"><div class="math">
+  <i>b</i><sub>t</sub> = <i>b</i><sub>t</sub><sup>+</sup> − <i>m</i><sub>t</sub><i>B</i><sub>pkt</sub>, &nbsp; <i>B</i><sub>pkt</sub>=208.
+</div><div class="num"></div></div>
+
+<p>Bản tin được xem là đến đúng hạn khi <span class="mono">delivery_u &gt; p_loss</span> và delay ≤ 120 ms. Token vẫn bị trừ cho packet đã gửi nhưng bị mất hoặc đến muộn. Các bản tin đến cùng frame được cập nhật theo batch Hungarian để một track receiver không bị cập nhật tuần tự nhiều lần trong cùng batch.</p>
+
+<h3>B. Receiver tracker</h3>
+<p>Receiver dùng Kalman tracker vận tốc không đổi với trạng thái <b>s</b> = [<i>x,y,v<sub>x</sub>,v<sub>y</sub></i>]<sup>T</sup>, Δ<i>t</i> = 0,1 s và độ lệch chuẩn gia tốc quá trình σ<sub>a</sub> = 1,2. Mô hình chuyển trạng thái và nhiễu quá trình là</p>
+
+<div class="eq"><div class="math small">
+  <b>F</b> = [[1,0,Δt,0],[0,1,0,Δt],[0,0,1,0],[0,0,0,1]], &nbsp;
+  <b>Q</b> = σ<sub>a</sub><sup>2</sup><b>GG</b><sup>T</sup>, &nbsp;
+  <b>G</b> = [[Δt<sup>2</sup>/2,0],[0,Δt<sup>2</sup>/2],[Δt,0],[0,Δt]].
+</div><div class="num"></div></div>
+
+<p>Measurement là [<i>x,y,v<sub>x</sub>,v<sub>y</sub></i>]<sup>T</sup> với covariance diag(σ<sub>pos</sub><sup>2</sup>, σ<sub>pos</sub><sup>2</sup>, σ<sub>vel</sub><sup>2</sup>, σ<sub>vel</sub><sup>2</sup>). Track mới có position/velocity standard deviation tối thiểu lần lượt 4 m và 3 m/s; track bị xóa sau hơn 8 frame missed. Feature extractor tìm track gần nhất trong gate tâm 5 m. Khi cập nhật ego hoặc một batch bản tin ngoài, code đặt các cạnh xa hơn 5 m thành vô hiệu trước Hungarian, cập nhật Kalman cho các cặp hợp lệ và spawn detection chưa ghép. Trạng thái box 3-D và confidence giữ measurement hợp lệ gần nhất qua các bước predict.</p>
+
+<h3>C. Chu trình suy luận tại một frame</h3>
+
+<div class="algorithm">
+  <div class="alg-title"><b>Thuật toán 2</b> — Suy luận online tại frame <i>t</i></div>
+  <ol>
+    <li>Predict tracker; cập nhật bằng ego detections.</li>
+    <li>Encode–decode mỗi candidate và trích xuất 34 đặc trưng.</li>
+    <li>Tính bốn score thành phần và û bằng công thức hợp nhất utility.</li>
+    <li>Bỏ candidate có û ≤ 0; xếp hạng phần còn lại.</li>
+    <li>Bổ sung token bằng công thức token bucket; lấy tối đa <i>k</i><sub>t</sub> candidate.</li>
+    <li>Trừ token, mô phỏng delivery, rồi batch-update tracker.</li>
+  </ol>
+</div>
+</section>
+
+<section>
+<h2>VIII. PIPELINE HUẤN LUYỆN VÀ ĐÁNH GIÁ</h2>
+<h3>A. Validation cố định</h3>
+<p>Hai mươi lăm sequence development được gán role cố định: 15 train và 10 validation. Pha T2 fit mô hình chỉ trên 15 train rồi đánh giá predictor trên 10 validation. Pha T3 replay receiver-only, all-object, Temporal-TU và bốn baseline trên toàn bộ rate grid của 10 validation sequence. Pha T4 tính paired confidence interval cho primary và frontier, đồng thời chạy temporal oracle ở các rate báo cáo để đo headroom chẩn đoán.</p>
+
+<h3>B. Outer OOF theo sequence</h3>
+<p>T5 chia cả 25 sequence thành năm outer fold. Mỗi lượt khởi tạo một mô hình mới trên 20 sequence và dự đoán/replay đúng 5 sequence chưa tham gia fit. Ba inner fold của Thuật toán 1 luôn nằm hoàn toàn trong 20 outer-train sequence. Dự đoán và trajectory từ năm lượt được ghép lại để mỗi sequence có đúng một kết quả outer-held-out.</p>
+
+<div class="note"><b>Phân biệt hai tầng fold:</b> ba inner fold dùng để học <b>w</b> trong một mô hình; năm outer fold dùng để đánh giá OOF toàn phương pháp. Nhãn của outer-held-out không đi vào median, prior, cây hoặc trọng số của mô hình đang đánh giá nó.</div>
+
+<h3>C. Channel stress và mô hình cuối</h3>
+<p>Pha T6 giữ nguyên mô hình fixed-validation từ T2 và scheduler, thay đổi delay {0, 100, 300, 500, 1000} ms cùng packet loss {0; 0,1; 0,3} tại ngân sách mục tiêu 140 bit/s. Pha T7 fit lại kiến trúc đã cố định trên toàn bộ 25 development sequence, lưu mô hình cuối, training audit, bảng gate và các bảng dùng cho báo cáo.</p>
+
+<p>Script external-test chỉ chạy sau khi artifact T7 hoàn tất. Nó yêu cầu đúng 9 sequence thuộc official val nhưng được gán role test, không trùng 25 sequence huấn luyện. Mô hình và 34 feature được load nguyên trạng; không refit, calibrate, chọn threshold, rate hoặc kiến trúc trên test. Ground truth test chỉ được dùng để sinh <i>y</i> phục vụ chấm predictor và để tính AMOTA/CI sau suy luận. Vì bộ này đã từng được xem trong thí nghiệm trước, code đánh dấu <span class="mono">previously_seen</span>, không coi là fresh confirmation.</p>
+
+<div class="table-wrap">
+  <div class="table-title">Pha thực thi và artifact tương ứng</div>
+  <table>
+    <thead><tr><th>Pha</th><th>Thao tác được code thực hiện</th></tr></thead>
+    <tbody>
+      <tr><td>T0</td><td>Audit schema, role 15/10, causal velocity, 208 bit và run signature.</td></tr>
+      <tr><td>T1</td><td>Sinh/audit nhãn H=5, γ=0,9 cho từng sequence.</td></tr>
+      <tr><td>T2</td><td>Fit 15 train; predictor metrics trên 10 validation.</td></tr>
+      <tr><td>T3</td><td>Replay fixed-validation trên toàn bộ rate grid.</td></tr>
+      <tr><td>T4</td><td>Primary/frontier CI, operating points và oracle headroom.</td></tr>
+      <tr><td>T5</td><td>Outer OOF ×5: predictor, replay, CI và budget utilization.</td></tr>
+      <tr><td>T6</td><td>15 kịch bản channel stress bằng mô hình T2.</td></tr>
+      <tr><td>T7</td><td>Refit 25 sequence; model cuối, gate decision và paper tables.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="note"><b>Tên pha và tên gate là hai lớp khác nhau.</b> Ví dụ, pha thực thi T5 tạo cả ba bằng chứng OOF; khi tổng hợp quyết định, chúng lần lượt được đặt tên gate T5, T6 và T7.</div>
+</section>
+
+<section>
+<h2>IX. THƯỚC ĐO VÀ QUY TẮC QUYẾT ĐỊNH</h2>
+<h3>A. Predictor validity</h3>
+<p>Spearman đo thứ tự giữa <i>y</i> và û; AUROC dùng score cuối û để phân biệt <i>y</i> &gt; 0 với <i>y</i> ≤ 0. Predictor PASS khi đồng thời ρ ≥ 0,20 và AUROC ≥ 0,62. MAE và RMSE dùng score cuối; classifier AUROC và Brier score chỉ là chẩn đoán của xác suất có lợi trung bình p̄<sub>+</sub> từ hai hurdle head. Bảng calibration chia theo tối đa 10 quantile của score dự đoán.</p>
+
+<h3>B. Tracking validity</h3>
+<p>Evaluator giữ car/truck ground truth và prediction thuộc vehicle/car/truck trong vùng <i>x</i> ∈ [−15,100] m, <i>y</i> ∈ [−80,80] m. Ghép cặp dùng oriented 3-D IoU ≥ 0,25. Score của một trajectory là confidence trung bình của track đó. Cấu hình dùng lưới 41 mức recall theo AB3DMOT; mức recall 0 bị loại khỏi tổng AMOTA và mẫu số trung bình là 40.</p>
+
+<p>Primary so sánh AMOTA tại <i>ngân sách mục tiêu</i> <i>R</i> = 140 bit/s; bitrate thực đạt được có thể thấp hơn do gate û &gt; 0. Với frontier, ở từng sequence và từng cặp method–baseline, code sắp theo bitrate thực, giữ metric tốt nhất tại bitrate trùng, lấy bao trên đơn điệu bằng cumulative maximum, nội suy tuyến tính trên miền bitrate chung [<i>b</i><sub>lo</sub>,<i>b</i><sub>hi</sub>] rồi tính</p>
+
+<div class="eq"><div class="math">
+  <i>A</i><sub>s</sub> = [1/(<i>b</i><sub>hi</sub>−<i>b</i><sub>lo</sub>)] ∫<sup><i>b</i><sub>hi</sub></sup><sub><i>b</i><sub>lo</sub></sub> <i>F</i><sub>s</sub>(<i>b</i>) d<i>b</i>.
+</div><div class="num"></div></div>
+
+<p>Sequence không có miền hỗ trợ chung dương bị loại khỏi phép so sánh frontier và được ghi rõ trong support table. Tích phân được tính bằng quy tắc hình thang trên hợp các mốc bitrate của hai đường cong và hai đầu miền.</p>
+
+<p>Với baseline <i>b</i> và sequence <i>s</i>, hiệu ứng ghép cặp là</p>
+
+<div class="eq"><div class="math">
+  <i>d</i><sub>s,b</sub> = <i>M</i><sub>s,Temporal−TU</sub> − <i>M</i><sub>s,b</sub>.
+</div><div class="num"></div></div>
+
+<p>Bootstrap lấy mẫu lại theo sequence 2.000 lần, mức tin cậy 95%. Một phép so sánh PASS khi cận dưới CI của trung bình <i>d</i><sub>s,b</sub> lớn hơn 0. Primary hoặc frontier chỉ PASS khi điều kiện này đúng với cả bốn baseline: uncertainty, innovation, KLD và ECD.</p>
+
+<div class="table-wrap">
+  <div class="table-title">Gate quyết định được tổng hợp ở pha T7</div>
+  <table>
+    <thead><tr><th>Gate</th><th>Bằng chứng và điều kiện</th></tr></thead>
+    <tbody>
+      <tr><td>T0</td><td>Protocol integrity.</td></tr>
+      <tr><td>T1</td><td>Nhãn temporal H=5, γ=0,9.</td></tr>
+      <tr><td>T2</td><td>Fixed-val predictor: ρ ≥ 0,20 và AUROC ≥ 0,62.</td></tr>
+      <tr><td>T3</td><td>Fixed-val primary AMOTA: CI low &gt; 0 với 4/4 baseline.</td></tr>
+      <tr><td>T4</td><td>Fixed-val frontier AMOTA: CI low &gt; 0 với 4/4 baseline.</td></tr>
+      <tr><td>T5</td><td>OOF predictor: ρ ≥ 0,20 và AUROC ≥ 0,62.</td></tr>
+      <tr><td>T6</td><td>OOF primary AMOTA: CI low &gt; 0 với 4/4 baseline.</td></tr>
+      <tr><td>T7</td><td>OOF frontier AMOTA: CI low &gt; 0 với 4/4 baseline.</td></tr>
+      <tr><td>T8</td><td>Fresh external primary và frontier; chỉ applicable khi dữ liệu được khai báo fresh.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Trạng thái method-locked yêu cầu toàn bộ T0–T7 PASS. T8 không tham gia điều kiện khóa phương pháp; nó chỉ nâng mức bằng chứng lên confirmatory khi có dữ liệu external thực sự fresh.</p>
+</section>
+
+<section>
+<h2>X. KIỂM SOÁT LEAKAGE VÀ TÁI LẬP</h2>
+<ul>
+  <li>Velocity chỉ dùng detection hiện tại và quá khứ trong cùng sender-track.</li>
+  <li>Ground truth chỉ tạo nhãn offline và đo tracking; không nằm trong feature online.</li>
+  <li>Absolute candidate coordinates không thuộc 34 feature.</li>
+  <li>Median, magnitude scale, class model, regressors, prior và <b>w</b> chỉ fit trên train hiện tại.</li>
+  <li>Không dùng AMOTA, validation target, outer-held-out hoặc role-test target để chọn trọng số.</li>
+  <li>Split theo sequence, không chia ngẫu nhiên theo hàng hoặc frame.</li>
+  <li>Config, code và input có run signature; checkpoint chỉ resume khi chữ ký và checksum khớp.</li>
+  <li>Seed, fold membership và các artifact bắt buộc của từng checkpoint được lưu để audit.</li>
+</ul>
+
+<h3>A. Giới hạn phương pháp</h3>
+<p>Temporal label là lợi ích cục bộ của một update dưới receiver-only roll-in; tổng các utility cục bộ không đồng nhất với AMOTA toàn trajectory vì quyết định truyền có tương tác theo thời gian. Ngưỡng û &gt; 0 có thể làm token bucket chưa được dùng hết khi score thiên âm. Vận tốc sai phân lùi bảo đảm không nhìn vị trí tương lai, nhưng chưa mô hình hóa riêng bù ego-motion giữa các frame. Ensemble tối ưu utility và dấu; nó không trực tiếp tối ưu AMOTA.</p>
+</section>
+
+<section>
+<h2>XI. TÓM TẮT PHƯƠNG PHÁP</h2>
+<p>SubmissionLock v1.5.2-r3 biến bài toán truyền bản tin V2U thành dự đoán temporal utility có dấu. Nhãn được xây dựng bằng chênh lệch task loss của hai nhánh tracking trong năm frame. Ba mươi bốn đặc trưng online đi vào ensemble bốn thành phần; trọng số được học bằng inner sequence crossfit và một mục tiêu Huber–sign trên simplex. Score dương điều khiển xếp hạng trong token bucket 208 bit trước khi bản tin đến được ghép batch vào Kalman tracker. Validation cố định, outer OOF, channel stress và role-test được tách rõ để mọi kết luận tracking đều xuất phát từ sequence không tham gia fit của mô hình tương ứng.</p>
+</section>
+
+<section class="references">
+<h2>PHỤ LỤC: ÁNH XẠ TRIỂN KHAI</h2>
+<p>[A1] Causal preprocessing: <span class="mono">src/rba_v2u/causal_observations.py</span>.</p>
+<p>[A2] Codec 208 bit: <span class="mono">src/rba_v2u/codec.py</span>.</p>
+<p>[A3] Temporal labels và feature schema: <span class="mono">src/rba_v2u/temporal_learning.py</span>, <span class="mono">src/rba_v2u/submission_features.py</span>.</p>
+<p>[A4] Signed hurdle heads: <span class="mono">src/rba_v2u/submission_predictor.py</span>, <span class="mono">src/rba_v2u/submission_blend.py</span>.</p>
+<p>[A5] Inner-crossfitted ensemble và hàm mục tiêu: <span class="mono">src/rba_v2u/submission_risk.py</span>.</p>
+<p>[A6] Receiver tracker, token bucket và replay: <span class="mono">src/rba_v2u/tracker.py</span>, <span class="mono">src/rba_v2u/task_utility.py</span>, <span class="mono">src/rba_v2u/task_experiment.py</span>.</p>
+<p>[A7] Tracking evaluator: <span class="mono">src/rba_v2u/tracking_evaluation.py</span>.</p>
+<p>[A8] Pha T0–T7, paired bootstrap và gate: <span class="mono">tools/run_submission_lock_pipeline.py</span>.</p>
+<p>[A9] Frozen role-test: <span class="mono">tools/run_frozen_external_test.py</span>.</p>
+<p>[A10] Cấu hình đóng băng: <span class="mono">configs/task_utility_submission_lock_v1_5_2_r3.yaml</span>.</p>
+</section>
+
+</main>
+</body>
+</html>
