@@ -1,0 +1,17 @@
+{
+  "registered_at": "2026-09-08T03:00:03.544468+00:00",
+  "version": "1.5.2",
+  "design_informed_by": [
+    "1.5",
+    "1.5.1"
+  ],
+  "development_status": "previously_seen",
+  "robust_blend_weight": 0.5,
+  "weight_selection": "none_fixed_before_v152_evaluation",
+  "design_sha256": "0df44d22eefa3297f99d65efb65b2cb3b6768e19d49db2b5a24d8ddb2504175f",
+  "code_sha256": "828f0a5ca3acde6f5b4f7308aa8f5949f473032b74e064e318292ebe7594222a",
+  "config_sha256": "72a8781d75dbcaf8d2dd47e4cb2c6ebaf5831cf1d3b5e0b02d51d5ead3501acd",
+  "ground_truth_sha256": "d3dad2fc57aa3e24a3f3151b4bed287383d25db2630461bc7e46707f5f80eb57",
+  "observations_sha256": "87119eeb754268d679a94aae545dba39257e67ce90d6b6867775418fc59ae4a8",
+  "run_signature": "ce396ff3a7666e56995953985eb751cc19d98d7c86c6ea3e4dd90a691dbaafe9"
+}

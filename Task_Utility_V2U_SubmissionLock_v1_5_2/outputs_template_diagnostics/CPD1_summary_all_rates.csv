@@ -1,0 +1,1 @@
+bitrate_bps,bits_total,delivered_score_sum,delivery_rate,diagnostic_only,n_candidates,n_delivered,n_frames,n_oracle_nonpositive,n_oracle_positive,n_sent,oracle_positive_fraction,packet_bits,policy,positive_only,precision,quality_score,rate_bps_target,recall,rmse_position_m,selected_score_sum,send_rate,uses_ground_truth_online

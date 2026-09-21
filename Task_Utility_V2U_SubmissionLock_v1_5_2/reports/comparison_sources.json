@@ -1,0 +1,52 @@
+[
+  {
+    "version": "1.5",
+    "path": "/media/icnlab/Data/Thang/rba_semantic/Task_Utility_V2U_SubmissionLock_v1_5/work_real/SUBMISSION_LOCK_v1_5/TEMPORAL_LOCK_COMPLETE.json",
+    "sha256": "9a534ace29e820538b2fa6297a94a8fb9d2f8ae346691d1547003b61077a0a7a"
+  },
+  {
+    "version": "1.5",
+    "path": "/media/icnlab/Data/Thang/rba_semantic/Task_Utility_V2U_SubmissionLock_v1_5/work_real/SUBMISSION_LOCK_v1_5/T2_submission_predictor/T2_validation_metrics.csv",
+    "sha256": "5ae79b3870ade849cf3f895008ebd5667a63fe0bbfa946bf2e129a4f8a9eb47a"
+  },
+  {
+    "version": "1.5",
+    "path": "/media/icnlab/Data/Thang/rba_semantic/Task_Utility_V2U_SubmissionLock_v1_5/work_real/SUBMISSION_LOCK_v1_5/T5_crossfit/T5_OOF_predictor_validity.json",
+    "sha256": "3aa5f55551a82825b5dd7fa3416ab6f606082ff204146867038d4f9f40d7b053"
+  },
+  {
+    "version": "1.5",
+    "path": "/media/icnlab/Data/Thang/rba_semantic/Task_Utility_V2U_SubmissionLock_v1_5/work_real/SUBMISSION_LOCK_v1_5/T5_crossfit/T5_OOF_primary_paired_CI.csv",
+    "sha256": "f5163339f26bb9e4947fc759dd1f679e28d611d61062a09d6e57ce87cbe3d5ff"
+  },
+  {
+    "version": "1.5",
+    "path": "/media/icnlab/Data/Thang/rba_semantic/Task_Utility_V2U_SubmissionLock_v1_5/work_real/SUBMISSION_LOCK_v1_5/T5_crossfit/T5_OOF_frontier_paired_CI.csv",
+    "sha256": "2bc5888126eea1b5a836be491b2878e4f2207713f5cff0c8bdae30b34aa1961f"
+  },
+  {
+    "version": "1.5.1",
+    "path": "/media/icnlab/Data/Thang/rba_semantic/Task_Utility_V2U_SubmissionLock_v1_5_1/work_real/SUBMISSION_LOCK_v1_5_1/TEMPORAL_LOCK_COMPLETE.json",
+    "sha256": "d04fc9ae24c8ae6a2c20c11dc01f9b0b2c165fde28964e04aef9c276be7051c1"
+  },
+  {
+    "version": "1.5.1",
+    "path": "/media/icnlab/Data/Thang/rba_semantic/Task_Utility_V2U_SubmissionLock_v1_5_1/work_real/SUBMISSION_LOCK_v1_5_1/T2_submission_predictor/T2_validation_metrics.csv",
+    "sha256": "4289bd8be303b20ff0f2bf877418d73014ff606f41f5bc235f3a5295f4daefcf"
+  },
+  {
+    "version": "1.5.1",
+    "path": "/media/icnlab/Data/Thang/rba_semantic/Task_Utility_V2U_SubmissionLock_v1_5_1/work_real/SUBMISSION_LOCK_v1_5_1/T5_crossfit/T5_OOF_predictor_validity.json",
+    "sha256": "2523572195528f359d1fa72c04797fb0931be81b7bbb950231a59bcf08b492ee"
+  },
+  {
+    "version": "1.5.1",
+    "path": "/media/icnlab/Data/Thang/rba_semantic/Task_Utility_V2U_SubmissionLock_v1_5_1/work_real/SUBMISSION_LOCK_v1_5_1/T5_crossfit/T5_OOF_primary_paired_CI.csv",
+    "sha256": "8037b66dd8e511b267ade55b8a80678cd8ffd747e478883ebc2799ade2776ba5"
+  },
+  {
+    "version": "1.5.1",
+    "path": "/media/icnlab/Data/Thang/rba_semantic/Task_Utility_V2U_SubmissionLock_v1_5_1/work_real/SUBMISSION_LOCK_v1_5_1/T5_crossfit/T5_OOF_frontier_paired_CI.csv",
+    "sha256": "81d77e87b0a1c87ed927f39b52b59cf54d30de03e4ece641faedf4a54d4af6db"
+  }
+]

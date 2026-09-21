@@ -1,0 +1,1 @@
+bitrate_bps,bits_total,delivered_score_sum,delivery_rate,diagnostic_note,diagnostic_only,n_candidates,n_delivered,n_frames,n_sent,packet_bits,policy,positive_only,precision,quality_score,rate_bps_target,recall,rmse_position_m,selected_score_sum,send_rate
