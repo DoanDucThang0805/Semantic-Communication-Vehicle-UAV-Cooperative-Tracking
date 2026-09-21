@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Báo cáo kết quả thử nghiệm SubmissionLock v1.5</title>
+<style>
+  @page { size: A4; margin: 20mm 18mm 22mm 18mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Times New Roman", "Liberation Serif", Georgia, serif;
+    font-size: 11pt;
+    line-height: 1.42;
+    color: #111;
+    max-width: 100%;
+    margin: 0;
+    font-variant-ligatures: none;
+    -webkit-font-feature-settings: "liga" 0, "clig" 0;
+    font-feature-settings: "liga" 0, "clig" 0;
+  }
+  h1.title {
+    font-size: 16pt;
+    text-align: center;
+    margin: 0 0 4pt 0;
+    font-weight: bold;
+  }
+  p.subtitle {
+    text-align: center;
+    font-size: 10pt;
+    font-style: italic;
+    margin: 0 0 14pt 0;
+    color: #333;
+  }
+  .abstract {
+    font-size: 10pt;
+    margin: 0 6mm 10pt 6mm;
+    text-align: justify;
+  }
+  .abstract .label {
+    font-weight: bold;
+    font-style: italic;
+  }
+  h2 {
+    font-size: 11.5pt;
+    font-variant: small-caps;
+    letter-spacing: 0.3px;
+    border-bottom: 0.6pt solid #333;
+    margin: 16pt 0 6pt 0;
+    padding-bottom: 2pt;
+  }
+  h2 .num { font-variant: normal; }
+  h3 {
+    font-size: 10.5pt;
+    font-style: italic;
+    margin: 10pt 0 4pt 0;
+  }
+  p { margin: 0 0 7pt 0; text-align: justify; }
+  code, .mono {
+    font-family: "DejaVu Sans Mono", Consolas, monospace;
+    font-size: 9.3pt;
+    background: #f2f2f2;
+    padding: 0 2pt;
+    border-radius: 2px;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 6pt 0 10pt 0;
+    font-size: 9.1pt;
+    page-break-inside: avoid;
+  }
+  caption {
+    caption-side: top;
+    font-size: 9.5pt;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 3pt;
+  }
+  th, td {
+    border-top: 0.6pt solid #444;
+    border-bottom: 0.6pt solid #444;
+    padding: 2.6pt 5pt;
+    text-align: right;
+  }
+  th { border-top: 1.1pt solid #000; border-bottom: 0.8pt solid #000; font-weight: bold; }
+  table tr:last-child td { border-bottom: 1.1pt solid #000; }
+  td.l, th.l { text-align: left; }
+  .pass { color: #0a6b0a; font-weight: bold; }
+  .fail { color: #a30d0d; font-weight: bold; }
+  .sig { color: #0a5aa8; font-weight: bold; }
+  .nosig { color: #888; }
+  .highlight-row td { background: #fbf4d8; }
+  ul, ol { margin: 4pt 0 8pt 0; padding-left: 18pt; }
+  li { margin-bottom: 3pt; text-align: justify; }
+  .callout {
+    border-left: 3pt solid #555;
+    padding: 5pt 9pt;
+    margin: 8pt 0;
+    background: #f7f7f4;
+    font-size: 10pt;
+  }
+  .callout .k { font-weight: bold; }
+  .figpath { font-size: 8.7pt; color: #555; }
+  footer {
+    margin-top: 18pt;
+    font-size: 8.5pt;
+    color: #666;
+    text-align: center;
+    border-top: 0.5pt solid #ccc;
+    padding-top: 5pt;
+  }
+</style>
+</head>
+<body>
+
+<h1 class="title">Báo cáo kết quả vòng chạy cuối trước khóa bài báo: SubmissionLock v1.5</h1>
+<p class="subtitle">Chạy trên 25 sequence official-train của <span class="mono">VJiaLi/V2U4Real</span> (15 train-role / 10 val-role) &mdash; Ngày thực hiện: 06/09&ndash;08/09/2026 (~30 giờ liên tục, một lần &ndash;resume)</p>
+
+<div class="abstract">
+<span class="label">Tóm tắt.</span>
+Báo cáo trình bày kết quả chạy đầy đủ pipeline T0&ndash;T7 của gói <code>Task_Utility_V2U_SubmissionLock_v1_5</code> (bản gốc, không sửa mã nguồn/config sau khi thấy kết quả &ndash; xác nhận bằng <span class="mono">git diff</span> trống), theo đúng <em>Hướng dẫn chạy Submission Lock v1.5</em>, tái sử dụng nguyên vẹn 25 sequence official-train (15 train / 10 val, cùng SHA-256 input với TemporalLock v1.4) và bảng nhãn temporal T1 của v1.4 sau khi qua đủ audit tái sử dụng bắt buộc. So với v1.4, v1.5 chỉ thay predictor: bỏ ba tọa độ scene tuyệt đối (<span class="mono">candidate_x/y/z</span>), chuyển sang kiến trúc hai phần (hurdle) &ndash; Pr(có lợi) nhân biên độ lợi/hại &ndash; với trọng số cân bằng theo sequence. Kết quả: predictor cải thiện nhất quán ở mọi thước đo, mọi tập dữ liệu (Spearman OOF 0.268&rarr;0.295, AUROC OOF 0.597&rarr;0.615), paired AMOTA CI tại rate chính 140&nbsp;bit/s thắng có ý nghĩa 3/4 baseline bắt buộc trên bằng chứng ngoài mẫu (so với 0/4 ở v1.4), và oracle headroom recovery tăng từ 64.8% lên 74.3%. Tuy vậy phương pháp <strong>vẫn chưa được khóa</strong> (<span class="mono">method_locked=false</span>): AUROC OOF (0.615) còn thiếu đúng 0.005 so với ngưỡng 0.62, và baseline <span class="mono">uncertainty</span> chưa bị đánh bại có ý nghĩa tại rate chính (CI cận dưới &minus;0.026). Trạng thái cuối do code ghi nhận là <span class="mono">FRONTIER_ONLY_EVIDENCE_NOT_LOCKED_PROTOCOL</span> &ndash; một tier mới trong v1.5 phản ánh đúng thực tế: bằng chứng OOF frontier tiếp tục thắng có ý nghĩa cả bốn baseline (như đã đúng từ v1.4), nhưng gate bắt buộc theo đúng ba điều kiện &sect;VII của hướng dẫn vẫn chưa qua đủ.
+</div>
+
+<h2>I. Mục tiêu vòng chạy cuối và phần được sửa</h2>
+<p>
+Theo &sect;I của hướng dẫn v1.5, protocol khoa học của v1.4 được giữ nguyên hoàn toàn: gói object 208&nbsp;bit; cập nhật UAV batch Hungarian; temporal horizon H&nbsp;=&nbsp;5, discount &gamma;&nbsp;=&nbsp;0.9; &lambda;<sub>FN</sub>&nbsp;=&nbsp;&lambda;<sub>FP</sub>&nbsp;=&nbsp;&lambda;<sub>loc</sub>&nbsp;=&nbsp;1, &lambda;<sub>ID</sub>&nbsp;=&nbsp;0; rate grid 80&ndash;2200&nbsp;bit/s, primary rate 140&nbsp;bit/s; bốn baseline bắt buộc uncertainty/innovation/KLD/ECD; bootstrap 2000 lần theo sequence, 95%. Chỉ predictor được sửa, dựa trên chẩn đoán từ báo cáo v1.4: OOF AUROC (0.597) dưới ngưỡng, CI primary chưa dương, feature importance phụ thuộc mạnh vào <span class="mono">candidate_y</span> và hình học scene tuyệt đối.
+</p>
+<p>
+Predictor v1.5 loại bỏ <span class="mono">candidate_x/y/z</span> (26&rarr;23 feature online, <span class="mono">SUBMISSION_FEATURE_COLUMNS</span>), giữ lại uncertainty/track/innovation/motion/hình học tương đối receiver. Kiến trúc hai phần theo phương trình (2) của hướng dẫn: <span class="mono">ExtraTreesClassifier</span> cho Pr(có lợi) &times; hai <span class="mono">ExtraTreesRegressor</span> cho biên độ lợi/hại (log1p-scale), trọng số huấn luyện cân bằng theo tổng weight mỗi sequence. Không có model-family selection, không dùng AMOTA để fit/chọn predictor (<span class="mono">model_selection: none_frozen_before_v1_5_run</span> trong config) &ndash; kiến trúc được đóng băng trước khi chạy trên dữ liệu thật.
+</p>
+
+<h2>II. Đầu vào khoa học và tính toàn vẹn tái sử dụng</h2>
+<p>
+Không chạy lại detector: dùng trực tiếp <code>R4_protocol_v2/observations.parquet</code> (SHA-256 <span class="mono">87119eeb75&hellip;</span>) và <code>ground_truth.parquet</code> (SHA-256 <span class="mono">d3dad2fc57&hellip;</span>) &ndash; giống hệt input đã dùng cho báo cáo v1.4, xác nhận bằng <code>T0_run_signature.json</code>. T0 audit xác nhận <span class="mono">packet_bits=208</span>, <span class="mono">H=5</span>, <span class="mono">&gamma;=0.9</span>, 25 sequence (15 train/10 val), <span class="mono">ground_truth_in_online_features=false</span>, và loại đúng ba tọa độ tuyệt đối (<span class="mono">removed_absolute_geometry</span>).
+</p>
+<p>
+Bảng nhãn temporal T1 của v1.4 được tái sử dụng qua tham số <span class="mono">--temporal-labels</span> sau khi qua audit bắt buộc của v1.5 (đúng H/&gamma;/208-bit, đủ feature, cùng tập sequence, cùng vai trò split, cùng cấu trúc join theo <span class="mono">(sequence_id, frame_id, frame_candidate_index, source_object_id)</span>) &ndash; ghi nhận <span class="mono">reused=true</span> trong <code>T1_complete.json</code>, tiết kiệm bước tính lại nhãn nặng nhất của pipeline. <span class="mono">T1_feature_audit.csv</span> xác nhận <span class="mono">candidate_x/y/z</span> có <span class="mono">used_by_v1_5=False</span>, <span class="mono">reason_if_removed=absolute_scene_coordinate</span>, còn 23 feature còn lại đều <span class="mono">used_by_v1_5=True</span>.
+</p>
+
+<h2>III. T0&ndash;T2: Audit, nhãn và predictor cố định</h2>
+<table>
+<caption>Bảng 1. Checkpoint T0&ndash;T2</caption>
+<thead><tr><th class="l">CP</th><th class="l">Điều kiện qua (&sect;III hướng dẫn)</th><th class="l">Kết quả thực tế</th><th>Đạt</th></tr></thead>
+<tbody>
+<tr><td class="l">T0</td><td class="l">208 bit; H=5; &gamma;=0.9; chỉ train/val</td><td class="l">packet_bits=208, H=5, &gamma;=0.9, roles={train:15, val:10}, 23 feature online, không GT</td><td class="pass">PASS</td></tr>
+<tr><td class="l">T1</td><td class="l">Đúng target; reuse hợp lệ sau audit</td><td class="l">Tái sử dụng T1 v1.4, 14&thinsp;194 candidate, audit sequence/split/join khớp tuyệt đối</td><td class="pass">PASS</td></tr>
+<tr><td class="l">T2</td><td class="l">Không model selection; không absolute x,y,z</td><td class="l">Chỉ một model <span class="mono">temporal_hurdle_extra_trees_v1_5</span>; Spearman=0.317, AUROC=0.610</td><td class="l fail">GATE FAIL</td></tr>
+</tbody>
+</table>
+<p>
+Gate predictor (&sect;VII) yêu cầu Spearman&nbsp;&ge;&nbsp;0.20 <em>và</em> AUROC&nbsp;&ge;&nbsp;0.62. Spearman đạt thoải mái (0.317) nhưng AUROC không đạt (0.610, thiếu 0.010) &ndash; dù đã cải thiện rõ so với v1.4 (0.577). Theo đúng &sect;VI.A hướng dẫn: &ldquo;Không đổi tham số nếu T2 chưa đẹp; quyết định cuối dựa T5 OOF&rdquo; &ndash; pipeline tiếp tục T3&ndash;T7 không dừng lại, không tinh chỉnh hyperparameter/feature.
+</p>
+<table>
+<caption>Bảng 2. Feature quan trọng nhất theo <span class="mono">temporal_hurdle_extra_trees_v1_5</span> (top 10/23)</caption>
+<thead><tr><th class="l">Feature</th><th>Importance</th></tr></thead>
+<tbody>
+<tr><td class="l">track_missed</td><td>0.1856</td></tr>
+<tr><td class="l">receiver_track_present</td><td>0.1151</td></tr>
+<tr><td class="l">receiver_vel_std</td><td>0.0781</td></tr>
+<tr><td class="l">receiver_pos_std</td><td>0.0716</td></tr>
+<tr><td class="l">sender_receiver_distance</td><td>0.0510</td></tr>
+<tr><td class="l">receiver_cov_trace</td><td>0.0482</td></tr>
+<tr><td class="l">association_distance_m</td><td>0.0460</td></tr>
+<tr><td class="l">innovation_norm</td><td>0.0439</td></tr>
+<tr><td class="l">candidate_range_m</td><td>0.0410</td></tr>
+<tr><td class="l">candidate_confidence</td><td>0.0375</td></tr>
+</tbody>
+</table>
+<p>
+Đối chiếu với Bảng 3 báo cáo v1.4 (top feature: <span class="mono">candidate_y</span> 0.103, <span class="mono">sender_receiver_distance</span> 0.100): sau khi loại tọa độ tuyệt đối, predictor chuyển hẳn sang dựa vào trạng thái bám phía receiver (<span class="mono">track_missed</span>, <span class="mono">receiver_track_present</span>, độ bất định vị trí/vận tốc receiver) &ndash; đúng chủ đích thiết kế &sect;II hướng dẫn (&ldquo;giảm phụ thuộc hình học tuyệt đối&rdquo;). Đây là bằng chứng định tính cho thấy việc bỏ x/y/z buộc model học tín hiệu tổng quát hơn, phù hợp với việc Spearman/AUROC cải thiện đồng thời trên cả validation lẫn OOF (Bảng 5).
+</p>
+
+<h2>IV. T3&ndash;T4: Replay validation, paired CI và oracle gap</h2>
+<table>
+<caption>Bảng 3. Paired CI tại rate chính 140&nbsp;bit/s trên validation (10 sequence)</caption>
+<thead><tr><th class="l">So với baseline</th><th class="l">Chỉ số</th><th>Chênh lệch TB</th><th>CI 95%</th><th class="l">Ý nghĩa</th></tr></thead>
+<tbody>
+<tr><td class="l">uncertainty</td><td class="l">AMOTA</td><td>+0.008</td><td>[&minus;0.280,&nbsp;0.213]</td><td class="l nosig">Không có ý nghĩa</td></tr>
+<tr><td class="l">innovation</td><td class="l">AMOTA</td><td>+0.170</td><td>[&minus;0.010,&nbsp;0.384]</td><td class="l nosig">Không có ý nghĩa (cận dưới âm rất nhẹ)</td></tr>
+<tr class="highlight-row"><td class="l">kld</td><td class="l">AMOTA</td><td>+0.133</td><td>[0.003,&nbsp;0.277]</td><td class="l sig">Có ý nghĩa</td></tr>
+<tr><td class="l">ecd</td><td class="l">AMOTA</td><td>+0.116</td><td>[&minus;0.003,&nbsp;0.252]</td><td class="l nosig">Không có ý nghĩa (cận dưới âm rất nhẹ)</td></tr>
+</tbody>
+</table>
+<table>
+<caption>Bảng 4. Khoảng cách tới oracle D4 tại rate chính 140&nbsp;bit/s (AMOTA)</caption>
+<thead><tr><th class="l">Policy</th><th>AMOTA</th><th class="l">Ghi chú</th></tr></thead>
+<tbody>
+<tr><td class="l">receiver-only (không nhận gói)</td><td>10.025</td><td class="l">Cận dưới tham chiếu (giống hệt v1.4)</td></tr>
+<tr class="highlight-row"><td class="l">temporal_tu (v1.5, học được)</td><td>10.698</td><td class="l">so với 10.612 ở v1.4</td></tr>
+<tr><td class="l">D4 oracle (biết trước tương lai)</td><td>10.931</td><td class="l">Cận trên lý tưởng, không đổi</td></tr>
+</tbody>
+</table>
+<div class="callout"><span class="k">Oracle headroom recovery = 74.3%</span> (so với 64.8% ở v1.4, +9.5 điểm phần trăm) &ndash; predictor v1.5 thu hồi thêm gần 1/10 khoảng cách AMOTA còn lại giữa &ldquo;không làm gì&rdquo; và oracle lý tưởng, không cần thay đổi target/tracker/codec.</div>
+
+<h2>V. T5: Bằng chứng ngoài mẫu theo 5-fold cross-fit sequence-disjoint</h2>
+<p>
+T5 là checkpoint quyết định theo &sect;VI.B hướng dẫn. Fold gán xác định theo sequence, model family giữ cố định từ T2, không chọn lại theo AMOTA trong từng fold.
+</p>
+<table>
+<caption>Bảng 5. Chất lượng predictor theo từng fold (OOF trong fold)</caption>
+<thead><tr><th class="l">Fold</th><th>Spearman</th><th>AUROC</th><th>n_test</th><th class="l">Qua gate 0.62?</th></tr></thead>
+<tbody>
+<tr><td class="l">0</td><td>0.331</td><td>0.636</td><td>1948</td><td class="l pass">Đạt</td></tr>
+<tr><td class="l">1</td><td>0.370</td><td>0.635</td><td>2621</td><td class="l pass">Đạt</td></tr>
+<tr class="highlight-row"><td class="l">2</td><td>0.162</td><td>0.547</td><td>2766</td><td class="l fail">Không (thấp nhất, dưới cả ngưỡng Spearman)</td></tr>
+<tr><td class="l">3</td><td>0.336</td><td>0.656</td><td>2694</td><td class="l pass">Đạt</td></tr>
+<tr><td class="l">4</td><td>0.340</td><td>0.635</td><td>4165</td><td class="l pass">Đạt</td></tr>
+</tbody>
+</table>
+<p>
+Giống hệt pattern chẩn đoán ở v1.4 (Bảng 7 báo cáo v1.4): 4/5 fold cá nhân <em>đạt</em> ngưỡng AUROC riêng lẻ (0.635&ndash;0.656), chỉ một fold (fold 2, AUROC 0.547, cũng thấp nhất về cả Spearman 0.162) kéo trung bình gộp OOF xuống dưới 0.62. So với fold thấp nhất của v1.4 (fold 2, AUROC 0.510), fold yếu nhất của v1.5 đã cải thiện (0.547) nhưng vẫn là điểm nghẽn hệ thống lặp lại ở đúng vị trí fold &ndash; gợi ý đây có thể là một cụm sequence có đặc điểm khó dự đoán mang tính hệ thống, không phải nhiễu ngẫu nhiên đơn lẻ.
+</p>
+<table>
+<caption>Bảng 6. Đối chiếu Validation &rarr; OOF, v1.4 &rarr; v1.5 (predictor validity)</caption>
+<thead><tr><th class="l">Phiên bản / tập</th><th>n</th><th>Spearman</th><th>AUROC</th><th>MAE</th><th>RMSE</th></tr></thead>
+<tbody>
+<tr><td class="l">v1.4 Validation (10 seq)</td><td>5567</td><td>0.232</td><td>0.577</td><td>0.193</td><td>0.434</td></tr>
+<tr><td class="l">v1.4 OOF (25 seq, 5-fold gộp)</td><td>14194</td><td>0.268</td><td>0.597</td><td>0.166</td><td>0.409</td></tr>
+<tr class="highlight-row"><td class="l">v1.5 Validation (10 seq)</td><td>5567</td><td><strong>0.317</strong></td><td><strong>0.610</strong></td><td>0.171</td><td>0.429</td></tr>
+<tr class="highlight-row"><td class="l">v1.5 OOF (25 seq, 5-fold gộp)</td><td>14194</td><td><strong>0.295</strong></td><td><strong>0.615</strong></td><td>0.154</td><td>0.402</td></tr>
+</tbody>
+</table>
+<p>
+Cả bốn ô so sánh Spearman/AUROC &times; validation/OOF đều cải thiện đồng thời &ndash; không có trường hợp tăng ở nơi này giảm ở nơi khác. Đây là bằng chứng predictor v1.5 tổng quát hóa tốt hơn thực sự (không phải chỉ overfit tốt hơn vào validation), vì OOF (bằng chứng đáng tin cậy nhất, sequence hoàn toàn chưa thấy) cũng tăng cùng chiều.
+</p>
+<table>
+<caption>Bảng 7. Paired CI OOF tại rate chính 140&nbsp;bit/s (25 sequence, cross-fit) &ndash; v1.5</caption>
+<thead><tr><th class="l">So với baseline</th><th class="l">Chỉ số</th><th>Chênh lệch TB</th><th>CI 95%</th><th class="l">Ý nghĩa</th></tr></thead>
+<tbody>
+<tr><td class="l">uncertainty</td><td class="l">AMOTA</td><td>+0.120</td><td>[&minus;0.026,&nbsp;0.282]</td><td class="l nosig">Không có ý nghĩa (cận dưới âm rất sát 0)</td></tr>
+<tr class="highlight-row"><td class="l">innovation</td><td class="l">AMOTA</td><td>+0.308</td><td>[0.140,&nbsp;0.510]</td><td class="l sig">Có ý nghĩa</td></tr>
+<tr class="highlight-row"><td class="l">kld</td><td class="l">AMOTA</td><td>+0.195</td><td>[0.038,&nbsp;0.398]</td><td class="l sig">Có ý nghĩa</td></tr>
+<tr class="highlight-row"><td class="l">ecd</td><td class="l">AMOTA</td><td>+0.206</td><td>[0.051,&nbsp;0.406]</td><td class="l sig">Có ý nghĩa</td></tr>
+</tbody>
+</table>
+<div class="callout"><span class="k">3/4 baseline thắng có ý nghĩa tại rate chính trên OOF</span> &ndash; so với 0/4 ở v1.4 (Bảng 9 báo cáo v1.4, tất cả CI đều cắt qua 0). Đây là bước tiến rõ rệt nhất của toàn bộ v1.5. Chỉ còn <span class="mono">uncertainty</span> chưa bị đánh bại chắc chắn, với cận dưới CI chỉ cách 0 đúng &minus;0.026.</div>
+<table>
+<caption>Bảng 8. Paired CI OOF trên frontier (toàn dải rate, 25 sequence, cross-fit) &ndash; v1.5</caption>
+<thead><tr><th class="l">So với baseline</th><th class="l">Chỉ số</th><th>Chênh lệch TB</th><th>CI 95%</th><th class="l">Ý nghĩa</th></tr></thead>
+<tbody>
+<tr class="highlight-row"><td class="l">uncertainty</td><td class="l">AMOTA</td><td>+0.284</td><td>[0.031,&nbsp;0.594]</td><td class="l sig">Có ý nghĩa</td></tr>
+<tr class="highlight-row"><td class="l">innovation</td><td class="l">AMOTA</td><td>+0.429</td><td>[0.201,&nbsp;0.663]</td><td class="l sig">Có ý nghĩa</td></tr>
+<tr class="highlight-row"><td class="l">kld</td><td class="l">AMOTA</td><td>+0.631</td><td>[0.432,&nbsp;0.860]</td><td class="l sig">Có ý nghĩa</td></tr>
+<tr class="highlight-row"><td class="l">ecd</td><td class="l">AMOTA</td><td>+0.651</td><td>[0.430,&nbsp;0.902]</td><td class="l sig">Có ý nghĩa</td></tr>
+</tbody>
+</table>
+<p>
+Cả bốn baseline vẫn bị đánh bại có ý nghĩa trên AMOTA frontier (và tương tự trên MOTA, không liệt kê) &ndash; giữ vững kết quả mạnh nhất đã có từ v1.4, với margin nhỉnh hơn ở hầu hết baseline (ví dụ <span class="mono">ecd</span>: 0.637&rarr;0.651).
+</p>
+
+<h2>VI. T6: Stress test packet loss và deadline</h2>
+<p>
+Quét 5 mức delay (0&ndash;1000&nbsp;ms) &times; 3 mức packet loss (0&ndash;30%) tại rate chính 140&nbsp;bit/s trên model cuối T7 (development, 25 sequence).
+</p>
+<table>
+<caption>Bảng 9. Độ bền kênh truyền (rút gọn theo delay, packet loss=0)</caption>
+<thead><tr><th class="l">Delay (ms)</th><th>Delivery rate</th><th>AMOTA</th><th class="l">Ghi chú</th></tr></thead>
+<tbody>
+<tr><td class="l">0</td><td>1.000</td><td>10.698</td><td class="l">Trong ngưỡng deadline 120&nbsp;ms</td></tr>
+<tr><td class="l">100</td><td>1.000</td><td>10.698</td><td class="l">Trong ngưỡng deadline 120&nbsp;ms</td></tr>
+<tr class="highlight-row"><td class="l">300</td><td>0.000</td><td>10.025</td><td class="l">Vượt deadline &ndash; mọi gói bị hủy</td></tr>
+<tr><td class="l">500</td><td>0.000</td><td>10.025</td><td class="l">Vượt deadline &ndash; mọi gói bị hủy</td></tr>
+<tr><td class="l">1000</td><td>0.000</td><td>10.025</td><td class="l">Vượt deadline &ndash; mọi gói bị hủy</td></tr>
+</tbody>
+</table>
+<p>
+Cùng ngưỡng gãy rõ rệt tại <span class="mono">message_deadline_ms=120</span> như v1.4: delay&nbsp;&ge;300&nbsp;ms khiến 100% gói bị hủy do trễ hạn, AMOTA rơi đúng về giá trị receiver-only (10.025) &ndash; suy giảm &ldquo;graceful&rdquo;, không sụp đổ bất thường, không có tương tác lạ giữa predictor mới và kênh truyền.
+</p>
+
+<h2>VII. T7: Bảng gate và quyết định khóa</h2>
+<table>
+<caption>Bảng 10. Bảng 9 gate quyết định khóa phương pháp &ndash; đối chiếu v1.4 và v1.5</caption>
+<thead><tr><th class="l">Gate</th><th class="l">Nội dung</th><th>v1.4</th><th>v1.5</th></tr></thead>
+<tbody>
+<tr><td class="l">T0</td><td class="l">Protocol integrity</td><td class="pass">PASS</td><td class="pass">PASS</td></tr>
+<tr><td class="l">T1</td><td class="l">Temporal labels (H=5, &gamma;=0.9)</td><td class="pass">PASS</td><td class="pass">PASS</td></tr>
+<tr><td class="l">T2</td><td class="l">Validation predictor validity</td><td class="fail">FAIL</td><td class="fail">FAIL</td></tr>
+<tr><td class="l">T3</td><td class="l">Validation primary AMOTA CI</td><td class="fail">FAIL</td><td class="fail">FAIL</td></tr>
+<tr><td class="l">T4</td><td class="l">Validation frontier AMOTA CI</td><td class="fail">FAIL</td><td class="fail">FAIL</td></tr>
+<tr><td class="l">T5</td><td class="l">OOF predictor validity</td><td class="fail">FAIL</td><td class="fail">FAIL</td></tr>
+<tr><td class="l">T6</td><td class="l">OOF primary AMOTA CI</td><td class="fail">FAIL</td><td class="fail">FAIL</td></tr>
+<tr class="highlight-row"><td class="l">T7</td><td class="l">OOF frontier AMOTA CI</td><td class="pass">PASS</td><td class="pass">PASS</td></tr>
+<tr><td class="l">T8</td><td class="l">Fresh external confirmation</td><td class="l nosig">Không áp dụng</td><td class="l nosig">Không áp dụng</td></tr>
+<tr class="highlight-row"><td class="l"><strong>Status</strong></td><td class="l"></td><td class="l mono">METHOD_NOT_LOCKED</td><td class="l mono">FRONTIER_ONLY_EVIDENCE_<br>NOT_LOCKED_PROTOCOL</td></tr>
+</tbody>
+</table>
+<div class="callout">
+<span class="k">Lưu ý quan trọng về nhãn status:</span> bảng pass/fail của cả 9 gate <strong>giống hệt nhau bit-for-bit</strong> giữa hai phiên bản. v1.4's <code>T7_lock_decision.json</code> chỉ có hai giá trị khả dĩ (<span class="mono">METHOD_LOCKED</span>/<span class="mono">METHOD_NOT_LOCKED</span>); v1.5 bổ sung tier <span class="mono">FRONTIER_ONLY_EVIDENCE_NOT_LOCKED_PROTOCOL</span> để phản ánh đúng trường hợp T7 (frontier OOF) pass trong khi các gate khác fail &ndash; một trường hợp <em>đã đúng từ v1.4</em> (frontier OOF AMOTA CI của v1.4 cũng đã 4/4 dương, xem Bảng 10 báo cáo v1.4). Vì vậy nhãn status mới phần lớn là <strong>làm minh bạch một sự thật đã tồn tại</strong>, không phải bằng chứng riêng của v1.5. Tiến bộ thực chất của v1.5 nằm ở margin/số liệu <em>bên trong</em> các gate vẫn FAIL (Bảng 6&ndash;8), không phải ở việc đổi được nhãn trạng thái tổng.
+</div>
+<div class="callout">
+<span class="k">Trạng thái cuối:</span> <span class="mono">FRONTIER_ONLY_EVIDENCE_NOT_LOCKED_PROTOCOL</span>, <span class="mono">method_locked=false</span>, <span class="mono">submission_ready=false</span>.<br>
+Điều kiện khóa phương pháp theo &sect;VII hướng dẫn yêu cầu <em>cả ba</em>: (1) OOF Spearman&nbsp;&ge;&nbsp;0.20 và AUROC&nbsp;&ge;&nbsp;0.62; (2) CI AMOTA tại 140&nbsp;bit/s dương với cả 4 baseline; (3) CI AMOTA frontier dương với cả 4 baseline. Chỉ điều kiện (3) đạt trọn vẹn; (1) thiếu đúng 0.005 AUROC; (2) thiếu 1/4 baseline (<span class="mono">uncertainty</span>).
+</div>
+
+<h2>VIII. Kết luận và giới hạn</h2>
+<ul>
+<li>Phương pháp <strong>vẫn chưa được khóa</strong> theo đúng &sect;X hướng dẫn (&ldquo;kết quả không thuận lợi phải được giữ nguyên&rdquo;) &ndash; không mô tả là &ldquo;deployable&rdquo; hay đưa vào bảng kết quả cuối như một phương pháp đã xác nhận, dù đã tiến rất gần ngưỡng.</li>
+<li>Cải thiện là <strong>nhất quán và thực chất</strong> ở mọi thước đo đo được: Spearman/AUROC tăng đồng thời ở cả validation lẫn OOF (Bảng 6), OOF primary CI thắng có ý nghĩa từ 0/4 lên 3/4 baseline (Bảng 7), oracle headroom recovery tăng 9.5 điểm phần trăm (64.8%&rarr;74.3%). Đây không phải nhiễu thống kê đơn lẻ mà là một pattern cải thiện lan tỏa trên toàn bộ chuỗi chỉ số.</li>
+<li>Nút thắt còn lại rất hẹp và cụ thể: (a) AUROC OOF thiếu đúng 0.005 (0.615 vs 0.62) &ndash; do vùng biên quyết định &ldquo;có lợi/không có lợi&rdquo; (bin giữa trong bảng hiệu chuẩn OOF) vẫn còn mờ; (b) baseline <span class="mono">uncertainty</span> &ndash; đối thủ khó nhất trong 4 baseline ở cả primary lẫn frontier &ndash; chưa bị đánh bại chắc chắn tại đúng rate chính 140&nbsp;bit/s.</li>
+<li>Fold 2 của 5-fold cross-fit tiếp tục là điểm yếu hệ thống lặp lại từ v1.4 (AUROC thấp nhất cả hai lần, dù đã cải thiện 0.510&rarr;0.547) &ndash; đáng điều tra thêm đặc điểm của cụm sequence này trước khi mở version tiếp theo.</li>
+<li>Theo đúng &sect;X hướng dẫn, kết quả T2/T5 FAIL <strong>không được dùng để tăng số cây, đổi feature/threshold hoặc chọn lại operating point rồi chạy lại trên cùng phiên bản</strong>; mọi cải tiến tiếp theo phải mở version/config mới (v1.5.x) và ghi nhận lần chạy v1.5 này là bằng chứng development đã công khai.</li>
+<li>Official-val/official-test hoàn toàn <strong>chưa được đụng tới</strong> (<span class="mono">external_status=null</span> xuyên suốt) &ndash; đúng nguyên tắc chỉ mở sau khi phương pháp được khóa, điều chưa xảy ra ở lần chạy này.</li>
+</ul>
+
+<h2>IX. Xác minh toàn vẹn quy trình</h2>
+<p>
+Chữ ký chạy (<span class="mono">run_signature</span>) <span class="mono">865604b772&hellip;</span> nhất quán xuyên suốt <code>T0_run_signature.json</code>, <code>T1_complete.json</code> và các checkpoint trung gian, xác nhận T0&rarr;T7 chạy liên tục (~30 giờ, một lần <span class="mono">--resume</span>, PID 1960211) trên đúng một bộ input/config. SHA-256 của <code>observations.parquet</code>/<code>ground_truth.parquet</code> khớp đúng với input đã dùng cho báo cáo v1.4. <span class="mono">git diff HEAD</span> trên toàn bộ <code>src/</code>, <code>tools/</code>, <code>configs/</code>, <code>tests/</code> của gói v1.5 hoàn toàn trống trong suốt quá trình theo dõi &ndash; xác nhận không có sửa mã nguồn sau khi thấy kết quả trung gian. Toàn bộ 31 unit test của gói (<span class="mono">python -m unittest discover -s tests</span>) PASS trước và sau khi chạy dữ liệu thật, đúng &sect;IV hướng dẫn.
+</p>
+
+<footer>
+Task-Utility V2U &ndash; SubmissionLock v1.5 &middot; Báo cáo tạo tự động từ output thực của pipeline T0&ndash;T7 (bản gốc, không sửa mã nguồn) &middot; 08/09/2026
+</footer>
+
+</body>
+</html>
