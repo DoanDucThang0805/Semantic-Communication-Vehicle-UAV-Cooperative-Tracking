@@ -77,6 +77,25 @@ HF VJiaLi/V2U4Real, revision 36f64423a639db7c5bbc8ac8575b1ee74d7b8e9a   (ghi tro
 
 r3 **không chạy lại detector** cho development. `run_v152_r3.py` chỉ gọi `prepare_causal_r3` khi `--observations` giữ giá trị mặc định.
 
+Chuỗi trên chi tiết theo từng bước. Các bước 2–5 nằm trong gói **RealHF v1.3**, không nằm trong r3:
+
+| Bước | Thư mục / file | Nằm ở đâu |
+|---|---|---|
+| 1. Dữ liệu thô | `data/V2U4Real_realhf_v1_3/train` (25 sequence) | `data/` của workspace |
+| 2. View | `Task_Utility_V2U_RealHF_v1_3/work_real/views_v2/train/*` (25 symlink trỏ vào bước 1, tạo 29/08) | Gói RealHF v1.3 |
+| 3. Chạy detector | `Task_Utility_V2U_RealHF_v1_3/official_export/export_late_fusion_agents.py` với `models/point_pillar_late_fusion` (epoch 40). Ra `work_real/R3_train_detector_v2/` (8723 frame, tạo 30/08 01:40, thoát mã 0) | Script: gói RealHF v1.3. Model: `models/` của workspace |
+| 4. Bảng detector | `Task_Utility_V2U_RealHF_v1_3/work_real/R3_train_detector_tables_v2/observations.parquet` (30/08 01:44) | Gói RealHF v1.3 |
+| 5. Protocol | `Task_Utility_V2U_RealHF_v1_3/work_real/R4_protocol_v2/{observations,ground_truth}.parquet` (30/08 01:44) | Gói RealHF v1.3 |
+| 6. Tính lại vận tốc | `work_real/R4_causal_r3/{observations,ground_truth}.parquet` | **r3**, bằng `tools/prepare_causal_r3.py` |
+
+Mức độ xác nhận của từng bước:
+
+- **Bước 2, 3, 5** được xác nhận bằng file ghi lại: symlink của `views_v2`, `CP2_cache_report.json` (`dataset_dir`, `model_dir`, 8723 frame), `wrapper.log` (`EXIT_CODE=0`) và `R4_protocol_report.json`.
+- **Bước 4** (bảng detector đi từ `R3_train_detector_v2` sang `R4_protocol_v2`) được **suy ra** từ tên thư mục và giờ tạo gần nhau. `R3_train_detector_tables_v2/` không có file ghi nguồn đầu vào hay mã băm nên chưa được chữ ký nào xác nhận.
+- **Bước 6** được xác nhận bằng `R4_causal_r3/causal_input_provenance.json`, trong đó ghi đường dẫn và SHA-256 của file nguồn ở bước 5.
+
+Ngoại lệ: `models/point_pillar_late_fusion/net_epoch40.pth` không thuộc phiên bản code nào mà nằm ở cấp workspace; bước 3 dùng nó.
+
 ### 3b. Held-out test (9 sequence official-val, role = test)
 
 ```
@@ -168,6 +187,29 @@ README dùng `venv/bin/python` của workspace. `venv/` hiện có `torch 2.13.0
 - Xóa `data/V2U4Real/val` thì không chạy lại được held-out test.
 - `data/.cache/` hiện không có script nào tham chiếu, nên là phần ít rủi ro nhất để dọn nếu cần chỗ.
 
-## 9. Những gì KHÔNG có trong git
+## 9. Thư mục `input/` — bản đóng gói các input ngoài (tạo ngày 25/12/2026)
+
+`input/` gom vào trong r3 các thành phần mà mục 2 liệt kê là nằm ngoài r3, để có một bản tự chứa. **Nó chưa được nối vào code**: các script vẫn đọc đường dẫn theo `ROOT.parent` như mục 2. Kết quả r3 đã gửi thầy không bị ảnh hưởng và `code_sha256` không đổi.
+
+| Thư mục con | Nguồn | Cách đưa vào | Dung lượng |
+|---|---|---|---|
+| `input/R4_protocol_v2/` (`observations.parquet`, `ground_truth.parquet`, `R4_protocol_report.json`) | `Task_Utility_V2U_RealHF_v1_3/work_real/R4_protocol_v2/` | copy | 12 MB |
+| `input/models/point_pillar_late_fusion/` | `models/point_pillar_late_fusion/` | copy | 26 MB |
+| `input/official_export/export_late_fusion_agents.py` | `Task_Utility_V2U_RealHF_v1_3/official_export/` | copy | 48 KB |
+| `input/V2U4Real_repo/` | `V2U4Real/` (bỏ `.git`; commit nguồn `e099a3a7…` ghi trong manifest) | copy | 141 MB |
+| `input/raw_official_val/` (9 sequence) | `data/V2U4Real/val/` | **hardlink** | 11 GB logic, 0 byte thêm trên đĩa |
+
+**Đã kiểm tra khi tạo:**
+- `observations.parquet` (`87119eeb…`), `ground_truth.parquet` (`d3dad2fc…`) và `net_epoch40.pth` (`c6ef405f…`) trong `input/` khớp SHA-256 với bản gốc.
+- Repo (không `.git`), exporter và `net_epoch40.pth` khớp bản gốc theo `diff`.
+- Cả 9.896 file trong `raw_official_val/` có cùng inode với file ở `data/V2U4Real/val/` (link count = 2). Dung lượng trống của ổ vẫn là 728G trước và sau.
+
+**Lưu ý về hardlink:** hai tên trỏ cùng một dữ liệu, nên sửa file ở chỗ này cũng làm đổi chỗ kia. Xóa một tên không xóa dữ liệu; dữ liệu chỉ được giải phóng khi mọi tên đều bị xóa.
+
+**Git:** toàn bộ `input/` bị `.gitignore` (kể cả `INPUT_MANIFEST.json` và `raw_official_val.sha256`). Đây chỉ là bản dự phòng cục bộ, không đưa lên GitHub.
+
+**Muốn code thật sự đọc từ `input/`** thì phải sửa `run_v152_r3.py`, `prepare_causal_r3.py` và `run_frozen_external_test.py`. Các file đó không nằm trong `code_sha256`, nhưng `prepare_causal_r3.py` ghi đường dẫn nguồn và SHA của chính nó vào `causal_input_provenance.json`, và pipeline đưa SHA của file đó vào chữ ký chạy `ff1180e4…`. Vì vậy một lần chạy lại theo hướng này phải ghi vào thư mục output mới và sẽ có chữ ký chạy khác. Việc này chưa được làm.
+
+## 10. Những gì KHÔNG có trong git
 
 `.gitignore` loại: `work_real/` của mọi version, `packages/` của r3, `data/`, `models/`, `V2U4Real/`, `venv/`. Clone repo từ GitHub chỉ có code, config, tests, tài liệu; muốn chạy lại phải dựng đủ các thư mục ở mục 1.
