@@ -20,3 +20,8 @@ Task_Utility_V2U_SubmissionLock_v1_5_2_r3/packages/
 Task_Utility_V2U_SubmissionLock_v1_5_20260906.zip
 Task_Utility_V2U_SubmissionLock_v1_5/guide/SubmissionLock_v1_5_BaoCao_KetQua_20260908.zip
 .vscode/
+
+# Local long-term Codex chat archive. Transcripts may contain sensitive prompts,
+# command output, paths, and other machine-local context.
+.chat-history/
+.codex/
